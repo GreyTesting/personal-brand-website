@@ -26,3 +26,4 @@
 | D-105 | 2026-12-04 | Run Lighthouse 12.8.2 from an isolated external scratch install | Its transitive tree has high-severity advisories. Keep measurement tooling outside the shipped project and its CI dependency set | M00 + P03 |
 | D-106 | 2026-12-04 | Block indexable exports containing placeholder copy or indexable flagged entries | Prevent accidental indexing until approved content is ready | P03 |
 | D-107 | 2026-12-04 | Cap initial route JavaScript at 160 KiB gzipped in Chromium | Measured upper baseline is about 143 KiB including the lazy Token inspector | P03 |
+| D-108 | 2026-12-04 | Keep `@types/node` on 22, review TypeScript majors separately, and group npm development minor and patch updates | Match the Node 22 CI runtime, evaluate compiler migrations deliberately, and reduce routine update PRs | P03 |
