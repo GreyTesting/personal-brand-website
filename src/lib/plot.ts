@@ -85,6 +85,7 @@ function maxOrthogonalSteps(direction: number, { columns, rows }: Lattice) {
 
 function canFollow(direction: number, previous: Run | undefined) {
   if (!previous) return !isDiagonal(direction);
+  if (isDiagonal(direction) && isDiagonal(previous.direction)) return false;
   const difference = Math.abs(direction - previous.direction);
   const turn = Math.min(difference, 8 - difference);
   return turn === 1 || turn === 2;

@@ -218,6 +218,17 @@ describe("Plotted route grammar", () => {
     expect(violations).toEqual([]);
   });
 
+  it("allows no consecutive diagonal runs on either lattice", () => {
+    const violations = cases
+      .filter(({ metrics: { runs } }) =>
+        runs.some(
+          (run, index) => run.isDiagonal && runs[index - 1]?.isDiagonal,
+        ),
+      )
+      .map(({ kind, seed }) => kind + "/" + seed);
+    expect(violations).toEqual([]);
+  });
+
   it("returns a byte-identical SVG path for each repeated seed and kind", () => {
     expect(
       cases.filter(

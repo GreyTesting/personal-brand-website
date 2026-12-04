@@ -176,7 +176,7 @@ Every published figure must satisfy all of these:
 | # | Rule | Value |
 |---|---|---|
 | R1 | **Frame margin:** every point lies inside [1, C−1] × [1, R−1] | 1 cell clear on all sides |
-| R2 | **Turns:** consecutive runs differ by 45° or 90° only | 135° and 180° turns are forbidden (this is what removes the "lightning bolts") |
+| R2 | **Turns:** consecutive runs differ by 45° or 90° only. Every diagonal run is preceded and followed by an orthogonal run | No diagonal-to-diagonal joins, 135° turns or 180° reversals |
 | R3 | **Diagonal vocabulary:** a diagonal run is either a *chamfer* (L = 1) or the single *cut* (L ≥ 3) | At most one cut per figure; L = 2 diagonals are forbidden |
 | R4 | **Diagonal budget** | Diagonal length ≤ 30% of route length |
 | R5 | **Orthogonal run length** | 2 ≤ L ≤ ⌊0.75 C⌋ (horizontal), 2 ≤ L ≤ ⌊0.75 R⌋ (vertical) |
