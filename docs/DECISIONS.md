@@ -15,3 +15,4 @@
 | D-011 | 2026-12-04 | Design skills: guidance is referenced, nothing installed; impeccable/agent-browser executables rejected | Supply-chain risk (native binaries, hooks, postinstall downloads); see docs/brand/skills-evaluation.md | P01 + M00 |
 | D-012 | 2026-12-04 | Prototype floors branch from the platform branch (5ec86e7) before PR #1 merges | Avoids serialising Cycle 01 behind review; review fixes are merged into the prototypes if needed | M00 |
 | D-013 | 2026-12-04 | Cross-provider assignment: A Quill (Claude), B Lathe (Codex), C Sigil (Claude); P04 Lantern (Claude) reviews Codex-built platform | Model diversity in creative output and independent review | M00 |
+| D-014 | 2026-12-04 | All prototypes ship the fixture's client-side Token inspector (decode only) alongside the platform's encoder | Fair comparison; the fixture and briefs specify it; the platform adopts it after Gate A | M00 |
