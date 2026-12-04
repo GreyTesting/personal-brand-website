@@ -3,6 +3,9 @@
   --color-ink: #181818;
   --color-link: #173f87;
   --color-line: #c7c7c7;
+  --text-heading-1: 1.75rem;
+  --text-heading-2: 1.25rem;
+  --font-weight-heading: 650;
   --font-body: system-ui, sans-serif;
   --spacing-page: 1rem;
   --container-content: 68rem;

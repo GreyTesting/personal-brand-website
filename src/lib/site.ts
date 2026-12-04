@@ -1,5 +1,17 @@
+import { experience, insights, projects } from "../content/catalog";
+import { tools } from "../tools/manifest";
+
 const fallbackOrigin = "https://example.com";
-const origin = new URL(process.env.SITE_URL ?? fallbackOrigin);
+const configuredOrigin = process.env.SITE_URL;
+const origin = parseOrigin(configuredOrigin ?? fallbackOrigin);
+
+function parseOrigin(value: string) {
+  try {
+    return new URL(value);
+  } catch {
+    throw new Error("SITE_URL must be a valid HTTPS origin.");
+  }
+}
 
 if (
   origin.protocol !== "https:" ||
@@ -17,7 +29,7 @@ if (
 
 const indexable = process.env.SITE_INDEXABLE === "true";
 
-if (indexable && origin.origin === fallbackOrigin) {
+if (indexable && (!configuredOrigin || origin.origin === fallbackOrigin)) {
   throw new Error(
     "Set SITE_URL to the approved production origin before enabling indexing.",
   );
@@ -34,32 +46,43 @@ export const pages = {
     href: "/",
     title: "Home",
     description: "The personal website of Callum Grey.",
+    placeholder: true,
   },
-  about: { href: "/about/", title: "About", description: "About Callum Grey." },
+  about: {
+    href: "/about/",
+    title: "About",
+    description: "About Callum Grey.",
+    placeholder: true,
+  },
   experience: {
     href: "/experience/",
     title: "Experience",
     description: "Experience on Callum Grey’s personal website.",
+    placeholder: experience.some((entry) => entry.placeholder),
   },
   projects: {
     href: "/projects/",
     title: "Projects",
     description: "Projects on Callum Grey’s personal website.",
+    placeholder: projects.some((entry) => entry.placeholder),
   },
   tools: {
     href: "/tools/",
     title: "Tools",
     description: "Browser-based tools on Callum Grey’s personal website.",
+    placeholder: tools.some((entry) => entry.placeholder),
   },
   insights: {
     href: "/insights/",
     title: "Insights",
     description: "Articles on Callum Grey’s personal website.",
+    placeholder: insights.some((entry) => entry.placeholder),
   },
   contact: {
     href: "/contact/",
     title: "Contact",
     description: "Contact information for Callum Grey.",
+    placeholder: true,
   },
 } as const;
 

@@ -4,7 +4,11 @@ import type { Entry, WrittenEntry } from "../content/catalog";
 import { entryPath, pages } from "../lib/site";
 
 export function Placeholder({ show }: { show: boolean }) {
-  return show ? <p className="font-medium">Placeholder</p> : null;
+  return show ? (
+    <p className="placeholder-flag" data-placeholder="true">
+      Placeholder
+    </p>
+  ) : null;
 }
 
 export function EntryList({
@@ -15,7 +19,7 @@ export function EntryList({
   collection?: "projects" | "insights" | "tools";
 }) {
   return (
-    <ul role="list" className="space-y-4">
+    <ul role="list" className="entry-list">
       {entries.map((entry) => (
         <li key={entry.slug}>
           <h2>
@@ -43,7 +47,7 @@ export function WrittenContent({
   collection: "projects" | "insights";
 }) {
   return (
-    <article className="space-y-3">
+    <article className="entry-detail">
       <p>
         <Link href={pages[collection].href}>
           Back to {pages[collection].title}

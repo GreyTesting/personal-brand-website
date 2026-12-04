@@ -17,9 +17,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         .map((entry) => entryPath(collection, entry.slug)),
   );
 
-  return [...Object.values(pages).map((page) => page.href), ...entryPaths].map(
-    (href) => ({
-      url: new URL(href, site.origin).href,
-    }),
-  );
+  return [
+    ...Object.values(pages)
+      .filter((page) => !page.placeholder)
+      .map((page) => page.href),
+    ...entryPaths,
+  ].map((href) => ({
+    url: new URL(href, site.origin).href,
+  }));
 }
