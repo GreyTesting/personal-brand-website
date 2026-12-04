@@ -13,7 +13,7 @@ Three approved facts from `docs/PROJECT.md`, and nothing more:
 2. **Engineer:** builds things that hold up, explains how they work.
 3. **Creator:** makes and publishes in public (projects, tools, writing).
 
-Plus one association, held lightly: **security**. It is not a "cybersecurity personal brand"; it is the quality of thinking a security-minded engineer brings. It shows up as care, threat-awareness and clear reasoning about trust, never as imagery.
+Plus one strong association: **security**. Per decision D-010, it is **present and explicit in content**: About (approach and focus), Experience (security-relevant work, where verified) and Tools (privacy-respecting, client-side utilities with stated limits). It is **never a visual cliché**. It is the quality of thinking a security-minded engineer brings: care, threat-awareness and clear reasoning about trust. It is stated plainly in words and never shown as imagery.
 
 ## Audience (in priority order)
 | Audience | What they need in under a minute | What earns their trust |
@@ -74,7 +74,7 @@ The site must serve the first group immediately and grow into the second and thi
 
 ## Open questions for the owner
 1. The one-line role description you're comfortable publishing: `[PLACEHOLDER: role line]`.
-2. How visible should the security association be: a quiet undertone (recommended) or an explicit specialism?
+2. ~~How visible should the security association be?~~ Resolved by D-010: explicit in content, never a visual cliché.
 3. Should a photograph of you appear at launch (Concept A depends on it; B and C do not)?
-4. Is "Writing" acceptable in place of "Insights" (see `information-architecture.md`)?
+4. Is "Writing" acceptable in place of "Insights" (see `information-architecture.md`)? Prototypes use "Writing" at `/writing`; the owner confirms at Gate A.
 5. Future entrepreneurial work: should the site leave room for a "Studio"/"Services" page later? It is not in current scope.
