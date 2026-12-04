@@ -20,3 +20,6 @@
 | D-102 | 2026-12-04 | Use typed local content and a browser-only tool registry | Keeps publishing and interactive tools within a static build | P03 |
 | D-103 | 2026-12-04 | Recommend Cloudflare Pages for the static export | Supports previews, HTTPS and static security headers without a paid plan | P03 |
 | D-104 | 2026-12-04 | Ignore one Gitleaks fingerprint for an unsigned synthetic JWT in brand fixture history | P03 and M00 verified the synthetic claims, algorithm and empty signature. The history scan stays enabled for all other findings | P03 + M00 |
+| D-015 | 2026-12-04 | Gate A reviewers are cross-provider: Codex (Ward) assesses the Claude-built A and C; Claude (Lantern) assesses the Codex-built B; P01 scores all three independently | No model grades its own provider's work | M00 |
+| D-016 | 2026-12-04 | Lighthouse runs as an exact 12.8.2 binary outside the repo, never as a project dependency | 12.8.2 pulls in 10 high and 20 moderate transitive advisories; the audit gate is not weakened for a measurement tool | M00 |
+| D-017 | 2026-12-04 | Prototype branches carry exact gitleaks fingerprints for the synthetic sample JWT | Same verified fixture as D-104; the scan stays fully enabled | M00 |
