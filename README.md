@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. To serve the production export locally, run `npm run build` and then `npm run preview`. The preview listens on loopback at port 3000. Set `PORT` to use another port. Deployable files are written to `out/`.
+Open http://localhost:3000. To serve the production export locally, run `npm run build` and then `npm run preview`. The preview listens on loopback at port 3000. Set `PORT` to use another port. Deployable files are written to `out/`. The preview gzips compressible responses when the client accepts gzip.
 
 ```sh
 npx playwright install chromium
@@ -27,7 +27,7 @@ npm run build && npm run lint && npm run typecheck && npm test && npm run test:e
 npm audit --audit-level=high
 ```
 
-Use `npm run format` to apply Prettier. Placeholder content is in `src/content/catalog.ts` and `src/tools/manifest.ts`. Pre-launch builds default their canonical and Open Graph origin to the reserved `https://example.com` and mark all pages `noindex`. Supply `SITE_URL` to represent a specific preview. Production indexing requires `SITE_INDEXABLE=true` and an approved HTTPS `SITE_URL`. The build rejects placeholder copy before an indexable export can ship. See the [architecture and hosting notes](docs/ARCHITECTURE.md).
+Use `npm run format` to apply Prettier. Placeholder content is in `src/content/catalog.ts` and `src/tools/manifest.ts`. Pre-launch builds default their canonical and Open Graph origin to the reserved `https://example.com` and mark all pages `noindex`. Supply `SITE_URL` to represent a specific preview. The planned production origin is `https://callumgrey.dev` (D-021). Production indexing requires `SITE_INDEXABLE=true` and an approved HTTPS `SITE_URL`. The build rejects placeholder copy before an indexable export can ship. See the [architecture and hosting notes](docs/ARCHITECTURE.md).
 
 ## Gate A Lighthouse measurements
 

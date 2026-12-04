@@ -21,7 +21,7 @@ it("advertises the production sitemap and lists only eligible routes", async () 
       { slug: "approved-work", placeholder: false },
       { slug: "draft-work", placeholder: true },
     ],
-    insights: [],
+    writing: [{ slug: "approved-article", placeholder: false }],
   }));
   vi.doMock("../../src/tools/manifest", () => ({
     tools: [{ slug: "working-tool", placeholder: false }],
@@ -32,8 +32,9 @@ it("advertises the production sitemap and lists only eligible routes", async () 
   expect(sitemap().map(({ url }) => url)).toEqual([
     launchOrigin + "/experience/",
     launchOrigin + "/tools/",
-    launchOrigin + "/insights/",
+    launchOrigin + "/writing/",
     launchOrigin + "/projects/approved-work/",
+    launchOrigin + "/writing/approved-article/",
     launchOrigin + "/tools/working-tool/",
   ]);
   expect(robots()).toEqual({

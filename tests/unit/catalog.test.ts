@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { experience, insights, projects } from "../../src/content/catalog";
+import { experience, writing, projects } from "../../src/content/catalog";
 
-describe.each(Object.entries({ experience, insights, projects }))(
+describe.each(Object.entries({ experience, writing, projects }))(
   "%s content",
   (_, entries) => {
     it("has valid, unique slugs and flags placeholder text", () => {
