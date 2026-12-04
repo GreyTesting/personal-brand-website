@@ -46,3 +46,8 @@ The public GitHub repo is held until the owner confirms which GitHub account to 
 **Review links**
 - Local repo: `~/personal-brand-website` (branch `main`); floors `chore/platform-foundation`, `design/brand-foundation`.
 - GitHub and previews: pending account confirmation.
+
+## Update (2026-12-04): GitHub published
+- The owner confirmed the `GreyTesting` account. Repo: https://github.com/GreyTesting/personal-brand-website (public). A pre-publication scan of all history found no secrets, PII or private paths; every author email is noreply.
+- Enabled: secret scanning with push protection, Dependabot alerts and security updates, private vulnerability reporting, and `main` protection (no force-push, no deletion).
+- Pending: required CI status checks on `main`, once P03's workflow exists.
