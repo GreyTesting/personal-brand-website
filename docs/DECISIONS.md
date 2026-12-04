@@ -16,3 +16,7 @@
 | D-012 | 2026-12-04 | Prototype floors branch from the platform branch (5ec86e7) before PR #1 merges | Avoids serialising Cycle 01 behind review; review fixes are merged into the prototypes if needed | M00 |
 | D-013 | 2026-12-04 | Cross-provider assignment: A Quill (Claude), B Lathe (Codex), C Sigil (Claude); P04 Lantern (Claude) reviews Codex-built platform | Model diversity in creative output and independent review | M00 |
 | D-014 | 2026-12-04 | All prototypes ship the fixture's client-side Token inspector (decode only) alongside the platform's encoder | Fair comparison; the fixture and briefs specify it; the platform adopts it after Gate A | M00 |
+| D-101 | 2026-12-04 | Use Next.js App Router with static export | Shares the sibling platform's React and App Router conventions and exports portable files | P03 |
+| D-102 | 2026-12-04 | Use typed local content and a browser-only tool registry | Keeps publishing and interactive tools within a static build | P03 |
+| D-103 | 2026-12-04 | Recommend Cloudflare Pages for the static export | Supports previews, HTTPS and static security headers without a paid plan | P03 |
+| D-104 | 2026-12-04 | Ignore one Gitleaks fingerprint for an unsigned synthetic JWT in brand fixture history | P03 and M00 verified the synthetic claims, algorithm and empty signature. The history scan stays enabled for all other findings | P03 + M00 |

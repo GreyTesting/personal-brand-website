@@ -1,0 +1,9 @@
+@theme {
+  --color-canvas: #fff;
+  --color-ink: #181818;
+  --color-link: #173f87;
+  --color-line: #c7c7c7;
+  --font-body: system-ui, sans-serif;
+  --spacing-page: 1rem;
+  --container-content: 68rem;
+}

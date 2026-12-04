@@ -1,0 +1,8 @@
+.next/
+.maestri/
+out/
+next-env.d.ts
+package-lock.json
+playwright-report/
+test-results/
+public/_headers
