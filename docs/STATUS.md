@@ -9,5 +9,5 @@
 | Platform follow-ups (launch guard, SEO tests, Token inspector, Lighthouse) | P03 Keel | In progress |
 | Concept A "Margin" | P02 Quill (Claude Code) | Building on `proto/concept-a` |
 | Concept B "Plotted" | P02 Lathe (Codex) | Building on `proto/concept-b` |
-| Concept C "Grey Scale" | P02 Sigil (Claude Code) | Building on `proto/concept-c` |
+| Concept C "Grey Scale" | P02 Sigil (Claude Code) | **Built** (ded74d2), builder reports all checks pass; awaiting critique |
 | Gate A | Owner | Pending prototypes and critique |
