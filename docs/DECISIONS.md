@@ -13,6 +13,9 @@
 | D-009 | 2026-12-04 | Prototypes label the articles section "Writing" (`/writing`); final naming is confirmed at Gate A | P01's IA recommendation; the brief allows naming improvements | M00 (owner may override) |
 | D-010 | 2026-12-04 | Security association: present and explicit in content (About, Experience, Tools), never as visual cliché | Reconciles "strong but sophisticated" from the brief with P01's "quiet undertone" | M00 (Gate A input) |
 | D-011 | 2026-12-04 | Design skills: guidance is referenced, nothing installed; impeccable/agent-browser executables rejected | Supply-chain risk (native binaries, hooks, postinstall downloads); see docs/brand/skills-evaluation.md | P01 + M00 |
+| D-012 | 2026-12-04 | Prototype floors branch from the platform branch (5ec86e7) before PR #1 merges | Avoids serialising Cycle 01 behind review; review fixes are merged into the prototypes if needed | M00 |
+| D-013 | 2026-12-04 | Cross-provider assignment: A Quill (Claude), B Lathe (Codex), C Sigil (Claude); P04 Lantern (Claude) reviews Codex-built platform | Model diversity in creative output and independent review | M00 |
+| D-014 | 2026-12-04 | All prototypes ship the fixture's client-side Token inspector (decode only) alongside the platform's encoder | Fair comparison; the fixture and briefs specify it; the platform adopts it after Gate A | M00 |
 | D-101 | 2026-12-04 | Use Next.js App Router with static export | Shares the sibling platform's React and App Router conventions and exports portable files | P03 |
 | D-102 | 2026-12-04 | Use typed local content and a browser-only tool registry | Keeps publishing and interactive tools within a static build | P03 |
 | D-103 | 2026-12-04 | Recommend Cloudflare Pages for the static export | Supports previews, HTTPS and static security headers without a paid plan | P03 |

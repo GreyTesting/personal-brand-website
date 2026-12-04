@@ -1,4 +1,12 @@
 # Status
 
-**Cycle:** 00 (Bootstrap) · **Overall:** On track · **Repo:** public on GitHub · **Latest report:** [PBW-RPT-001](reports/PBW-RPT-001.md)
-See `docs/reports/` for milestone reports.
+**Cycle:** 01 (Creative exploration) · **Overall:** On track · **Latest report:** [PBW-RPT-001](reports/PBW-RPT-001.md)
+
+| Workstream | Owner | State |
+|---|---|---|
+| Brand foundation and 3 briefs and rubric | P01 Saffron | Merged to main |
+| Platform foundation (PR #1) | P03 Keel → P04 Lantern | In independent review; hosted CI running |
+| Concept A "Margin" | P02 Quill (Claude Code) | Building on `proto/concept-a` |
+| Concept B "Plotted" | P02 Lathe (Codex) | Building on `proto/concept-b` |
+| Concept C "Grey Scale" | P02 Sigil (Claude Code) | Building on `proto/concept-c` |
+| Gate A | Owner | Pending prototypes and critique |
