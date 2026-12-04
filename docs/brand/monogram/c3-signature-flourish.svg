@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t"><title id="t">CG monogram, exploration C3: signature flourish</title>
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M27.78 20.22 A11 11 0 1 0 27.78 35.78"/>
+    <!-- The G's spur keeps going: down past the baseline, then back under both letters -->
+    <path d="M50.43 20.93 A11 11 0 1 0 53 28 V46 H9"/>
+    <path d="M53 28 H45"/>
+  </g>
+</svg>
