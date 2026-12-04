@@ -13,3 +13,13 @@
 | Gate A | Owner | **Approved 2026-12-04**: B "Plotted", Writing, no portrait, `callumgrey.dev` preferred (no purchase) |
 
 The platform smoke tests cap initial JavaScript at 160 KiB gzip per route. The follow-up baseline measured 142,431 bytes on Home, 145,713 on the Base64 encoder and 146,281 on the Token inspector at both test widths.
+
+## Cycle 02 (started 2026-12-04)
+| Workstream | Owner | State |
+|---|---|---|
+| Normative design system plus implementation brief for "Plotted" | P01 Saffron | In progress (`design/cycle-02-system`) |
+| Performance (non-blocking bootstrap, compressed preview) and /insights→/writing | P03 Keel | In progress (`chore/cycle-02-platform`) |
+| Port the B core: fonts, tokens, figure generator, mark | P02 Lathe | In progress (`feat/plotted-core`) |
+| Independent review of each PR | P04 Lantern / M00 | Pending |
+
+Retired after Gate A: Quill (A), Sigil (C) and Ward (P04, Codex). Their branches `proto/concept-a` and `proto/concept-c` are kept locally as reference.
