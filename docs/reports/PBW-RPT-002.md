@@ -49,3 +49,6 @@ D-007 to D-017 and D-101 to D-108 in `docs/DECISIONS.md`. Notable ones: cross-pr
 3. P02 implements Cycle 02 on a fresh branch from `main`. The prototypes stay as reference and are not merged wholesale.
 
 **Review links:** repo https://github.com/GreyTesting/personal-brand-website · the prototype *code* branches stay local until you choose. Note: the brand briefs, monogram sketches and these Gate A screenshots are already in the public repo. They contain only placeholders and your name, but they do show unapproved concepts publicly.
+
+## Owner decision (2026-12-04)
+**Gate A approved:** Concept B "Plotted"; the section is named "Writing"; no portrait at launch; `callumgrey.dev` is the preferred domain, for planning only, with no purchase authorised (D-018 to D-021).

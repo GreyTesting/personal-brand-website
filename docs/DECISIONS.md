@@ -27,3 +27,7 @@
 | D-106 | 2026-12-04 | Block indexable exports containing placeholder copy or indexable flagged entries | Prevent accidental indexing until approved content is ready | P03 |
 | D-107 | 2026-12-04 | Cap initial route JavaScript at 160 KiB gzipped in Chromium | Measured upper baseline is about 143 KiB including the lazy Token inspector | P03 |
 | D-108 | 2026-12-04 | Keep `@types/node` on 22, review TypeScript majors separately, and group npm development minor and patch updates | Match the Node 22 CI runtime, evaluate compiler migrations deliberately, and reduce routine update PRs | P03 |
+| D-018 | 2026-12-04 | **Gate A: creative direction is Concept B "Plotted"** | Owner decision after a reconciled B/C tie; M00 recommended B (engineering evidence as signature, no photo dependency, scales automatically) | Owner |
+| D-019 | 2026-12-04 | The articles section is "Writing" at `/writing` (replaces `/insights`) | Owner decision at Gate A | Owner |
+| D-020 | 2026-12-04 | No portrait photograph at launch | Owner decision at Gate A; B needs no photography | Owner |
+| D-021 | 2026-12-04 | Preferred domain `callumgrey.dev`, **for planning only; no purchase authorised** | Owner preference; any purchase needs separate explicit approval | Owner |
