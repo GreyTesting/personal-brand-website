@@ -5,12 +5,31 @@ import { extname, join, resolve, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
 
 const root = resolve("out");
-const headers = Object.fromEntries(
-  (await readFile(join(root, "_headers"), "utf8"))
-    .split("\n")
-    .filter((line) => /^\s+[^:]+:/.test(line))
-    .map((line) => line.trim().split(/:\s+(.*)/, 2)),
-);
+const headerRules = [];
+for (const line of (await readFile(join(root, "_headers"), "utf8")).split(
+  /\r?\n/,
+)) {
+  const value = line.trim();
+  if (!value || value.startsWith("#")) continue;
+  if (value === line) {
+    headerRules.push({ pattern: value, headers: {} });
+  } else {
+    const colon = value.indexOf(":");
+    const rule = headerRules.at(-1);
+    if (!rule || colon < 1) throw new Error("Invalid _headers line: " + value);
+    rule.headers[value.slice(0, colon)] = value.slice(colon + 1).trim();
+  }
+}
+
+function headersFor(pathname) {
+  const matching = headerRules.filter(({ pattern }) =>
+    pattern.endsWith("*")
+      ? pathname.startsWith(pattern.slice(0, -1))
+      : pathname === pattern,
+  );
+  return Object.assign({}, ...matching.map((rule) => rule.headers));
+}
+
 const mime = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -43,7 +62,7 @@ async function findFile(pathname) {
 
 createServer(async (request, response) => {
   if (request.method !== "GET" && request.method !== "HEAD") {
-    response.writeHead(405, { ...headers, Allow: "GET, HEAD" }).end();
+    response.writeHead(405, { ...headersFor("/"), Allow: "GET, HEAD" }).end();
     return;
   }
 
@@ -53,7 +72,7 @@ createServer(async (request, response) => {
       new URL(request.url, "http://127.0.0.1").pathname,
     );
   } catch {
-    response.writeHead(400, headers).end();
+    response.writeHead(400, headersFor("/")).end();
     return;
   }
 
@@ -61,7 +80,7 @@ createServer(async (request, response) => {
     const file = await findFile(pathname);
     const path = file ?? join(root, "404.html");
     response.writeHead(file ? 200 : 404, {
-      ...headers,
+      ...headersFor(file ? pathname : "/"),
       "Content-Type": mime[extname(path)] ?? "application/octet-stream",
     });
     if (request.method === "HEAD") response.end();

@@ -4,10 +4,18 @@ import dynamic from "next/dynamic";
 
 import type { AvailableTool } from "./manifest";
 
+function ToolFallback() {
+  return <p>This tool runs in your browser and needs JavaScript.</p>;
+}
+
 const components = {
   "text-encode": dynamic(() => import("./text-encode"), {
     ssr: false,
-    loading: () => <p role="status">Loading the tool…</p>,
+    loading: ToolFallback,
+  }),
+  "token-inspector": dynamic(() => import("./token-inspector"), {
+    ssr: false,
+    loading: ToolFallback,
   }),
 } satisfies Record<AvailableTool["slug"], React.ComponentType>;
 

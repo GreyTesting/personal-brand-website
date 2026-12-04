@@ -4,21 +4,17 @@ import { encodeText, maxTextLength } from "../../src/tools/encode";
 import { tools } from "../../src/tools/manifest";
 
 describe("tools manifest", () => {
-  it("lists two distinct placeholder entries and one available tool", () => {
-    expect(tools).toHaveLength(2);
-    expect(
-      tools
-        .filter(({ status }) => status === "available")
-        .map(({ slug }) => slug),
-    ).toEqual(["text-encode"]);
+  it("has distinct valid slugs and flags placeholder text", () => {
     expect(new Set(tools.map(({ slug }) => slug)).size).toBe(tools.length);
 
     for (const tool of tools) {
       expect(tool.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       expect(tool.title.trim()).not.toBe("");
       expect(tool.category.trim()).not.toBe("");
-      expect(tool.placeholder).toBe(true);
-      expect(tool.summary).toContain("[PLACEHOLDER:");
+      const hasPlaceholder = [tool.title, tool.summary, tool.category].some(
+        (part) => part.includes("[PLACEHOLDER:"),
+      );
+      expect(tool.placeholder).toBe(hasPlaceholder);
     }
   });
 });

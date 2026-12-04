@@ -1,3 +1,5 @@
+import { gzipSync } from "node:zlib";
+
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -6,12 +8,17 @@ import { entryPath, pages } from "../../src/lib/site";
 import { tools } from "../../src/tools/manifest";
 
 const toolHref = entryPath("tools", "text-encode");
+const tokenHref = entryPath("tools", "token-inspector");
+const csp =
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'";
+const immutable = "public, max-age=31536000, immutable";
 
 const routes = [
   ...Object.values(pages).map(({ href, title }) => ({
     href,
     title: href === "/" ? "Callum Grey" : title,
     status: 200,
+    placeholderEntry: false,
   })),
   ...(
     [
@@ -24,36 +31,110 @@ const routes = [
       href: entryPath(collection, entry.slug),
       title: entry.title,
       status: 200,
+      placeholderEntry: entry.placeholder,
     })),
   ),
-  { href: "/projects/missing-entry/", title: "Page not found", status: 404 },
+  {
+    href: "/projects/missing-entry/",
+    title: "Page not found",
+    status: 404,
+    placeholderEntry: false,
+  },
 ];
 
-for (const { href, title, status } of routes) {
+for (const { href, title, status, placeholderEntry } of routes) {
   test("renders and passes axe at " + href, async ({ page, baseURL }) => {
     const runtimeErrors: string[] = [];
     const crossOriginRequests: string[] = [];
 
+    const badResponses: string[] = [];
+    const failedAssets: string[] = [];
+    const scripts = new Map<string, Promise<number>>();
+    const documentUrl = new URL(href, baseURL).href;
+
     page.on("pageerror", (error) => runtimeErrors.push(error.message));
     page.on("console", (message) => {
-      if (
-        message.type() === "error" &&
-        !message.text().startsWith("Failed to load resource:")
-      ) {
+      const expected404 =
+        status === 404 &&
+        message.location().url === documentUrl &&
+        message.text().startsWith("Failed to load resource:");
+      if (message.type() === "error" && !expected404)
         runtimeErrors.push(message.text());
-      }
     });
     page.on("request", (request) => {
       if (new URL(request.url()).origin !== baseURL)
         crossOriginRequests.push(request.url());
     });
+    page.on("requestfailed", (request) => {
+      if (
+        new URL(request.url()).origin === baseURL &&
+        ["script", "stylesheet"].includes(request.resourceType())
+      ) {
+        failedAssets.push(request.url() + " " + request.failure()?.errorText);
+      }
+    });
+    page.on("response", (response) => {
+      const url = new URL(response.url());
+      if (url.origin !== baseURL) return;
+      const request = response.request();
+      const expected404 =
+        status === 404 &&
+        request.isNavigationRequest() &&
+        request.frame() === page.mainFrame() &&
+        url.href === documentUrl;
+      if (response.status() >= 400 && !expected404) {
+        badResponses.push(response.status() + " " + url.pathname);
+      }
+      if (
+        response.ok() &&
+        request.resourceType() === "script" &&
+        !scripts.has(url.pathname)
+      ) {
+        scripts.set(
+          url.pathname,
+          response.body().then(
+            (body) => gzipSync(body).byteLength,
+            () => -1,
+          ),
+        );
+      }
+      if (
+        response.ok() &&
+        /^\/(?:_next\/static|_site\/scripts)\//.test(url.pathname) &&
+        response.headers()["cache-control"] !== immutable
+      ) {
+        badResponses.push(
+          "Missing immutable Cache-Control for " + url.pathname,
+        );
+      }
+    });
 
     const response = await page.goto(href);
     expect(response?.status()).toBe(status);
-    expect(response?.headers()["content-security-policy"]).toContain(
-      "script-src 'self'",
-    );
-    expect(response?.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(response?.headers()).toMatchObject({
+      "content-security-policy": csp,
+      "cross-origin-opener-policy": "same-origin",
+      "cross-origin-resource-policy": "same-origin",
+      "permissions-policy":
+        "camera=(), geolocation=(), microphone=(), payment=(), usb=()",
+      "referrer-policy": "no-referrer",
+      "strict-transport-security": "max-age=31536000",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+    });
+    expect(response?.headers()["cache-control"]).toBeUndefined();
+    const scriptsInHtml = await page
+      .locator("script:not([src])")
+      .evaluateAll(
+        (elements) =>
+          elements.filter(
+            (element) =>
+              !["application/json", "application/ld+json"].includes(
+                element.getAttribute("type") ?? "",
+              ),
+          ).length,
+      );
+    expect(scriptsInHtml).toBe(0);
     await expect(
       page.getByRole("heading", { level: 1, name: title, exact: true }),
     ).toBeVisible();
@@ -63,6 +144,18 @@ for (const { href, title, status } of routes) {
       await expect(
         nav.getByRole("link", { name: pageLink.title, exact: true }),
       ).toHaveAttribute("href", pageLink.href);
+    }
+
+    if (status === 200) {
+      const current = nav.locator("a[aria-current]");
+      const section =
+        "/" + href.split("/").filter(Boolean).slice(0, 1).join("/");
+      const link = section === "/" ? section : section + "/";
+      await expect(current).toHaveAttribute("href", link);
+      await expect(current).toHaveAttribute(
+        "aria-current",
+        href === link ? "page" : "location",
+      );
     }
 
     const skipLink = page.getByRole("link", { name: "Skip to main content" });
@@ -75,8 +168,7 @@ for (const { href, title, status } of routes) {
     ).toBeLessThanOrEqual(page.viewportSize()!.width);
 
     if (status === 200) {
-      const entries = href.split("/").filter(Boolean);
-      if (entries.length === 2)
+      if (placeholderEntry)
         await expect(
           page.getByText("Placeholder", { exact: true }),
         ).toBeVisible();
@@ -104,20 +196,35 @@ for (const { href, title, status } of routes) {
       ).toBeVisible();
     }
 
+    if (href === tokenHref) {
+      await expect(
+        page.getByRole("textbox", { name: "Token", exact: true }),
+      ).toBeVisible();
+    }
+
     const axe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(axe.violations).toEqual([]);
     expect(crossOriginRequests).toEqual([]);
+    await page.waitForLoadState("networkidle");
+    expect(badResponses).toEqual([]);
+    expect(failedAssets).toEqual([]);
     expect(runtimeErrors).toEqual([]);
+    const scriptSizes = await Promise.all(scripts.values());
+    expect(scriptSizes.length).toBeGreaterThan(0);
+    expect(scriptSizes).not.toContain(-1);
+    const scriptBytes = scriptSizes.reduce((total, bytes) => total + bytes, 0);
+    console.log(href + " uses " + scriptBytes + " gzip bytes of JavaScript");
+    expect(scriptBytes).toBeLessThanOrEqual(160 * 1024);
 
-    if (href === toolHref) {
+    if (href === toolHref || href === tokenHref) {
       const width = page.viewportSize()!.width;
       await page.screenshot({
         path: test.info().outputPath("tool-" + width + ".png"),
         fullPage: true,
       });
-      if (width === 390) {
+      if (href === toolHref && width === 390) {
         for (const baseline of [360, 768]) {
           await page.setViewportSize({ width: baseline, height: 900 });
           expect(
@@ -136,7 +243,6 @@ for (const { href, title, status } of routes) {
 test("navigates to the lazy tool and encodes text with validation", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page
     .getByRole("navigation")
