@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  body {
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    font-family: var(--font-body);
+  }
+
+  p,
+  h1,
+  h2 {
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 650;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 650;
+  }
+
+  a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 3px;
+  }
+
+  button,
+  textarea {
+    border: 1px solid var(--color-ink);
+    padding: 0.5rem;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+  }
+}
+
+@layer components {
+  .page-width {
+    width: min(100% - 2 * var(--spacing-page), var(--container-content));
+    margin-inline: auto;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset: 0 auto auto var(--spacing-page);
+    z-index: 1;
+    color: var(--color-link);
+    background: var(--color-canvas);
+    padding: 0.5rem;
+    transform: translateY(-150%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+}

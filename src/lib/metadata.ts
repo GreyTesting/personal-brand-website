@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+
+import { site } from "./site";
+
+export function pageMetadata({
+  title,
+  description,
+  href,
+  placeholder = false,
+}: {
+  title: string;
+  description: string;
+  href: string;
+  placeholder?: boolean;
+}): Metadata {
+  const pageTitle = href === "/" ? site.name : title + " | " + site.name;
+  const url = new URL(href, site.origin);
+  const index = site.indexable && !placeholder;
+
+  return {
+    title: pageTitle,
+    description,
+    alternates: { canonical: url },
+    robots: { index, follow: index },
+    openGraph: {
+      type: "website",
+      url,
+      siteName: site.name,
+      title: pageTitle,
+      description,
+    },
+    twitter: { card: "summary", title: pageTitle, description },
+  };
+}
