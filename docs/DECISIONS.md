@@ -8,3 +8,8 @@
 | D-004 | 2026-12-04 | Public repo is `GreyTesting/personal-brand-website` | The owner confirmed `GreyTesting` is the correct account (2026-12-04); a pre-publication secret and PII scan of history was clean | Owner + M00 |
 | D-005 | 2026-12-04 | Agents brief through a gitignored task file plus a one-line `maestri ask` | Long multi-line `ask --batch` payloads were not delivered to freshly booted terminals | M00 |
 | D-006 | 2026-12-04 | P03 Platform (Codex, "Keel") and P01 Brand (Claude Code, "Saffron") work on separate git-worktree floors | Concurrent work without shared-checkout staging races; cross-provider diversity | M00 |
+| D-007 | 2026-12-04 | `docs/brand/content-fixture.md` is the single source of comparison content for all prototypes | Fair concept comparison; no fabricated content | P01 + M00 |
+| D-008 | 2026-12-04 | No contact form in v1; contact uses owner-approved links only | Minimal data collection; no backend or abuse surface | P01 + M00 |
+| D-009 | 2026-12-04 | Prototypes label the articles section "Writing" (`/writing`); final naming is confirmed at Gate A | P01's IA recommendation; the brief allows naming improvements | M00 (owner may override) |
+| D-010 | 2026-12-04 | Security association: present and explicit in content (About, Experience, Tools), never as visual cliché | Reconciles "strong but sophisticated" from the brief with P01's "quiet undertone" | M00 (Gate A input) |
+| D-011 | 2026-12-04 | Design skills: guidance is referenced, nothing installed; impeccable/agent-browser executables rejected | Supply-chain risk (native binaries, hooks, postinstall downloads); see docs/brand/skills-evaluation.md | P01 + M00 |
