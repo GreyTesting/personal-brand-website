@@ -48,4 +48,4 @@ D-007 to D-017 and D-101 to D-108 in `docs/DECISIONS.md`. Notable ones: cross-pr
 2. P03 fixes render-blocking scripts and re-measures on a compressed host.
 3. P02 implements Cycle 02 on a fresh branch from `main`. The prototypes stay as reference and are not merged wholesale.
 
-**Review links:** repo https://github.com/GreyTesting/personal-brand-website · prototype branches are local only until you choose (unapproved creative work is not published).
+**Review links:** repo https://github.com/GreyTesting/personal-brand-website · the prototype *code* branches stay local until you choose. Note: the brand briefs, monogram sketches and these Gate A screenshots are already in the public repo. They contain only placeholders and your name, but they do show unapproved concepts publicly.
