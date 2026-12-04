@@ -1,0 +1,2 @@
+# Unsigned JWT fixture with alg=none, synthetic claims and an empty signature.
+b28d1f5a9eadc7c80b3f5930400e8c656de7fe40:docs/brand/content-fixture.md:jwt:72
