@@ -4,7 +4,16 @@ import { join } from "node:path";
 
 import { parse } from "parse5";
 
+import { checkLaunchHtml } from "./launch-guard.mjs";
+
 const output = "out";
+const rootPage = parse(await readFile(join(output, "index.html"), "utf8"));
+const root = rootPage.childNodes.find((node) => node.tagName === "html");
+const launch =
+  process.env.SITE_INDEXABLE === "true" ||
+  root?.attrs.some(
+    ({ name, value }) => name === "data-site-indexable" && value === "true",
+  );
 const scriptDirectory = "_site/scripts";
 const htmlFiles = (
   await readdir(output, { recursive: true, withFileTypes: true })
@@ -17,6 +26,7 @@ for (const entry of htmlFiles) {
   const path = join(entry.parentPath, entry.name);
   const html = await readFile(path, "utf8");
   const document = parse(html, { sourceCodeLocationInfo: true });
+  if (launch) checkLaunchHtml(path, html, document);
   const edits = [];
 
   for (const script of inlineScripts(document)) {

@@ -16,10 +16,13 @@
 | D-012 | 2026-12-04 | Prototype floors branch from the platform branch (5ec86e7) before PR #1 merges | Avoids serialising Cycle 01 behind review; review fixes are merged into the prototypes if needed | M00 |
 | D-013 | 2026-12-04 | Cross-provider assignment: A Quill (Claude), B Lathe (Codex), C Sigil (Claude); P04 Lantern (Claude) reviews Codex-built platform | Model diversity in creative output and independent review | M00 |
 | D-014 | 2026-12-04 | All prototypes ship the fixture's client-side Token inspector (decode only) alongside the platform's encoder | Fair comparison; the fixture and briefs specify it; the platform adopts it after Gate A | M00 |
+| D-015 | 2026-12-04 | Gate A reviewers are cross-provider: Codex (Ward) assesses the Claude-built A and C; Claude (Lantern) assesses the Codex-built B; P01 scores all three independently | No model grades its own provider's work | M00 |
+| D-016 | 2026-12-04 | Lighthouse runs as an exact 12.8.2 binary outside the repo, never as a project dependency | 12.8.2 pulls in 10 high and 20 moderate transitive advisories; the audit gate is not weakened for a measurement tool | M00 |
+| D-017 | 2026-12-04 | Prototype branches carry exact gitleaks fingerprints for the synthetic sample JWT | Same verified fixture as D-104; the scan stays fully enabled | M00 |
 | D-101 | 2026-12-04 | Use Next.js App Router with static export | Shares the sibling platform's React and App Router conventions and exports portable files | P03 |
 | D-102 | 2026-12-04 | Use typed local content and a browser-only tool registry | Keeps publishing and interactive tools within a static build | P03 |
 | D-103 | 2026-12-04 | Recommend Cloudflare Pages for the static export | Supports previews, HTTPS and static security headers without a paid plan | P03 |
 | D-104 | 2026-12-04 | Ignore one Gitleaks fingerprint for an unsigned synthetic JWT in brand fixture history | P03 and M00 verified the synthetic claims, algorithm and empty signature. The history scan stays enabled for all other findings | P03 + M00 |
-| D-015 | 2026-12-04 | Gate A reviewers are cross-provider: Codex (Ward) assesses the Claude-built A and C; Claude (Lantern) assesses the Codex-built B; P01 scores all three independently | No model grades its own provider's work | M00 |
-| D-016 | 2026-12-04 | Lighthouse runs as an exact 12.8.2 binary outside the repo, never as a project dependency | 12.8.2 pulls in 10 high and 20 moderate transitive advisories; the audit gate is not weakened for a measurement tool | M00 |
-| D-017 | 2026-12-04 | Prototype branches carry exact gitleaks fingerprints for the synthetic sample JWT | Same verified fixture as D-104; the scan stays fully enabled | M00 |
+| D-105 | 2026-12-04 | Run Lighthouse 12.8.2 from an isolated external scratch install | Its transitive tree has high-severity advisories. Keep measurement tooling outside the shipped project and its CI dependency set | M00 + P03 |
+| D-106 | 2026-12-04 | Block indexable exports containing placeholder copy or indexable flagged entries | Prevent accidental indexing until approved content is ready | P03 |
+| D-107 | 2026-12-04 | Cap initial route JavaScript at 160 KiB gzipped in Chromium | Measured upper baseline is about 143 KiB including the lazy Token inspector | P03 |
