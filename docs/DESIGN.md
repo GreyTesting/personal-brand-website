@@ -1,48 +1,258 @@
-# Design
+# Design system: "Plotted"
 
-> Pending Gate A. P01 (Creative Director) maintains this file. Until a direction is approved, it holds shared principles only. Each concept's own system lives in its brief (below) and its prototype branch.
+> **Normative.** Gate A chose Concept B "Plotted" (D-018). This file is the design system for the site. "Must" and "never" are requirements; "should" is a strong default that needs a written reason to break. Where this file and `docs/brand/briefs/concept-b.md` disagree, **this file wins** (D-022). P01 owns this file; changes go through a PR reviewed by M00.
+>
+> Changes from the prototype, in priority order: [`brand/cycle-02-brief.md`](brand/cycle-02-brief.md). Background: [`brand/positioning.md`](brand/positioning.md), [`brand/information-architecture.md`](brand/information-architecture.md), [`brand/skills-evaluation.md`](brand/skills-evaluation.md), [`reports/gate-a/summary.md`](reports/gate-a/summary.md).
 
-## Brand foundation (Cycle 00/01)
-| Document | Purpose |
+## 1. The idea
+Every piece of work gets its own precise line drawing, plotted deterministically from its name. The imagery is computed, not borrowed, and each drawing reports true facts about itself. **The figure is the one bold thing; everything around it is quiet, exact and readable.**
+
+Security is part of the brand through **content and behaviour**, never imagery (D-010): client-side tools with stated privacy and limits, explicit security thinking in About, Experience and Tools, no trackers, and a visible security policy.
+
+## 2. Principles
+1. **One bold thing per page.** The figure is that thing on pages that have one (§7). Pages without a figure get their character from type and space alone.
+2. **True or absent.** No invented facts, metrics, logos or outcomes. Figure readouts report real properties of their drawing. Placeholders stay visibly `[PLACEHOLDER: …]`.
+3. **Structure must mean something.** Rules, numbers and labels only when they encode information. No eyebrows, decorative section numbers or `→` on links.
+4. **Monospace is machine data only:** seeds, measurements, code, tokens, tool input and output. Never for dates, labels, navigation or headings (D-026).
+5. **Hierarchy through type and space**, never shadows, glow, blur, glass or gradients.
+6. **Respect the reader:** their theme, motion preference, text size and input method.
+
+## 3. Tokens
+Token names are the CSS custom properties. Implement them in one tokens file, with no hex values elsewhere in the code.
+
+### 3.1 Colour
+Dark is the default when the reader has no stored choice and no `prefers-color-scheme: light`. Ratios are WCAG 2.x contrast against the background named in the right-hand column, computed by P01.
+
+| Token | Dark | Light | Use | Ratio, dark / light |
+|---|---|---|---|---|
+| `--bg` | `#1A1C1F` | `#EDEEEC` | Page (graphite / drafting paper) | — |
+| `--surface` | `#22252A` | `#E3E4E2` | Code blocks, tool input and result panels only | — |
+| `--ink` | `#E6E4DF` | `#1A1C1F` | Text, figure route | 13.44 / 14.67 on `bg`; 12.10 / 13.39 on `surface` |
+| `--ink-2` | `#A3A6AA` | `#50555B` | Secondary text, readouts | 6.99 / 6.46 on `bg`; 6.29 / 5.90 on `surface` |
+| `--accent` | `#E2A23B` | `#8A5300` | The pen: links (hover), current nav, focus ring, plotting stroke | 7.70 / 5.44 on `bg`; 6.93 / 4.96 on `surface` |
+| `--on-accent` | `#1A1C1F` | `#EDEEEC` | Text on an accent fill (primary button only) | 7.70 / 5.44 |
+| `--error` | `#F08A80` | `#A8322D` | Validation messages and invalid input borders | 7.04 / 5.71 on `bg`; 6.33 / 5.21 on `surface` |
+| `--ui-border` | `#73777C` | `#7D8288` | Input and control borders (meaningful UI, ≥ 3:1) | 3.79 / 3.33 on `bg`; 3.41 / 3.04 on `surface` |
+| `--figure` | `#8F9397` | `#6E7378` | Figure construction marks that carry meaning (sequence nodes on Experience) | 5.52 / 4.11 |
+| `--lattice` | `#5A5E63` | `#9EA2A6` | Lattice ticks inside figures. **Decorative only.** | 2.62 / 2.21 |
+| `--rule` | `#5A5E63` | `#9EA2A6` | Hairline separators. **Decorative only:** never the only cue for a boundary or state. | 2.62 / 2.21 |
+
+**Browser surfaces:**
+- `::selection`: background `--accent` at 25% opacity, text `--ink`.
+- `caret-color`: `--accent`.
+- Scrollbar: `scrollbar-color: var(--ui-border) var(--bg)`.
+- `color-scheme` matches the theme.
+- Both `<meta name="theme-color">` values follow the active theme, including a manual choice.
+
+**Rules:**
+- The accent is ink, not light. No `box-shadow` halos, no blur, no accent fills larger than a button.
+- A colour must never be the only signal. Links stay underlined, errors carry text, and the current nav item carries `aria-current` and an underline.
+
+### 3.2 Typography
+| Family | Role | Source and licence |
+|---|---|---|
+| **Hanken Grotesk** (variable, `wght` 100–900) | All text | `github.com/marcologous/hanken-grotesk`, SIL OFL 1.1 |
+| **Martian Mono** (variable, `wght` 100–800, `wdth` 75–112.5) | Machine data only (principle 4) | `github.com/evilmartians/mono`, SIL OFL 1.1 |
+
+Both are self-hosted Latin subsets with `font-display: swap` and the metric-adjusted fallbacks already in the prototype. **No other families. No italic files** (use weight for emphasis; `<em>` renders as `font-weight: 500`).
+
+| Token | Size (fluid between 360 and 1280px) | Line height | Weight | Tracking | Use |
+|---|---|---|---|---|---|
+| `--size-display` | `clamp(2.5rem, 1.815rem + 3.043vw, 4.25rem)` | 1.02 | 600 | −0.035em | Home name only |
+| `--size-h1` | `clamp(2.125rem, 1.783rem + 1.522vw, 3rem)` | 1.06 | 600 | −0.03em | Page titles |
+| `--size-h2` | `clamp(1.5rem, 1.353rem + 0.652vw, 1.875rem)` | 1.15 | 600 | −0.015em | Section titles |
+| `--size-h3` | `1.1875rem` | 1.3 | 600 | 0 | Row titles |
+| `--size-lede` | `clamp(1.1875rem, 1.12rem + 0.3vw, 1.375rem)` | 1.45 | 400 | 0 | Role line, summaries on detail pages |
+| `--size-body` | `clamp(1.0625rem, 1.038rem + 0.109vw, 1.125rem)` | 1.6 | 400 | 0 | Body |
+| `--size-small` | `0.875rem` | 1.45 | 400 / 500 for labels | 0 | Meta, footer, labels |
+| `--size-data` | `0.8125rem` | 1.5 | 400 | 0 | Mono, `font-stretch: 87.5%`, `tabular-nums` |
+
+**Rules:**
+- Body measure is 60–72ch. Headings use `text-wrap: balance`; body uses `text-wrap: pretty`.
+- Sentence case everywhere. No all-caps text and no letter-spaced labels.
+- Dates, years and counts in running text use Hanken with `font-variant-numeric: tabular-nums` (D-026).
+- Curly quotes (’ “ ”), a real ellipsis (…), en dashes in ranges (2024–2026), and non-breaking spaces in units (`49.2&nbsp;u`).
+- Type sizes are in `rem`. Layout must survive 200% text zoom at 360px with no horizontal scroll and no clipped text.
+
+### 3.3 Space, layout and shape
+| Token | Value |
 |---|---|
-| [`brand/positioning.md`](brand/positioning.md) | Audience, positioning, attributes, voice and tone, what the brand is not |
-| [`brand/information-architecture.md`](brand/information-architecture.md) | Navigation, page purposes, URL scheme, content models |
-| [`brand/content-fixture.md`](brand/content-fixture.md) | The single shared placeholder content set every prototype must use |
-| [`brand/skills-evaluation.md`](brand/skills-evaluation.md) | Third-party design skills inspected (with SHAs), Apple HIG principles, and the full project design language |
-| [`brand/monogram/`](brand/monogram/README.md) | Nine hand-built CG monogram explorations with 16/32px render checks |
-| [`brand/briefs/concept-a.md`](brand/briefs/concept-a.md) | **A "Margin"**: Editorial Precision. Light-first, book-like reading column with a margin of precise notes; portrait slot |
-| [`brand/briefs/concept-b.md`](brand/briefs/concept-b.md) | **B "Plotted"**: Engineering Identity. Dark-first graphite; deterministic plotted line figures generated from each item's name |
-| [`brand/briefs/concept-c.md`](brand/briefs/concept-c.md) | **C "Grey Scale"**: Personal Signature. Real grey surfaces; the monogram's tile construction becomes the site's whole graphic system |
+| `--space-1` … `--space-10` | 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 px (as `rem`) |
+| Section gap | `--space-9` desktop, `--space-8` below 768px |
+| Row gap (list rows) | `--space-7` desktop, `--space-6` below 768px |
+| `--page-max` | 1280px content, centred |
+| `--margin` | `clamp(20px, 5vw, 80px)` |
+| Grid | 16 columns ≥ 1024px; 8 columns 768–1023px; 1 column < 768px. Gutter 16px. |
+| `--radius-control` | 2px (inputs and buttons only) |
+| Everything else | Radius 0. No cards, no boxed sections, no shadows. |
 
-## Shared principles
-- **Individuality first.** The site must read as designed around Callum Grey, through a coherent design language rather than effects.
-- **Subject first.** Every expressive choice comes from Callum's world (engineering, making, careful security thinking), never from the "personal site" category default.
-- **One bold thing per page.** Each page has exactly one memorable element (the concept's signature motif). Everything around it is quiet.
-- **Editorial clarity** (Apple): deliberate type, restraint, purposeful space; hierarchy from scale, weight and position, not effects.
-- **Craft and precision** (Linear): consistent component behaviour, small details, crisp states.
-- **Engineering credibility** (Vercel): technical clarity, strong visual communication.
-- **Structure must mean something.** Rules, numbers, labels and markers only when they encode information. Numbering only for real sequences.
-- **Monospace is for data** (code, measurements, tool input and output), never a "technical" costume.
-- **Security is shown through behaviour** (client-side tools, no trackers, exact copy, a visible security policy), never through imagery.
-- **Honest content.** Placeholders stay visibly `[PLACEHOLDER: …]`. Nothing is invented.
-- **Light and dark** are both first-class. Which one leads is chosen from the reader's situation, not by "tech = dark".
+**Breakpoints:** `< 768px` mobile, `768–1023px` tablet, `≥ 1024px` desktop. Design and test at 360, 768, 1280 and 1600px.
 
-## Motion
-- Decide by frequency: navigation and frequent controls change instantly (≤ 120ms colour or opacity). At most **one authored motion moment** per page, played once.
-- `transform` and `opacity` by default; `stroke-dashoffset` and `clip-path` only for the authored moment. Ease-out curves, never `transition: all`, nothing scales from 0.
-- No scroll-triggered section fades, parallax, cursor effects or loops.
-- `prefers-reduced-motion: reduce`: final state immediately; at most a 120ms opacity cross-fade.
+### 3.4 Motion
+| Token | Value | Use |
+|---|---|---|
+| `--dur-state` | 100ms | Colour and underline changes on hover and press |
+| `--dur-plot` | 1200ms | The plotting moment |
+| `--ease-plot` | `cubic-bezier(0.65, 0, 0.35, 1)` | Plotting (a plotter accelerates and settles) |
+| `--dur-settle` | 300ms | Accent stroke cross-fading to `--ink` after plotting |
+| `--ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Settle |
 
-## Typography
-Open-licence (SIL OFL) families only, self-hosted and subset, with metric-adjusted fallbacks. Body measure 60–75ch. Sentence case everywhere, no all-caps labels. Curly quotes, real ellipses, `tabular-nums` for figures. Layout survives 200% text zoom.
+**Rules:**
+- **One authored moment per page at most:** the figure plots once, the first time it is ≥ 50% visible, once per page per session (§7.6).
+- Everything else is instant or `--dur-state`. No page transitions, no entrance fades, no parallax, no scroll-linked motion, no loops. The mobile menu opens instantly.
+- Animate only `stroke-dashoffset`, `opacity` and `color`. Never `transition: all`.
+- **Reduced motion** (`prefers-reduced-motion: reduce`): figures render complete in `--ink` at first paint. `document.getAnimations()` is empty.
 
-## Avoid
-Generic AI/SaaS templates · dashboard-first layouts · card grids and indiscriminate bento · heavy gradients, glow, glassmorphism · shields, padlocks, hacker imagery · badge and pill clutter · excessive rounded containers · decorative motion · generic taglines or invented stats.
+## 4. Marks
+- **Header mark:** B3 "shared baseline" (`docs/brand/monogram/b3-shared-baseline.svg`), drawn in `--ink`, 24px tall, inside a 44×44 link to `/`, labelled "Callum Grey, home".
+- **Favicon:** B1 "native grid" (`b1-native-grid.svg`), **with its own graphite background baked in**, so it reads on any browser tab strip (light-on-graphite; no `prefers-color-scheme` inside the SVG). Ship it as SVG, a 32px PNG, and a 180px `apple-touch-icon` PNG with 20px padding.
+- **Footer sign-off:** B1 at 16px beside the © line.
+- **Open Graph image:** 1200×630, `--bg` dark, the canonical `callum-grey` hero figure plus "Callum Grey" set in Hanken 600. Generated at build.
+- **Trademark similarity check owed** before public launch (D-027). B1 and B3 are original constructions, but a check has not been done.
 
-Also the common tells of generated design: warm cream with a terracotta accent; near-black with a single acid accent; dense broadsheet hairline columns; tracked-out eyebrow labels above headings; middle-dot meta strings as decoration; `→` appended to every link; single headline words picked out in italic or colour; side-stripe borders; gradient text; unicode or emoji used as icons.
+## 5. Components
+Every interactive component must have the states listed in its row. "Focus" always means a 2px solid `--accent` outline, 2px offset, square corners, shown on `:focus-visible` only. **Minimum hit area is 44×44 CSS px for every interactive element at every width** (D-029). Use padding or a stretched pseudo-element; never shrink the visible type to fit.
 
-## Accessibility baseline
-WCAG 2.2 AA · visible `:focus-visible` rings themed from the palette · keyboard complete with a skip link · `prefers-reduced-motion` and `prefers-color-scheme` honoured · text contrast ≥ 4.5:1 (≥ 3:1 for large text and meaningful UI) · touch targets ≥ 44×44px · semantic HTML first.
+| Component | Anatomy | States and behaviour |
+|---|---|---|
+| **Skip link** | First focusable element; "Skip to content" | Off-screen until focused; on focus, top-left on `--bg` with a focus ring |
+| **Site header** | Mark (left); desktop nav (right): About, Experience, Projects, Tools, Writing, Contact; 1px `--rule` bottom border | Current item: `--accent` text, 2px underline offset 6px, `aria-current="page"`. Hover: underline. Below 768px the nav is replaced by a "Menu" text button |
+| **Mobile menu** | Native `<dialog>` (modal), full screen, `--bg`; "Close" button top right; nav items at `--size-h2` | Opens instantly with focus on the first nav link; Tab cycles inside; `Esc` and "Close" close it and return focus to "Menu"; body scroll locked |
+| **Row link** (projects, tools, writing) | Title (`h3`), summary (`ink-2`), meta line; optional row figure. The whole row is one link via a stretched `::after` on the title link | Hover: title underline. Focus: ring around the whole row. Active: title `--accent`. No movement, no background change |
+| **Text link** | Underlined, 1px, `text-underline-offset: 0.2em` | Hover and active: `--accent`. Visited: same as default. Links to external sites get "(external)" as visually hidden text, not an icon |
+| **Breadcrumb** | `nav[aria-label="Breadcrumb"]`, parent links only (no "Home", no current page); separator `/` in `ink-2`, `aria-hidden` | Each link ≥ 44px tall. Example: "Projects" on a project page |
+| **Figure** | §7 | Static; plotting; settled; reduced-motion |
+| **Figure readout** | `seed {seed} · {n} segments · length {l} u` (the middle dot is allowed here only, as data) | `aria-hidden`; items are `white-space: nowrap` and wrap only between items; no orphan item (§7.5) |
+| **Fact sheet** | `<dl>`: Year, Role, Type, Stack, Links | Desktop: margin column aligned to the title's first baseline. Mobile and tablet: after the summary. Empty fields are omitted, never shown as "None" |
+| **Theme control** | Radio group "Theme": Dark, Light, System (native radios, styled as text) | Checked: `--accent` and underline. Persists to `localStorage`. Applied before first paint by the same-origin script. Each option ≥ 44×44 |
+| **Button, primary** | `--accent` fill, `--on-accent` text, radius 2px. **Tools only** (for example "Decode token") | Hover: underline the text. Focus ring. Active: fill opacity 0.9. Disabled: never; validate on submit instead |
+| **Button, secondary** | Text button with underline (for example "Use the sample token", "Copy result") | Same as text link. "Copy result" changes to "Copied" for 2s, announced in a polite live region |
+| **Text input and textarea** | Visible `<label>` above; 1px `--ui-border` border on `--surface`; mono for token and code input | Focus: ring. Invalid: border `--error`, message below in `--error` with an `aria-describedby` link, focus moves to the field on submit. Never block paste. `spellcheck="false"`, `autocapitalize="off"` for machine input |
+| **Tool result** | `--surface` panel; mono content; labelled sections ("Header", "Payload") | Empty: "Paste a token to decode it." (not an error). Valid: content. Invalid: specific message (fixture). Too large: "Enter a token up to 16 KB." Live region: polite |
+| **Code block** | `--surface`, mono `--size-data`, horizontal scroll inside the block only, `tabindex="0"` with a label when it scrolls | Focus ring when scrollable |
+| **Sidenote** (articles) | Desktop: margin column aligned to its reference. Mobile: `<button aria-expanded>` showing the note inline | Expanded and collapsed; instant |
+| **Contact block** | `h2` sentence (not a link); then the email as a separate text link labelled with the address | See cycle-02-brief §E |
+| **Placeholder text** | Rendered as plain text exactly as written, with `data-placeholder` | **No underline, dotted or otherwise.** Placeholders must never look like links |
+| **Footer** | Nav repeated; Security, Colophon, profiles; theme control; B1 + "© Callum Grey, {year}" | All links ≥ 44px hit area; current page marked as in the header |
 
-## Review checklist
-P02 self-check and P04 review use: this file; the concept brief; the Vercel Web Interface Guidelines snapshot (`vercel-labs/web-interface-guidelines@434b7f91364665f2f733b310ec54809bf8f37937`, SHA-256 `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`); axe. Critique is done from rendered screenshots at 360, 768 and 1280+ px, in both themes and with reduced motion.
+## 6. Layout grammar by page type
+Column numbers refer to the 16-column desktop grid. Below 768px everything is single column in source order.
+
+| Page | Desktop (≥ 1024px) | Tablet (768–1023px) | Mobile (< 768px) |
+|---|---|---|---|
+| **Home** | Opening: text in cols 1–7 (name, role line, intro), hero figure in cols 9–16. Then sections: Selected projects (rows: copy 1–8, row figure 10–16, left-aligned), Tools (Token inspector row plus a read-only decoded preview), Writing (rows, no figures), Contact block | **Name and intro first**, hero figure below at full content width | Name and intro, then the hero figure **full-bleed** (edge to edge, at its own aspect). Row figures sit above each row's title, left-aligned, at full content width |
+| **Projects index** | `h1`, one-line intro, rows as on Home | As desktop, figure under the copy | Rows with figure above the title |
+| **Project detail** | Full-width detail figure (max 1280px), readout below. Then the title block in cols 1–10 with the **fact sheet in cols 12–16, its first line aligned to the title's first baseline** (D-028). Body sections (Context, Constraints, Approach, Outcome) in cols 1–10. Next project row. Contact block | Figure, title, summary, fact sheet (`dl`), body | Figure full-bleed, then as tablet |
+| **Tools index** | `h1`, intro; tool rows with a row figure seeded from the tool slug | As Projects | As Projects |
+| **Tool page** | **Operate mode: no figure.** Breadcrumb, `h1`, purpose. Privacy and limitations lines **above** the input. Tool in cols 1–12 | Single column | Single column |
+| **Writing index** | `h1`, intro; rows with date (Hanken tabular) in cols 1–3, title and dek in cols 5–14. No figures | Date above title | Date above title |
+| **Article** | Reading column cols 3–12 (≤ 68ch), sidenotes in cols 13–16. Ends with the **end figure** (small, seeded from the slug) and its readout, then the next article | Sidenotes inline | Sidenotes inline |
+| **About** | Text cols 1–8; the **`callum-grey` figure** in cols 10–16 (the same figure as the Home hero: it is the owner's figure). Sections: Approach, Security thinking (D-010), How the figures are made | Text, then figure | Text, then figure full-bleed |
+| **Experience** | **Sequence figure** in cols 1–3 (§7.4) running the full height of the list; entries in cols 5–14 in reverse order | Sequence figure as a thin rail at the left | Rail at the left, 16px wide |
+| **Contact, Security, Colophon** | Single text column cols 1–10. No figure | Same | Same |
+| **404** | Short message plus a small figure that **stops after its first two segments** (pen lifted early), with links to the main sections | Same | Same |
+
+## 7. Figures
+### 7.1 Kinds and sizes
+| Kind | Lattice (columns × rows) | Aspect | Seed | Where |
+|---|---|---|---|---|
+| Hero | 16 × 9 | 17:10 | `callum-grey` | Home opening, About, Open Graph image |
+| Detail | 12 × 8 | 13:9 | item slug | Project detail |
+| Row | 12 × 8 | 13:9 | item slug | Projects and Tools rows, Home project rows, Next project; height 96px desktop, full content width on mobile |
+| End | 12 × 8 | 13:9 | article slug | End of an article; width 240px |
+| Sequence | 1 × n (vertical) | — | none (derived from data) | Experience |
+
+The aspect is (C + 1):(R + 1), because the viewBox has a half-cell margin on every side. **One canonical figure per seed and kind** (D-024). A figure **scales** with its box; it is never re-plotted for a viewport. The same project must look the same on a phone and a desktop.
+
+### 7.2 Route grammar (normative; tested)
+Definitions:
+- **Lattice:** C × R cells; points have integer coordinates in [0, C] × [0, R].
+- **Run:** a maximal straight move in one of the 8 directions. Its length L is counted in lattice steps.
+- **Segment** (in the readout) is a run, so collinear steps are merged before counting.
+- **Route length:** the sum of run lengths, with diagonal steps counting √2.
+
+Every published figure must satisfy all of these:
+
+| # | Rule | Value |
+|---|---|---|
+| R1 | **Frame margin:** every point lies inside [1, C−1] × [1, R−1] | 1 cell clear on all sides |
+| R2 | **Turns:** consecutive runs differ by 45° or 90° only | 135° and 180° turns are forbidden (this is what removes the "lightning bolts") |
+| R3 | **Diagonal vocabulary:** a diagonal run is either a *chamfer* (L = 1) or the single *cut* (L ≥ 3) | At most one cut per figure; L = 2 diagonals are forbidden |
+| R4 | **Diagonal budget** | Diagonal length ≤ 30% of route length |
+| R5 | **Orthogonal run length** | 2 ≤ L ≤ ⌊0.75 C⌋ (horizontal), 2 ≤ L ≤ ⌊0.75 R⌋ (vertical) |
+| R6 | **Run count** | Detail, row and end: 5–11. Hero: 7–13 |
+| R7 | **Clearance:** non-adjacent runs share no lattice point and never cross (including diagonal crossings at half-cells); adjacent runs share only their joint | No self-contact |
+| R8 | **Ends:** the first and last runs are orthogonal; the last run has L ≥ 2; start and end are ≥ 0.4 C apart (Euclidean) | The route reads as a journey with a settled finish |
+| R9 | **Balance:** the bounding box spans ≥ 60% of the inner width and ≥ 50% of the inner height; the length-weighted centroid lies in [0.3 C, 0.7 C] × [0.3 R, 0.7 R] | Fills the frame, sits centred |
+| R10 | **Density** | Route length between 1.2 (C + R) and 2.2 (C + R) |
+
+**Generation:**
+- FNV-1a over the seed's UTF-16 code units feeds Mulberry32 (as in the prototype).
+- Each attempt builds a route step by step, considering only moves that keep R1, R3, R5 and R7. It then validates the whole route against R1–R10.
+- The first valid attempt wins. Allow up to 400 attempts. If none is valid, retry with the seed `{seed}~1`, then `~2`, up to `~8`.
+- If that still fails, **the build fails.** An unvalidated figure never ships.
+- The readout shows the **effective** seed (including any `~n`).
+
+A reference implementation of these rules (P01, scratch Python) passed **2,006 of 2,006** seeds at both 12 × 8 and 16 × 9, with a median of 4 attempts. A sample rendering is in `docs/brand/figures/route-grammar-sample.png`; it is illustrative, because a different PRNG gives different routes.
+
+### 7.3 Drawing
+- **Route:** `--ink`, 1.5px, `vector-effect: non-scaling-stroke`, miter joins, butt caps.
+- **Pen-down and pen-up dots:** filled circles, r = 3px (non-scaling), in `--ink`.
+- **Lattice ticks:** `--lattice`. Every 4th point is a small cross (0.1 cell arms); the others are dots (0.047 cell). Ticks appear **only inside a figure**, never as a page background.
+- **No other marks.** No arrows, labels on the drawing, colour fills or component symbols.
+- **Accessibility:** inline SVG with `role="img"` and `aria-label="Plotted figure generated from the name {title}"`.
+
+### 7.4 Sequence figure (Experience)
+- A single vertical route in `--ink` with a pen-down dot (r = 4px) at each entry, aligned to that entry's title baseline.
+- Between entries the route makes one chamfered step right and back, so it reads as plotted, not as a plain timeline rule.
+- Gap lengths are **equal** until the owner verifies dates. Afterwards they may be proportional to duration, but never invented.
+- Dots are `--figure` when an entry is a placeholder and `--ink` when verified.
+
+### 7.5 Readout
+- Format: `seed {effectiveSeed} · {segments} segments · length {length.toFixed(1)} u`, set in mono `--size-data`, `--ink-2`.
+- Placed below the figure on a 1px `--rule` line, starting at the figure's left edge.
+- Each of the three items is `white-space: nowrap`. Below 480px the readout breaks deliberately onto two lines: the seed, then "n segments · length". It never leaves a lone item on a line.
+
+### 7.6 Plotting motion
+- Applies to Home, Project detail and About only. Row, end and sequence figures are always static.
+- `stroke-dashoffset` animates from the full length to 0 over `--dur-plot` with `--ease-plot`.
+- The stroke is `--accent` while drawing, then cross-fades to `--ink` over `--dur-settle`. The pen-down dot shows first and the pen-up dot last.
+- It starts when the figure is ≥ 50% visible, once per page per session (`sessionStorage`).
+- It must hold 60fps at 4× CPU throttle.
+- Reduced motion: the figure renders complete at once (§3.4).
+
+## 8. Accessibility rules (WCAG 2.2 AA minimum)
+- Semantic HTML first. One `h1` per page, with no skipped heading levels.
+- Skip link. Landmarks: `header`, `nav`, `main`, `footer`.
+- Visible focus everywhere (§5). Focus is never obscured by sticky elements (the header is not sticky). The keyboard order follows the visual order.
+- **Hit areas ≥ 44×44px** (D-029). Spacing between adjacent targets ≥ 8px.
+- Text contrast ≥ 4.5:1; meaningful UI and large text ≥ 3:1. Decorative tokens (`--lattice`, `--rule`) never carry meaning.
+- Motion as §3.4; nothing flashes.
+- Content reflows at 320px and at 200% text with no horizontal scroll (except inside code blocks).
+- Forms: visible labels, specific errors in text, `aria-describedby`, focus on the first error, never block paste.
+- Theme is applied before first paint (no flash), and both themes pass every rule.
+- Test gate: axe with no violations on every route in both themes at 390 and 1280px; a keyboard walk of Home and the mobile menu; reduced-motion and 200% checks. P04 verifies.
+
+## 9. Copy and voice
+- First person, plain British English, short declarative sentences, specific nouns, active verbs. It should read like an engineer explaining a decision to a respected colleague (`brand/positioning.md`).
+- Sentence case everywhere. Controls say what they do ("Decode token", "Copy result", "Use the sample token"), never "Submit" or "Learn more".
+- No hype words (passionate, cutting-edge, world-class, leverage, revolutionary). No security theatre (military-grade, unhackable, bulletproof).
+- **Security, explicitly but plainly (D-010):** About has a "Security thinking" section; Experience highlights security-relevant work where verified; every tool states "Runs entirely in your browser. Nothing is sent or stored." plus its limitations.
+- Errors say what is wrong and how to fix it, without apologising. Empty states invite the next action.
+- Typography of copy: curly quotes, `…`, en dashes in ranges, non-breaking spaces in units.
+- **Never invent.** Unverified content stays `[PLACEHOLDER: …]` (content fixture) until the owner approves it (Gate B).
+
+## 10. Never
+- Cards, bento, pills and badges, shadows, gradients, glow, glass, blur.
+- Terminal or hacker cosplay: green on black, scanlines, typed-out text, code rain.
+- Circuit-board, network, globe, padlock, shield or key imagery.
+- Background grids or lattices outside a figure.
+- Mono for non-data. All caps. Eyebrows. Decorative numbering. `→` appended to links.
+- Random (non-deterministic) figures. Figures that break §7.2. A figure on a tool page.
+- Stock photos, AI-generated images or a portrait (D-020).
+- Third-party scripts, trackers, web fonts from a CDN.
+
+## 11. Review checklist
+- P02 self-checks against §3–§10 and `brand/cycle-02-brief.md` acceptance criteria.
+- P04 reviews against this file, the Vercel Web Interface Guidelines snapshot (`vercel-labs/web-interface-guidelines@434b7f91364665f2f733b310ec54809bf8f37937`, SHA-256 `d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234`) and axe.
+- P01 critiques rendered screenshots at 360, 768, 1280 and 1600px in both themes, plus a 24-seed figure contact sheet.
