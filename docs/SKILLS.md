@@ -31,3 +31,5 @@ These project-scoped dependencies and CI tools are separate from the design refe
 | Gitleaks | 8.30.1 | [Gitleaks release assets](https://github.com/gitleaks/gitleaks/releases/expanded_assets/v8.30.1). CI pins and checks the Linux x64 archive SHA-256 before execution. |
 
 All npm dependencies install at project scope. The npm lockfile records the exact resolved dependency tree. CI uses Node 22 LTS so its patch releases stay current. The Maestri workspace and messaging skills and the built-in Sites and verification guidance supported the local workflow. No third-party skills or scaffolding scripts were installed.
+
+Gate A reviewers can use [Google Chrome Lighthouse 12.8.2](https://github.com/GoogleChrome/lighthouse/releases/tag/v12.8.2), maintained by the Chrome Lighthouse team and licensed under [Apache-2.0](https://github.com/GoogleChrome/lighthouse/blob/v12.8.2/LICENSE). Use the isolated scratch install in the README. The repository does not include this CLI or its audited transitive packages.

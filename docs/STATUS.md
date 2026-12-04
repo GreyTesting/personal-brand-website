@@ -11,3 +11,5 @@
 | Concept B "Plotted" | P02 Lathe (Codex) | Building on `proto/concept-b` |
 | Concept C "Grey Scale" | P02 Sigil (Claude Code) | Building on `proto/concept-c` |
 | Gate A | Owner | Pending prototypes and critique |
+
+The platform smoke tests cap initial JavaScript at 160 KiB gzip per route. The follow-up baseline measured 142,431 bytes on Home, 145,713 on the Base64 encoder and 146,281 on the Token inspector at both test widths.

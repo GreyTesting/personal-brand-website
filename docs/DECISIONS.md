@@ -20,3 +20,6 @@
 | D-102 | 2026-12-04 | Use typed local content and a browser-only tool registry | Keeps publishing and interactive tools within a static build | P03 |
 | D-103 | 2026-12-04 | Recommend Cloudflare Pages for the static export | Supports previews, HTTPS and static security headers without a paid plan | P03 |
 | D-104 | 2026-12-04 | Ignore one Gitleaks fingerprint for an unsigned synthetic JWT in brand fixture history | P03 and M00 verified the synthetic claims, algorithm and empty signature. The history scan stays enabled for all other findings | P03 + M00 |
+| D-105 | 2026-12-04 | Run Lighthouse 12.8.2 from an isolated external scratch install | Its transitive tree has high-severity advisories. Keep measurement tooling outside the shipped project and its CI dependency set | M00 + P03 |
+| D-106 | 2026-12-04 | Block indexable exports containing placeholder copy or indexable flagged entries | Prevent accidental indexing until approved content is ready | P03 |
+| D-107 | 2026-12-04 | Cap initial route JavaScript at 160 KiB gzipped in Chromium | Measured upper baseline is about 143 KiB including the lazy Token inspector | P03 |

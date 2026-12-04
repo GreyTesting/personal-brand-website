@@ -5,11 +5,13 @@ Source for the personal website of Callum Grey: technology professional, enginee
 > **Status:** in development, not yet launched. See [`docs/STATUS.md`](docs/STATUS.md).
 
 ## Documentation
+
 - [Project scope](docs/PROJECT.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Skills provenance](docs/SKILLS.md)
 - [Agent instructions](AGENTS.md) · [Security policy](SECURITY.md)
 
 ## Setup
+
 Use Node.js 22 LTS (22.12 or newer) and npm.
 
 ```sh
@@ -25,7 +27,25 @@ npm run build && npm run lint && npm run typecheck && npm test && npm run test:e
 npm audit --audit-level=high
 ```
 
-Use `npm run format` to apply Prettier. Placeholder content is in `src/content/catalog.ts` and `src/tools/manifest.ts`. Set `SITE_URL` at build time to override the example canonical origin. Indexing is off by default. Set `SITE_INDEXABLE=true` with an approved HTTPS `SITE_URL` only for the production build after launch approval. See the [architecture and hosting notes](docs/ARCHITECTURE.md).
+Use `npm run format` to apply Prettier. Placeholder content is in `src/content/catalog.ts` and `src/tools/manifest.ts`. Pre-launch builds default their canonical and Open Graph origin to the reserved `https://example.com` and mark all pages `noindex`. Supply `SITE_URL` to represent a specific preview. Production indexing requires `SITE_INDEXABLE=true` and an approved HTTPS `SITE_URL`. The build rejects placeholder copy before an indexable export can ship. See the [architecture and hosting notes](docs/ARCHITECTURE.md).
+
+## Gate A Lighthouse measurements
+
+Build the candidate and leave `npm run preview` running in a separate terminal on its assigned port. Use the same machine, Node, Playwright Chromium and Lighthouse versions for every candidate. Run the Home and Project detail URLs in sequence with other heavy work paused.
+
+Install the approved measurement CLI in a fresh scratch directory outside the repo. Lighthouse 12.8.2 has high-severity transitive npm advisories and belongs in this local, isolated measurement workflow (D-105). Use only trusted loopback previews with synthetic content.
+
+```sh
+pbw_lh_dir=$(mktemp -d "${TMPDIR:-/tmp}/pbw-lighthouse.XXXXXXXX")
+npm install --prefix "$pbw_lh_dir" --save-exact --no-fund lighthouse@12.8.2
+export LIGHTHOUSE_BIN="$pbw_lh_dir/node_modules/.bin/lighthouse"
+export CHROME_PATH="$(node -p 'require("@playwright/test").chromium.executablePath()')"
+npm run lighthouse -- http://127.0.0.1:3000/
+npm run lighthouse -- http://127.0.0.1:3000/projects/project-entry-one/
+```
+
+The runner uses three fresh Headless Chrome sessions and Lighthouse's mobile emulation with simulated throttling. It writes raw runs and `median.json` to a new gitignored `lighthouse/mobile-*/` folder per URL. The summary includes LCP, CLS, TBT, total transfer bytes, font transfer bytes and the performance score.
 
 ## Licensing
+
 No licence has been granted yet. Until the owner approves one, all rights are reserved. Personal branding, the monogram, photography and written content are **not** covered by any future source-code licence.
