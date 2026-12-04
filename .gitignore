@@ -1,0 +1,55 @@
+# Dependencies & build output
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+build/
+.astro/
+.vercel/
+.wrangler/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test artefacts
+playwright-report/
+test-results/
+blob-report/
+/lighthouse/
+
+# Environment & secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+*.secret
+secrets/
+credentials*.json
+
+# Private owner material belongs OUTSIDE this repo
+private/
+owner-documents/
+raw-photos/
+*.docx
+*.pdf
+!public/**/*.pdf
+
+# Agent / local tool state
+.maestri/
+.claude/settings.local.json
+.codex/
+.agents/local/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+npm-debug.log*
