@@ -1,4 +1,4 @@
-import { experience, insights, projects } from "../content/catalog";
+import { experience, writing, projects } from "../content/catalog";
 import { tools } from "../tools/manifest";
 
 const fallbackOrigin = "https://example.com";
@@ -72,11 +72,11 @@ export const pages = {
     description: "Browser-based tools on Callum Grey’s personal website.",
     placeholder: tools.some((entry) => entry.placeholder),
   },
-  insights: {
-    href: "/insights/",
-    title: "Insights",
+  writing: {
+    href: "/writing/",
+    title: "Writing",
     description: "Articles on Callum Grey’s personal website.",
-    placeholder: insights.some((entry) => entry.placeholder),
+    placeholder: writing.some((entry) => entry.placeholder),
   },
   contact: {
     href: "/contact/",
@@ -87,7 +87,7 @@ export const pages = {
 } as const;
 
 export function entryPath(
-  collection: "projects" | "insights" | "tools",
+  collection: "projects" | "writing" | "tools",
   slug: string,
 ) {
   return pages[collection].href + slug + "/";

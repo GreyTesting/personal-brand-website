@@ -1,9 +1,10 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { gzipSync } from "node:zlib";
 
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { insights, projects } from "../../src/content/catalog";
+import { writing, projects } from "../../src/content/catalog";
 import { entryPath, pages } from "../../src/lib/site";
 import { tools } from "../../src/tools/manifest";
 
@@ -24,7 +25,7 @@ const routes = [
     [
       ["projects", projects],
       ["tools", tools],
-      ["insights", insights],
+      ["writing", writing],
     ] as const
   ).flatMap(([collection, entries]) =>
     entries.map((entry) => ({
@@ -135,6 +136,18 @@ for (const { href, title, status, placeholderEntry } of routes) {
           ).length,
       );
     expect(scriptsInHtml).toBe(0);
+    const bootstrap = page.locator('script[src^="/_site/scripts/"]');
+    expect(await bootstrap.count()).toBeGreaterThan(0);
+    expect(
+      await bootstrap.evaluateAll((elements) =>
+        elements.every(
+          (element) =>
+            !element.hasAttribute("async") &&
+            (element.hasAttribute("defer") ||
+              element.getAttribute("type") === "module"),
+        ),
+      ),
+    ).toBe(true);
     await expect(
       page.getByRole("heading", { level: 1, name: title, exact: true }),
     ).toBeVisible();
@@ -244,12 +257,17 @@ test("navigates to the lazy tool and encodes text with validation", async ({
   page,
 }) => {
   await page.goto("/");
+  const initialDocument = await page.evaluate(() => performance.timeOrigin);
   await page
     .getByRole("navigation")
     .getByRole("link", { name: "Tools" })
     .click();
   await page.getByRole("link", { name: "Text to Base64" }).click();
   await expect(page).toHaveURL(/\/tools\/text-encode\/$/);
+
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(
+    initialDocument,
+  );
 
   const input = page.getByRole("textbox", { name: "Text to encode" });
   const output = page.getByRole("textbox", { name: "Base64 result" });
@@ -280,4 +298,23 @@ test("serves robots and sitemap for a pre-launch build", async ({
   expect(sitemap.ok()).toBe(true);
   expect(await sitemap.text()).toContain("<urlset");
   expect(await sitemap.text()).not.toContain("<loc>");
+});
+
+test("hydrates the encoder when extracted bootstrap chunks are slow", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/_site/scripts/**", async (route) => {
+    await delay(250);
+    await route.continue();
+  });
+
+  await page.goto(toolHref);
+  await page.getByRole("textbox", { name: "Text to encode" }).fill("ready");
+  await page.getByRole("button", { name: "Encode" }).click();
+  await expect(
+    page.getByRole("textbox", { name: "Base64 result" }),
+  ).toHaveValue("cmVhZHk=");
+  expect(errors).toEqual([]);
 });

@@ -1,0 +1,5 @@
+/insights /writing/ 301
+/insights/ /writing/ 301
+/insights/:slug /writing/:slug/ 301
+/insights/:slug/ /writing/:slug/ 301
+/insights/* /writing/:splat 301

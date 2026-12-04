@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { parse } from "parse5";
 
 import { checkLaunchHtml } from "./launch-guard.mjs";
+import { writeLegacyWritingPages } from "./writing-redirects.mjs";
 
 const output = "out";
 const rootPage = parse(await readFile(join(output, "index.html"), "utf8"));
@@ -28,22 +29,61 @@ for (const entry of htmlFiles) {
   const document = parse(html, { sourceCodeLocationInfo: true });
   if (launch) checkLaunchHtml(path, html, document);
   const edits = [];
+  const scriptNodes = [...scriptElements(document)];
+  let lastInlineEnd = 0;
 
-  for (const script of inlineScripts(document)) {
-    const { startTag, endTag } = script.sourceCodeLocation;
+  for (const { node: script, module } of inlineScripts(scriptNodes)) {
+    if (script.attrs.some(({ name }) => name === "async")) {
+      throw new Error(
+        "Cannot preserve execution order for an inline async script in " + path,
+      );
+    }
+    const deferred =
+      module || script.attrs.some(({ name }) => name === "defer")
+        ? ""
+        : " defer";
+    const { startTag, endTag, endOffset } = script.sourceCodeLocation;
+    lastInlineEnd = endOffset;
     const code = html.slice(startTag.endOffset, endTag.startOffset);
     const name = createHash("sha256").update(code).digest("hex") + ".js";
     scripts.set(name, code);
     edits.push({
       start: startTag.endOffset - 1,
       end: endTag.startOffset,
-      replacement: ' src="/' + scriptDirectory + "/" + name + '">',
+      replacement:
+        ' src="/' + scriptDirectory + "/" + name + '"' + deferred + ">",
     });
   }
 
-  // Keep script order and leave the rest of React's HTML and markers untouched.
+  // Next's async runtime can finish hydration before later deferred Flight data arrives.
+  // Queue only its parser-discovered async chunks after the extracted scripts.
+  if (lastInlineEnd) {
+    const framework = [];
+    for (const script of scriptNodes) {
+      const src = script.attrs.find(({ name }) => name === "src")?.value;
+      const location = script.sourceCodeLocation;
+      const asyncAttr = location?.attrs?.async;
+      if (!src?.startsWith("/_next/static/") || !asyncAttr) continue;
+
+      const { startOffset, endOffset } = location;
+      framework.push(
+        html.slice(startOffset, asyncAttr.startOffset) +
+          "defer" +
+          html.slice(asyncAttr.endOffset, endOffset),
+      );
+      edits.push({ start: startOffset, end: endOffset, replacement: "" });
+    }
+    edits.push({
+      start: lastInlineEnd,
+      end: lastInlineEnd,
+      replacement: framework.join(""),
+    });
+  }
+
   let updated = html;
-  for (const { start, end, replacement } of edits.reverse()) {
+  for (const { start, end, replacement } of edits.sort(
+    (a, b) => b.start - a.start || b.end - a.end,
+  )) {
     updated = updated.slice(0, start) + replacement + updated.slice(end);
   }
   if (updated !== html) await writeFile(path, updated);
@@ -55,34 +95,39 @@ await Promise.all(
   ),
 );
 
+await writeLegacyWritingPages(output, htmlFiles);
+
 console.log(
   "CSP: wrote " +
     scripts.size +
-    " same-origin scripts for " +
+    " non-blocking same-origin scripts for " +
     htmlFiles.length +
     " HTML files.",
 );
 
-function* inlineScripts(node) {
-  if (
-    node.tagName === "script" &&
-    !node.attrs.some(({ name }) => name === "src")
-  ) {
+function* scriptElements(node) {
+  if (node.tagName === "script") yield node;
+  for (const child of node.childNodes ?? []) yield* scriptElements(child);
+}
+
+function* inlineScripts(nodes) {
+  for (const node of nodes) {
+    if (node.attrs.some(({ name }) => name === "src")) continue;
     const type = node.attrs
       .find(({ name }) => name === "type")
       ?.value.trim()
       .toLowerCase();
+
     // JSON metadata stays inline. Executable Next.js bootstrap must use a same-origin URL.
     if (
       !type ||
       ["text/javascript", "application/javascript", "module"].includes(type)
     ) {
-      yield node;
+      yield { node, module: type === "module" };
     } else if (!["application/json", "application/ld+json"].includes(type)) {
       throw new Error(
         "Unsupported inline script type in static export: " + type,
       );
     }
   }
-  for (const child of node.childNodes ?? []) yield* inlineScripts(child);
 }

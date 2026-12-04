@@ -41,17 +41,17 @@ export const projects = [
   },
 ] satisfies readonly WrittenEntry[];
 
-export const insights = [
+export const writing = [
   {
     slug: "insight-entry-one",
-    title: "[PLACEHOLDER: insight entry one]",
+    title: "[PLACEHOLDER: article one]",
     summary: "[PLACEHOLDER: approved article summary]",
     body: ["[PLACEHOLDER: approved article text]"],
     placeholder: true,
   },
   {
     slug: "insight-entry-two",
-    title: "[PLACEHOLDER: insight entry two]",
+    title: "[PLACEHOLDER: article two]",
     summary: "[PLACEHOLDER: approved article summary]",
     body: ["[PLACEHOLDER: approved article text]"],
     placeholder: true,

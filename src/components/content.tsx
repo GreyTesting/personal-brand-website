@@ -16,7 +16,7 @@ export function EntryList({
   collection,
 }: {
   entries: readonly Entry[];
-  collection?: "projects" | "insights" | "tools";
+  collection?: "projects" | "writing" | "tools";
 }) {
   return (
     <ul role="list" className="entry-list">
@@ -44,7 +44,7 @@ export function WrittenContent({
   collection,
 }: {
   entry: WrittenEntry;
-  collection: "projects" | "insights";
+  collection: "projects" | "writing";
 }) {
   return (
     <article className="entry-detail">
