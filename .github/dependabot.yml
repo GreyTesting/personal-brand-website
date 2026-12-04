@@ -4,6 +4,16 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "@types/node"
+        versions: [">=23"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm-dev-minor-and-patch:
+        dependency-type: development
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
