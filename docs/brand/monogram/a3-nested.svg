@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t"><title id="t">CG monogram, exploration A3: c nested in G</title>
+  <g fill="none" stroke="currentColor" stroke-linecap="butt" stroke-linejoin="miter">
+    <!-- G: r22 at (32,32); its bar points into the mouth of the c -->
+    <path d="M48.85 17.86 A22 22 0 1 0 54 32 H40" stroke-width="5"/>
+    <!-- c: r8 at (28,32), open right, hairline -->
+    <path d="M33.14 25.87 A8 8 0 1 0 33.14 38.13" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t"><title id="t">CG monogram, exploration B3: shared baseline</title>
+  <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter">
+    <!-- One stroke: C top, C stem, a baseline shared by both letters, G spur and bar -->
+    <path d="M27 16 H11 V48 H53 V33 H43"/>
+    <!-- G top and stem stand on the shared baseline -->
+    <path d="M53 16 H37 V48"/>
+  </g>
+</svg>
