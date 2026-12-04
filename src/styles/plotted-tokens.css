@@ -1,0 +1,168 @@
+/* Plotted design tokens. The shared tokens.css provides the structural base. */
+/* Hanken Grotesk 3.013, Google Fonts Latin build v12, SIL OFL 1.1. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Hanken fallback";
+  src: local("Arial");
+  size-adjust: 102%;
+  ascent-override: 98.04%;
+  descent-override: 29.71%;
+  line-gap-override: 0%;
+}
+
+/* Martian Mono 1.000, Google Fonts Latin build v6, SIL OFL 1.1. */
+@font-face {
+  font-family: "Martian Mono";
+  src: url("/fonts/martian-mono-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Martian fallback";
+  src: local("Courier New");
+  size-adjust: 109.375%;
+  ascent-override: 91.43%;
+  descent-override: 18.29%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: dark;
+  --dark-bg: #1a1c1f;
+  --dark-ink: #e6e4df;
+  --dark-ink-2: #a3a6aa;
+  --dark-accent: #e2a23b;
+  --dark-figure: #8f9397;
+  --dark-ui-border: #73777c;
+  --dark-surface: #22252a;
+  --dark-error: #f08a80;
+  --dark-lattice: #5a5e63;
+  --dark-rule: #5a5e63;
+  --light-bg: #edeeec;
+  --light-ink: #1a1c1f;
+  --light-ink-2: #50555b;
+  --light-accent: #8a5300;
+  --light-figure: #6e7378;
+  --light-ui-border: #7d8288;
+  --light-surface: #e3e4e2;
+  --light-error: #a8322d;
+  --light-lattice: #9ea2a6;
+  --light-rule: #9ea2a6;
+
+  --bg: var(--dark-bg);
+  --ink: var(--dark-ink);
+  --ink-2: var(--dark-ink-2);
+  --accent: var(--dark-accent);
+  --figure: var(--dark-figure);
+  --ui-border: var(--dark-ui-border);
+  --surface: var(--dark-surface);
+  --error: var(--dark-error);
+  --lattice: var(--dark-lattice);
+  --rule: var(--dark-rule);
+  --on-accent: var(--dark-bg);
+
+  --type-text: "Hanken Grotesk", "Hanken fallback", sans-serif;
+  --type-data: "Martian Mono", "Martian fallback", monospace;
+  --size-display: clamp(2.5rem, 1.815rem + 3.043vw, 4.25rem);
+  --size-h1: clamp(2.125rem, 1.783rem + 1.522vw, 3rem);
+  --size-h2: clamp(1.5rem, 1.353rem + 0.652vw, 1.875rem);
+  --size-h3: 1.1875rem;
+  --size-lede: clamp(1.1875rem, 1.12rem + 0.3vw, 1.375rem);
+  --size-body: clamp(1.0625rem, 1.038rem + 0.109vw, 1.125rem);
+  --size-small: 0.875rem;
+  --size-data: 0.8125rem;
+  --lh-display: 1.02;
+  --lh-h1: 1.06;
+  --lh-h2: 1.15;
+  --lh-h3: 1.3;
+  --lh-lede: 1.45;
+  --lh-body: 1.6;
+  --lh-small: 1.45;
+  --lh-data: 1.5;
+  --weight-heading: 600;
+  --weight-label: 500;
+  --weight-text: 400;
+  --track-display: -0.035em;
+  --track-h1: -0.03em;
+  --track-h2: -0.015em;
+  --data-width: 87.5%;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  --gutter: var(--space-4);
+  --margin: clamp(20px, 5vw, 80px);
+  --page-max: 1280px;
+  --columns: 16;
+  --section-gap: var(--space-9);
+  --row-gap: var(--space-7);
+  --radius-control: 2px;
+
+  --dur-state: 100ms;
+  --dur-plot: 1200ms;
+  --ease-plot: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-settle: 300ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: var(--light-bg);
+  --ink: var(--light-ink);
+  --ink-2: var(--light-ink-2);
+  --accent: var(--light-accent);
+  --figure: var(--light-figure);
+  --ui-border: var(--light-ui-border);
+  --surface: var(--light-surface);
+  --error: var(--light-error);
+  --lattice: var(--light-lattice);
+  --rule: var(--light-rule);
+  --on-accent: var(--light-bg);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: var(--light-bg);
+    --ink: var(--light-ink);
+    --ink-2: var(--light-ink-2);
+    --accent: var(--light-accent);
+    --figure: var(--light-figure);
+    --ui-border: var(--light-ui-border);
+    --surface: var(--light-surface);
+    --error: var(--light-error);
+    --lattice: var(--light-lattice);
+    --rule: var(--light-rule);
+    --on-accent: var(--light-bg);
+  }
+}
+
+@media (width < 1024px) {
+  :root {
+    --columns: 8;
+  }
+}
+
+@media (width < 768px) {
+  :root {
+    --columns: 1;
+    --section-gap: var(--space-8);
+    --row-gap: var(--space-6);
+  }
+}
