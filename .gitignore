@@ -53,3 +53,7 @@ Thumbs.db
 !.vscode/extensions.json
 *.log
 npm-debug.log*
+
+# Gate A raw evidence is kept local only
+docs/reports/gate-a/reviews/p01/
+docs/reports/gate-a/reviews/p04/
