@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t"><title id="t">CG monogram, exploration A1: thick and thin interlock</title>
+  <g fill="none" stroke="currentColor" stroke-linecap="butt">
+    <!-- C: r13 at (20,32), open to the right, hairline weight -->
+    <path d="M29.19 22.81 A13 13 0 1 0 29.19 41.19" stroke-width="3.5"/>
+    <!-- G: r13 at (42,32), heavy weight; its left side passes through the mouth of the C -->
+    <path d="M51.96 23.64 A13 13 0 1 0 55 32 H44" stroke-width="6" stroke-linejoin="miter"/>
+  </g>
+</svg>

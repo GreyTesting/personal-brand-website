@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t"><title id="t">CG monogram, exploration C1: tile construction</title>
+  <g fill="currentColor">
+    <!-- 10-unit tiles; each letter is 2 x 3 tiles. Tile set: square, quarter-disc (4 turns), half-tile. -->
+    <!-- C -->
+    <path d="M10 27 A10 10 0 0 1 20 17 V27 Z"/><rect x="20" y="17" width="10" height="10"/>
+    <rect x="10" y="27" width="10" height="10"/>
+    <path d="M10 37 A10 10 0 0 0 20 47 V37 Z"/><rect x="20" y="37" width="10" height="10"/>
+    <!-- G -->
+    <path d="M34 27 A10 10 0 0 1 44 17 V27 Z"/><rect x="44" y="17" width="10" height="5"/>
+    <rect x="34" y="27" width="10" height="10"/><rect x="44" y="32" width="10" height="5"/>
+    <path d="M34 37 A10 10 0 0 0 44 47 V37 Z"/><path d="M54 37 A10 10 0 0 1 44 47 V37 Z"/>
+  </g>
+</svg>

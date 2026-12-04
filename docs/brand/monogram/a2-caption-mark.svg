@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t"><title id="t">CG monogram, exploration A2: caption mark</title>
+  <g fill="none" stroke="currentColor" stroke-linecap="butt" stroke-linejoin="miter">
+    <!-- Narrow constructed letters on a 6-unit corner radius -->
+    <path d="M24 16 H16 A6 6 0 0 0 10 22 V34 A6 6 0 0 0 16 40 H24" stroke-width="4"/>
+    <path d="M44 16 H36 A6 6 0 0 0 30 22 V34 A6 6 0 0 0 36 40 H44 V28 H38" stroke-width="4"/>
+    <!-- Caption rule: starts under the C and bleeds off the right edge -->
+    <path d="M10 48.75 H64" stroke-width="1.5"/>
+  </g>
+</svg>
