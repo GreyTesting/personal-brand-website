@@ -1,3 +1,13 @@
+# Preserve both former article URLs after renaming the placeholder slugs.
+/insights/insight-entry-one /writing/writing-entry-one/ 301
+/insights/insight-entry-one/ /writing/writing-entry-one/ 301
+/insights/insight-entry-two /writing/writing-entry-two/ 301
+/insights/insight-entry-two/ /writing/writing-entry-two/ 301
+/writing/insight-entry-one /writing/writing-entry-one/ 301
+/writing/insight-entry-one/ /writing/writing-entry-one/ 301
+/writing/insight-entry-two /writing/writing-entry-two/ 301
+/writing/insight-entry-two/ /writing/writing-entry-two/ 301
+
 /insights /writing/ 301
 /insights/ /writing/ 301
 /insights/:slug /writing/:slug/ 301

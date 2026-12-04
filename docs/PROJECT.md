@@ -7,7 +7,7 @@ A distinctive, premium personal brand website for **Callum Grey**, a technology 
 - Personal-name brand with a bespoke monogram and a distinctive visual identity.
 - Positioning: technology, engineering and creation, with a strong but sophisticated cybersecurity association.
 - Influences: Apple (editorial storytelling), Linear (interaction craft), Vercel (engineering clarity). We take principles from them, never copies.
-- Pages: Home · About · Experience · Projects · Tools · Insights · Contact.
+- Pages: Home · About · Experience · Projects · Tools · Writing · Contact.
 - An expandable tools platform (architecture first, few tools to start).
 - Three functional creative prototypes come before the direction is selected (**Gate A**).
 - Free-tier infrastructure. The custom domain needs owner approval before purchase.

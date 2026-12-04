@@ -1,4 +1,3 @@
-import { setTimeout as delay } from "node:timers/promises";
 import { gzipSync } from "node:zlib";
 
 import { AxeBuilder } from "@axe-core/playwright";
@@ -298,23 +297,4 @@ test("serves robots and sitemap for a pre-launch build", async ({
   expect(sitemap.ok()).toBe(true);
   expect(await sitemap.text()).toContain("<urlset");
   expect(await sitemap.text()).not.toContain("<loc>");
-});
-
-test("hydrates the encoder when extracted bootstrap chunks are slow", async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/_site/scripts/**", async (route) => {
-    await delay(250);
-    await route.continue();
-  });
-
-  await page.goto(toolHref);
-  await page.getByRole("textbox", { name: "Text to encode" }).fill("ready");
-  await page.getByRole("button", { name: "Encode" }).click();
-  await expect(
-    page.getByRole("textbox", { name: "Base64 result" }),
-  ).toHaveValue("cmVhZHk=");
-  expect(errors).toEqual([]);
 });

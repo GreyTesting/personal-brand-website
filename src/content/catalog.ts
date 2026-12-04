@@ -43,14 +43,14 @@ export const projects = [
 
 export const writing = [
   {
-    slug: "insight-entry-one",
+    slug: "writing-entry-one",
     title: "[PLACEHOLDER: article one]",
     summary: "[PLACEHOLDER: approved article summary]",
     body: ["[PLACEHOLDER: approved article text]"],
     placeholder: true,
   },
   {
-    slug: "insight-entry-two",
+    slug: "writing-entry-two",
     title: "[PLACEHOLDER: article two]",
     summary: "[PLACEHOLDER: approved article summary]",
     body: ["[PLACEHOLDER: approved article text]"],

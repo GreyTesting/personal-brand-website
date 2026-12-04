@@ -1,6 +1,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { isAbsolute, join, relative, sep } from "node:path";
 
+const previousSlugs = new Map([
+  ["writing-entry-one", "insight-entry-one"],
+  ["writing-entry-two", "insight-entry-two"],
+]);
+
 export async function writeLegacyWritingPages(output, htmlFiles) {
   const writing = join(output, "writing");
 
@@ -14,10 +19,15 @@ export async function writeLegacyWritingPages(output, htmlFiles) {
       ? subdir.split(sep).map(encodeURIComponent).join("/") + "/"
       : "";
     const target = "/writing/" + slugPath;
-    const dir = join(output, "insights", subdir);
-    await mkdir(dir, { recursive: true });
-    await writeFile(
-      join(dir, "index.html"),
+    const dirs = [join(output, "insights", subdir)];
+    const previousSlug = previousSlugs.get(subdir);
+    if (previousSlug) {
+      dirs.push(
+        join(output, "insights", previousSlug),
+        join(writing, previousSlug),
+      );
+    }
+    const html =
       [
         "<!doctype html>",
         '<html lang="en"><head><meta charset="utf-8">',
@@ -27,7 +37,10 @@ export async function writeLegacyWritingPages(output, htmlFiles) {
         "</head><body><main><h1>Writing has moved</h1>",
         '<p><a href="' + target + '">Continue to Writing</a></p>',
         "</main></body></html>",
-      ].join("\n") + "\n",
-    );
+      ].join("\n") + "\n";
+    for (const dir of dirs) {
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, "index.html"), html);
+    }
   }
 }
