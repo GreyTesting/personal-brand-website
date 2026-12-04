@@ -6,3 +6,5 @@
 | D-002 | 2026-12-04 | Private owner material is kept outside the repo in an owner-only (0700) local folder | The brief requires an access-controlled private location; `.gitignore` alone is not enough | M00 |
 | D-003 | 2026-12-04 | No licence is granted yet; all rights reserved by default | Licensing is an owner decision. Branding and content are kept separate from code | M00 |
 | D-004 | 2026-12-04 | Public GitHub repo creation waits for owner confirmation of the account | The authenticated account is `GreyTesting`, which may not be the intended personal account | M00 |
+| D-005 | 2026-12-04 | Agents brief through a gitignored task file plus a one-line `maestri ask` | Long multi-line `ask --batch` payloads were not delivered to freshly booted terminals | M00 |
+| D-006 | 2026-12-04 | P03 Platform (Codex, "Keel") and P01 Brand (Claude Code, "Saffron") work on separate git-worktree floors | Concurrent work without shared-checkout staging races; cross-provider diversity | M00 |
