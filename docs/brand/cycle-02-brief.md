@@ -109,7 +109,7 @@ Contact, Security and Colophon stay figure-free. The Colophon gains a short "Fig
 - **Trademark:** B1 and B3 are original constructions (`docs/brand/monogram/README.md`). **A trademark similarity check is still owed before public launch** (D-027): owner or M00 to arrange it, before Gate B.
 
 **Acceptance criteria:**
-1. The favicon is legible at 16px and 32px on light (`#DEE1E6`) and dark (`#202124`) tab strips. Show it with a screenshot, as in `reviews/p01/favicons-dpr1.png`.
+1. The favicon is legible at 16px and 32px on light (`#DEE1E6`) and dark (`#202124`) tab strips. Show it with a screenshot, using the same method as P01's Gate A favicon check (kept outside the repo).
 2. The header mark link is 44×44.
 3. The OG image renders and contains no placeholder text other than the name.
 
