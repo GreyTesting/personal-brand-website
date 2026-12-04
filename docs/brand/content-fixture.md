@@ -107,5 +107,71 @@ Each entry has `highlights`: two items of `[PLACEHOLDER: Verified highlight.]`.
 - © Callum Grey, [PLACEHOLDER: year]
 - Links: Security, Colophon, [PLACEHOLDER: GitHub], [PLACEHOLDER: LinkedIn]
 
+## About and Colophon copy (Cycle 02 draft, P01)
+This section is draft copy for the About page sections and the Colophon “Figures” paragraph (DESIGN.md §6; cycle-02 brief B).
+
+- **Status:** the owner approves the final wording at Gate B (cycle-02 brief, open item 2).
+- **Two kinds of text, rendered differently:**
+  - **Method copy** is unwrapped. It describes how *this site* and its figures work, and it is true by construction.
+  - **Personal copy** keeps the `[PLACEHOLDER: …]` wrapper. Anything about Callum’s background, experience, employers or views is personal copy.
+- **Accuracy:** P04 checks every method sentence against the built site before launch. If the site changes, the sentence changes or goes.
+- **Typography:** curly quotes, real ellipses, en dashes in ranges, and a non-breaking space before `u`.
+
+### About: “Approach” (`h2`)
+Personal copy, entirely owner-written. Keep the Profile `longIntro` placeholder, rendered as three paragraphs:
+
+> [PLACEHOLDER: How I approach engineering work, in the owner’s words. Paragraph 1 of 3.]
+> [PLACEHOLDER: Paragraph 2 of 3.]
+> [PLACEHOLDER: Paragraph 3 of 3.]
+
+### About: “Security thinking” (`h2`)
+Three paragraphs:
+1. **Owner-written:** a short personal opening.
+2. **Method:** what this site does.
+3. **Owner-written:** a closing that links security to real work.
+
+The middle paragraph claims nothing about Callum, only about the site.
+
+> [PLACEHOLDER: One or two sentences, in the owner’s words, on why security is part of how I build things. No employer, client or incident detail.]
+>
+> This site tries to practise what it describes. It loads no trackers, analytics or third-party scripts, and its fonts are served from the same place as its pages. The tools run entirely in your browser. Nothing you paste into them is sent or stored, and each tool states its limits. How to report a security problem with the site is on the [Security](/security) page.
+>
+> [PLACEHOLDER: Optional. One sentence pointing to verified security-relevant work on the Experience page or in Writing, once the owner has confirmed it.]
+
+**Notes for the implementer:**
+- **Render the middle paragraph only if every sentence is true of the built site.**
+  - If any claim is false, render that paragraph as a `[PLACEHOLDER: …]` until it is fixed.
+  - It is false if a third-party script, an analytics beacon or a cross-origin font request ships.
+- “Security” links to `/security` with a ≥ 44px hit area (D-029).
+
+### About: “How the figures are made” (`h2`)
+Method copy, rendered unwrapped. The brief asks for “three plain sentences: seeded from a name; fixed rules; true readout.” Three sentences are required. The second paragraph is optional: drop it if the column runs long at 360px.
+
+> Each figure on this site is drawn by a small program from the name of the thing it belongs to. The same name always gives the same figure. The route follows fixed rules: it moves on a grid in straight lines and 45-degree cuts, turns by 45 or 90 degrees, keeps clear of the frame and never touches itself. The line under each figure reports what was actually drawn: the name it was drawn from, its number of segments and its length in grid units.
+>
+> The figures are drawn when the site is built, not in your browser. The figure beside this text was drawn from “callum-grey”.
+
+**Notes for the implementer:**
+- The final sentence is true only because the About figure is the canonical `callum-grey` hero (D-024).
+- If the generator ever needs a fallback seed (`callum-grey~1`), change the sentence to name the effective seed shown in the readout.
+
+### Colophon: “Figures” (`h3`, within the Colophon text column)
+Method copy, rendered unwrapped. It can be more technical than About, because the Colophon is where readers go for the craft detail.
+
+> The figures are generated at build time as inline SVG by a deterministic routine in the site’s source. A figure’s seed is the slug of the page it belongs to. The seed is hashed with FNV-1a over its UTF-16 code units and drives a Mulberry32 pseudo-random generator. That generator plots a route on a lattice of 16 × 9 cells for the home figure and 12 × 8 for the others. Each route must pass ten published rules (DESIGN.md §7.2):
+> - it keeps a one-cell margin;
+> - it turns only by 45° or 90°;
+> - diagonals appear only as single-cell chamfers or one longer cut, each between straight runs;
+> - it never touches or crosses itself;
+> - it stays within set limits on balance, density and length.
+>
+> The generator tries up to 400 routes for a seed. If none passes, it tries `seed~1` to `seed~8`, and if all of those fail the build fails rather than publish a figure that breaks the rules. The readout is computed from the finished route, never typed by hand: the seed actually used, the number of segments, and the length in lattice units (a diagonal step counts as √2).
+
+**Notes for the implementer:**
+- **Link “ten published rules”** to the DESIGN.md file in the public repository. Use the [PLACEHOLDER: repository URL] until the owner confirms the repository link should appear on the site.
+- **Keep the numbers in step with `src/lib/plot.ts`:**
+  - 400 attempts, suffixes `~1` to `~8`, and lattices 16 × 9 and 12 × 8.
+  - A unit test should fail if those constants change while this text does not, or this paragraph should be generated from the same constants.
+
 ## Machine-readable version
 P03 may mirror this file as `content/fixture/*.json` or MDX; if so, this Markdown file remains the source of truth and the two must not drift.
