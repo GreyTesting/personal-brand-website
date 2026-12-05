@@ -1,10 +1,10 @@
 /* Plotted design tokens. The shared tokens.css provides the structural base. */
-/* Hanken Grotesk 3.013, Google Fonts Latin build v12, SIL OFL 1.1. */
+/* Hanken Grotesk 3.013, Google Fonts Latin build v12, weights 400–600, SIL OFL 1.1. */
 @font-face {
   font-family: "Hanken Grotesk";
   src: url("/fonts/hanken-grotesk-latin.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
+  font-weight: 400 600;
+  font-display: optional;
 }
 
 @font-face {
@@ -16,21 +16,12 @@
   line-gap-override: 0%;
 }
 
-/* Martian Mono 1.000, Google Fonts Latin build v6, SIL OFL 1.1. */
-@font-face {
-  font-family: "Martian Mono";
-  src: url("/fonts/martian-mono-latin.woff2") format("woff2");
-  font-weight: 100 800;
-  font-stretch: 75% 112.5%;
-  font-display: swap;
-}
-
 @font-face {
   font-family: "Martian fallback";
   src: local("Courier New");
-  size-adjust: 109.375%;
-  ascent-override: 91.43%;
-  descent-override: 18.29%;
+  size-adjust: 108.3333%;
+  ascent-override: 92.3077%;
+  descent-override: 18.4615%;
   line-gap-override: 0%;
 }
 

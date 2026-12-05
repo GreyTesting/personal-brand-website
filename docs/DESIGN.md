@@ -51,10 +51,10 @@ Dark is the default when the reader has no stored choice and no `prefers-color-s
 ### 3.2 Typography
 | Family | Role | Source and licence |
 |---|---|---|
-| **Hanken Grotesk** (variable, `wght` 100–900) | All text | `github.com/marcologous/hanken-grotesk`, SIL OFL 1.1 |
-| **Martian Mono** (variable, `wght` 100–800, `wdth` 75–112.5) | Machine data only (principle 4) | `github.com/evilmartians/mono`, SIL OFL 1.1 |
+| **Hanken Grotesk** (variable, shipped at `wght` 400–600) | All text | `github.com/marcologous/hanken-grotesk`, SIL OFL 1.1 |
+| **Martian Mono** (shipped at `wght` 400, `wdth` 87.5) | Machine data only (principle 4) | `github.com/evilmartians/mono`, SIL OFL 1.1 |
 
-Both are self-hosted Latin subsets with `font-display: swap` and the metric-adjusted fallbacks already in the prototype. **No other families. No italic files** (use weight for emphasis; `<em>` renders as `font-weight: 500`).
+Both are self-hosted Latin subsets with metric-adjusted fallbacks. Preload Hanken with `font-display: optional`. Load Martian at low priority when machine data enters the viewport. **No other families. No italic files** (use weight for emphasis; `<em>` renders as `font-weight: 500`).
 
 | Token | Size (fluid between 360 and 1280px) | Line height | Weight | Tracking | Use |
 |---|---|---|---|---|---|
@@ -136,19 +136,19 @@ Every interactive component must have the states listed in its row. "Focus" alwa
 | **Footer** | Nav repeated; Security, Colophon, profiles; theme control; B1 + "© Callum Grey, {year}" | All links ≥ 44px hit area; current page marked as in the header |
 
 ## 6. Layout grammar by page type
-Column numbers refer to the 16-column desktop grid. Below 768px everything is single column in source order.
+Column numbers refer to the 16-column desktop grid. Below 768px, page sections stack in source order and each footer link group uses two columns. Lattice marks keep their fixed CSS-pixel sizes in §7.3 at every breakpoint.
 
 | Page | Desktop (≥ 1024px) | Tablet (768–1023px) | Mobile (< 768px) |
 |---|---|---|---|
 | **Home** | Opening: text in cols 1–7 (name, role line, intro), hero figure in cols 9–16. Then sections: Selected projects (rows: copy 1–8, row figure 10–16, left-aligned), Tools (Token inspector row plus a read-only decoded preview), Writing (rows, no figures), Contact block | **Name and intro first**, hero figure below at full content width | Name and intro, then the hero figure **full-bleed** (edge to edge, at its own aspect). Row figures sit above each row's title, left-aligned, at full content width |
 | **Projects index** | `h1`, one-line intro, rows as on Home | As desktop, figure under the copy | Rows with figure above the title |
-| **Project detail** | Full-width detail figure (max 1280px), readout below. Then the title block in cols 1–10 with the **fact sheet in cols 12–16, its first line aligned to the title's first baseline** (D-028). Body sections (Context, Constraints, Approach, Outcome) in cols 1–10. Next project row. Contact block | Figure, title, summary, fact sheet (`dl`), body | Figure full-bleed, then as tablet |
+| **Project detail** | Detail figure left-aligned to col 1 at its canonical aspect ratio and within the height cap in §7.3. The readout spans the content width. Then the title block in cols 1–10 with the **fact sheet in cols 12–16, its first line aligned to the title's first baseline** (D-028). Body sections (Context, Constraints, Approach, Outcome) in cols 1–10. Next project row. Contact block | Fit the same cap and aspect ratio to the content width, then title, summary, fact sheet (`dl`) and body | Figure full-bleed at its canonical aspect ratio, then title, summary, fact sheet and body |
 | **Tools index** | `h1`, intro; tool rows with a row figure seeded from the tool slug | As Projects | As Projects |
 | **Tool page** | **Operate mode: no figure.** Breadcrumb, `h1`, purpose. Privacy and limitations lines **above** the input. Tool in cols 1–12 | Single column | Single column |
 | **Writing index** | `h1`, intro; rows with date (Hanken tabular) in cols 1–3, title and dek in cols 5–14. No figures | Date above title | Date above title |
 | **Article** | Reading column cols 3–12 (≤ 68ch), sidenotes in cols 13–16. Ends with the **end figure** (small, seeded from the slug) and its readout, then the next article | Sidenotes inline | Sidenotes inline |
 | **About** | Text cols 1–8; the **`callum-grey` figure** in cols 10–16 (the same figure as the Home hero: it is the owner's figure). Sections: Approach, Security thinking (D-010), How the figures are made | Text, then figure | Text, then figure full-bleed |
-| **Experience** | **Sequence figure** in cols 1–3 (§7.4) running the full height of the list; entries in cols 5–14 in reverse order | Sequence figure as a thin rail at the left | Rail at the left, 16px wide |
+| **Experience** | **Sequence figure** in col 4 (§7.4) running the full height of the list; entries in cols 5–14 in reverse order | Sequence figure as a thin rail at the left | Rail at the left, 16px wide |
 | **Contact, Security, Colophon** | Single text column cols 1–10. No figure | Same | Same |
 | **404** | Short message plus a small figure that **stops after its first two segments** (pen lifted early), with links to the main sections | Same | Same |
 
@@ -198,13 +198,14 @@ A reference implementation of these rules (P01, scratch Python) passed **2,006 o
 ### 7.3 Drawing
 - **Route:** `--ink`, 1.5px, `vector-effect: non-scaling-stroke`, miter joins, butt caps.
 - **Pen-down and pen-up dots:** filled circles, r = 3px (non-scaling), in `--ink`.
-- **Lattice ticks:** `--lattice`. Every 4th point is a small cross (0.1 cell arms); the others are dots (0.047 cell). Ticks appear **only inside a figure**, never as a page background.
+- **Lattice ticks:** `--lattice`. At every scale, draw each fourth point on both axes as a 7 × 7px cross with 1px strokes. Draw the other points as dots 2px in diameter. Lattice ticks appear only within figures.
+- **Detail size:** from 768px up, cap the drawing height at `min(62svh, 640px)`. Preserve its canonical path and aspect ratio.
 - **No other marks.** No arrows, labels on the drawing, colour fills or component symbols.
 - **Accessibility:** inline SVG with `role="img"` and `aria-label="Plotted figure generated from the name {title}"`.
 
 ### 7.4 Sequence figure (Experience)
 - A single vertical route in `--ink` with a pen-down dot (r = 4px) at each entry, aligned to that entry's title baseline.
-- Between entries the route makes one chamfered step right and back, so it reads as plotted, not as a plain timeline rule.
+- On desktop, place the rail in column 4, one gutter plus 12px before the entry text. Between entries, step one 12px cell to the right and back with 45° chamfers. Below desktop, use the narrow left rail with a 6px step.
 - Gap lengths are **equal** until the owner verifies dates. Afterwards they may be proportional to duration, but never invented.
 - Dots are `--figure` when an entry is a placeholder and `--ink` when verified.
 

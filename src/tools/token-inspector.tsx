@@ -1,95 +1,115 @@
 "use client";
 
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
-import { decodeToken, tokenDate } from "./decode-token";
+import { CopyResult } from "./copy-result";
+import { decodeToken } from "./decode-token";
+import { sampleToken } from "./sample-token";
+import { TokenOutput } from "./token-output";
+
+const emptyMessage = "Paste a token to decode it.";
 
 export default function TokenInspector() {
+  const input = useRef<HTMLTextAreaElement>(null);
+  const [value, setValue] = useState("");
   const [result, setResult] = useState<ReturnType<typeof decodeToken>>();
   const [error, setError] = useState("");
-  const issued = tokenDate(result?.claims.iat);
-  const expires = tokenDate(result?.claims.exp);
+  const [message, setMessage] = useState(emptyMessage);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function changeValue(value: string) {
+    setValue(value);
+    setResult(undefined);
+    setError("");
+    setMessage(value.trim() ? "" : emptyMessage);
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const token = new FormData(event.currentTarget).get("token");
-    if (typeof token !== "string") return;
-
-    try {
-      setResult(decodeToken(token));
+    if (!value.trim()) {
+      setResult(undefined);
       setError("");
+      setMessage(emptyMessage);
+      input.current?.focus();
+      return;
+    }
+    try {
+      setResult(decodeToken(value));
+      setError("");
+      setMessage("Decoded header and claims.");
     } catch (cause) {
       if (!(cause instanceof Error)) throw cause;
       setResult(undefined);
       setError(cause.message);
+      setMessage("");
+      input.current?.focus();
     }
   }
 
   return (
     <form
       aria-label="Token inspector"
-      onSubmit={onSubmit}
-      className="space-y-3"
+      className="tool-form"
+      onSubmit={submit}
       noValidate
     >
-      <p>Runs entirely in your browser. Nothing is sent or stored.</p>
-      <p>
-        Decodes only. It does not verify signatures, so never trust a token just
-        because it decodes.
-      </p>
-      <div>
+      <div className="tool-label">
         <label htmlFor="token">Token</label>
-        <p id="token-limit">Enter a token up to 16 KB.</p>
-        <textarea
-          id="token"
-          name="token"
-          rows={4}
-          required
-          spellCheck={false}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "token-limit token-error" : "token-limit"}
-        />
-        {error && (
-          <p id="token-error" role="alert">
-            {error}
-          </p>
-        )}
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => {
+            changeValue(sampleToken());
+            input.current?.focus();
+          }}
+        >
+          Use the sample token
+        </button>
       </div>
-      <button type="submit">Decode token</button>
-      <p role="status">{result ? "Decoded header and claims." : ""}</p>
+      <p id="token-limit" className="small secondary">
+        Enter a token up to 16 KB.
+      </p>
+      <textarea
+        ref={input}
+        className="data tool-input"
+        id="token"
+        name="token"
+        rows={5}
+        value={value}
+        onChange={(event) => changeValue(event.target.value)}
+        required
+        spellCheck={false}
+        autoCapitalize="off"
+        autoComplete="off"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? "token-limit token-error" : "token-limit"}
+      />
+      {error && (
+        <p id="token-error" className="input-error" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="primary-button" type="submit">
+        Decode token
+      </button>
+      <p
+        className={result ? "sr-only" : "secondary tool-feedback"}
+        data-token-status
+        role="status"
+      >
+        {message}
+      </p>
       {result && (
-        <div className="space-y-3">
-          <section aria-labelledby="token-header">
-            <h2 id="token-header">Header</h2>
-            <pre className="whitespace-pre-wrap wrap-anywhere">
-              {JSON.stringify(result.header, null, 2)}
-            </pre>
-          </section>
-          <section aria-labelledby="token-claims">
-            <h2 id="token-claims">Claims</h2>
-            <pre className="whitespace-pre-wrap wrap-anywhere">
-              {JSON.stringify(result.claims, null, 2)}
-            </pre>
-            {issued && (
-              <p>
-                Issued at <ReadableDate value={issued} />
-              </p>
+        <>
+          <TokenOutput result={result} prefix="decoded" />
+          <CopyResult
+            value={JSON.stringify(
+              { header: result.header, payload: result.claims },
+              null,
+              2,
             )}
-            {expires && (
-              <p>
-                Expires <ReadableDate value={expires} />
-              </p>
-            )}
-          </section>
-        </div>
+          />
+        </>
       )}
     </form>
-  );
-}
-
-function ReadableDate({ value }: { value: string }) {
-  return (
-    <time dateTime={value}>{value.replace("T", " ").replace("Z", " UTC")}</time>
   );
 }

@@ -28,7 +28,15 @@ export function pageMetadata({
       siteName: site.name,
       title: pageTitle,
       description,
+      images: [
+        {
+          url: new URL("/opengraph-image.png", site.origin),
+          width: 1200,
+          height: 630,
+          alt: site.name + ", with a plotted line drawing",
+        },
+      ],
     },
-    twitter: { card: "summary", title: pageTitle, description },
+    twitter: { card: "summary_large_image", title: pageTitle, description },
   };
 }

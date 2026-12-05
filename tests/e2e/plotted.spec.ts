@@ -1,0 +1,583 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const detail = "/projects/ledger-of-changes/";
+const article = "/writing/threat-models-for-small-teams/";
+
+async function box(page: Page, selector: string) {
+  const bounds = await page.locator(selector).first().boundingBox();
+  if (!bounds) throw new Error("No rendered box for " + selector);
+  return bounds;
+}
+
+test("keeps the canonical figure and positions it according to the viewport", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const drawing = page.locator(".opening .plot-route");
+  const path = await drawing.getAttribute("d");
+  expect(path).toBeTruthy();
+
+  for (const width of [360, 390, 768, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(drawing).toHaveAttribute("d", path!);
+    const plotted = await box(page, ".opening .plot-drawing");
+    const title = await box(page, "h1");
+    if (width < 1024) expect(title.y).toBeLessThan(plotted.y);
+    if (width < 768) expect(plotted.width).toBeCloseTo(width, 0);
+
+    const rowFigure = await box(page, ".entry-row .plot-drawing");
+    const readout = await box(page, ".entry-row .plot-readout");
+    expect(Math.abs(rowFigure.x - readout.x)).toBeLessThanOrEqual(1);
+    if (width < 768) {
+      expect(rowFigure.y).toBeLessThan((await box(page, ".entry-row h3")).y);
+      expect(rowFigure.width).toBeCloseTo(readout.width, 0);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+
+  await page.goto("/about/");
+  await expect(page.locator(".plot--hero .plot-route")).toHaveAttribute(
+    "d",
+    path!,
+  );
+  for (const name of [
+    "Approach",
+    "Security thinking",
+    "How the figures are made",
+  ]) {
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+  }
+  await expect(
+    page.locator("[data-security-method] [data-placeholder]"),
+  ).toHaveCount(0);
+  await expect(page.locator("[data-security-method] a")).toHaveAttribute(
+    "href",
+    "/security/",
+  );
+
+  await page.goto(detail);
+  const detailRoute = page.locator(".plot--detail .plot-route");
+  const detailPath = await detailRoute.getAttribute("d");
+  expect(detailPath).toBeTruthy();
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const plotted = await box(page, ".plot--detail .plot-drawing");
+    expect(plotted.width).toBeCloseTo(width, 0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await expect(detailRoute).toHaveAttribute("d", detailPath!);
+  }
+
+  for (const [width, height] of [
+    [1280, 800],
+    [1440, 900],
+    [1440, 1100],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const plotted = await box(page, ".plot--detail .plot-drawing");
+    const readout = await box(page, ".plot--detail .plot-readout");
+    const title = await box(page, "h1");
+    expect(plotted.height).toBeCloseTo(Math.min(height * 0.62, 640), 0);
+    expect(plotted.x).toBeCloseTo(readout.x, 0);
+    expect(plotted.width).toBeLessThan(readout.width);
+    expect(title.y + title.height).toBeLessThan(height);
+    await expect(detailRoute).toHaveAttribute("d", detailPath!);
+  }
+});
+
+test("draws 2 px lattice dots at mobile and desktop scales", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto(detail);
+  const drawing = page.locator(".plot--detail .plot-drawing");
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const { x, y, stroke, background } = await drawing.evaluate((node) => {
+      const svg = node as SVGSVGElement;
+      // The outer lattice row stays clear of the canonical drawing.
+      const point = new DOMPoint(1, 0).matrixTransform(svg.getScreenCTM()!);
+      return {
+        x: Math.floor(point.x + window.scrollX) - 3,
+        y: Math.floor(point.y + window.scrollY) - 3,
+        stroke: getComputedStyle(svg.querySelector(".plot-lattice-dots")!)
+          .stroke,
+        background: getComputedStyle(document.documentElement).backgroundColor,
+      };
+    });
+    const png = await page.screenshot({
+      clip: { x, y, width: 7, height: 7 },
+      scale: "css",
+    });
+    const diameter = await page.evaluate(
+      async ({ data, stroke, background }) => {
+        const image = new Image();
+        image.src = "data:image/png;base64," + data;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const { data: pixels } = context.getImageData(
+          0,
+          0,
+          image.width,
+          image.height,
+        );
+        const ink = Number(stroke.match(/\d+/)![0]);
+        const paper = Number(background.match(/\d+/)![0]);
+        let area = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          area += (pixels[i] - paper) / (ink - paper);
+        }
+        return 2 * Math.sqrt(area / Math.PI);
+      },
+      { data: png.toString("base64"), stroke, background },
+    );
+    expect(diameter).toBeGreaterThanOrEqual(1.7);
+    expect(diameter).toBeLessThanOrEqual(2.3);
+    await expect(drawing.locator(".plot-pen").first()).toHaveCSS(
+      "stroke-width",
+      "6px",
+    );
+  }
+});
+
+test("sizes navigation targets without uneven labels or wrapped footer rows", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  for (const group of await page
+    .locator(".primary-nav .site-links, .footer-navigation .site-links")
+    .all()) {
+    const metrics = await group.evaluate((list) => {
+      const targets = [...list.querySelectorAll("a, span[data-placeholder]")];
+      const labels = targets.map((target) => {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        return range.getBoundingClientRect();
+      });
+      return {
+        gaps: labels
+          .slice(1)
+          .map((rect, index) => rect.left - labels[index].right),
+        linkSizes: targets
+          .filter((target) => target.matches("a"))
+          .map((target) => {
+            const { width, height } = target.getBoundingClientRect();
+            return Math.min(width, height);
+          }),
+      };
+    });
+    expect(
+      Math.max(...metrics.gaps) - Math.min(...metrics.gaps),
+    ).toBeLessThanOrEqual(1);
+    expect(Math.min(...metrics.linkSizes)).toBeGreaterThanOrEqual(44);
+  }
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const group of await page
+      .locator(".footer-navigation .site-links")
+      .all()) {
+      const cells = await group
+        .locator(":scope > li")
+        .evaluateAll((items) =>
+          items.map((item) => item.getBoundingClientRect().left),
+        );
+      expect(cells.length).toBeGreaterThan(1);
+      expect(cells[1]).toBeGreaterThan(cells[0]);
+      for (const [index, left] of cells.entries())
+        expect(left).toBeCloseTo(cells[index % 2], 0);
+    }
+  }
+});
+
+test("gives the Security prose link a 44 px hit area without changing line pitch", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about/");
+  await page.evaluate(() => document.fonts.ready);
+  const link = page
+    .getByRole("link", { name: "Security", exact: true })
+    .and(page.locator("[data-security-method] a"));
+  await link.scrollIntoViewIfNeeded();
+  const { width, height, upperHit, lowerHit, lineHeight, plainHeight } =
+    await link.evaluate((node) => {
+      const area = getComputedStyle(node, "::after");
+      const width = parseFloat(area.width);
+      const height = parseFloat(area.height);
+      const rect = node.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const upperHit = document.elementFromPoint(x, y - 21) === node;
+      const lowerHit = document.elementFromPoint(x, y + 21) === node;
+      const prose = node.parentElement!;
+      const lineHeight = prose.getBoundingClientRect().height;
+      node.replaceWith(document.createTextNode(node.textContent!));
+      return {
+        width,
+        height,
+        upperHit,
+        lowerHit,
+        lineHeight,
+        plainHeight: prose.getBoundingClientRect().height,
+      };
+    });
+  expect(width).toBeGreaterThanOrEqual(44);
+  expect(height).toBe(44);
+  expect(upperHit && lowerHit).toBe(true);
+  expect(lineHeight).toBe(plainHeight);
+});
+
+test("aligns project facts and the experience sequence to title baselines", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(detail);
+  await page.evaluate(() => document.fonts.ready);
+  const distance = await page.evaluate(() => {
+    const measures = [".project-title h1", ".fact-sheet dt"].map((selector) => {
+      const label = document.querySelector(selector)!;
+      const baseline = document.createElement("span");
+      baseline.style.cssText =
+        "display:inline-block;width:0;height:0;vertical-align:baseline";
+      label.prepend(baseline);
+      return baseline.getBoundingClientRect().top;
+    });
+    return Math.abs(measures[0] - measures[1]);
+  });
+  expect(distance).toBeLessThanOrEqual(2);
+  const measure = await page
+    .locator(".project-prose .reading")
+    .evaluate((node) => {
+      const limit = document.createElement("div");
+      limit.style.inlineSize = "72ch";
+      limit.style.position = "absolute";
+      node.append(limit);
+      const result = {
+        width: node.getBoundingClientRect().width,
+        limit: limit.getBoundingClientRect().width,
+      };
+      limit.remove();
+      return result;
+    });
+  expect(measure.width).toBeLessThanOrEqual(measure.limit);
+
+  await page.setViewportSize({ width: 360, height: 900 });
+  const mobileOrder = await Promise.all(
+    [
+      ".plot--detail",
+      ".breadcrumb",
+      "h1",
+      ".project-title .lede",
+      ".fact-sheet",
+      ".project-prose",
+    ].map(async (selector) => (await box(page, selector)).y),
+  );
+  expect(mobileOrder).toEqual([...mobileOrder].sort((a, b) => a - b));
+  await expect(
+    page.getByRole("heading", { name: "Approach" }).locator("..").locator("p"),
+  ).toHaveCount(3);
+  await page.goto("/projects/paper-trail/");
+  await expect(
+    page.locator(".fact-sheet dt").getByText("Stack", { exact: true }),
+  ).toHaveCount(0);
+  expect(await page.locator(".fact-sheet dd").allTextContents()).not.toContain(
+    "",
+  );
+
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/experience/");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator(".sequence-drawing path")).toHaveAttribute(
+      "d",
+      /^M/,
+    );
+    const markers = await page
+      .locator(".sequence-baseline")
+      .evaluateAll((positions) =>
+        positions.map((position) => {
+          const dot = position
+            .querySelector(".sequence-dot")!
+            .getBoundingClientRect();
+          const baseline = position.getBoundingClientRect().top;
+          return {
+            baseline,
+            centre: dot.top + dot.height / 2,
+            gap:
+              position.getBoundingClientRect().left -
+              (dot.left + dot.width / 2),
+          };
+        }),
+      );
+    expect(markers).toHaveLength(3);
+    const step = width >= 1024 ? 12 : 6;
+    const route = await page
+      .locator(".sequence-drawing path")
+      .getAttribute("d");
+    expect(
+      route?.match(
+        new RegExp("l" + step + " " + step + " v4 l-" + step + " " + step, "g"),
+      ),
+    ).toHaveLength(2);
+    if (width >= 1024)
+      for (const { gap } of markers) expect(gap).toBeCloseTo(28, 0);
+    for (const { baseline, centre } of markers)
+      expect(Math.abs(baseline - centre)).toBeLessThanOrEqual(2);
+    expect(
+      Math.abs(
+        markers[1].centre -
+          markers[0].centre -
+          (markers[2].centre - markers[1].centre),
+      ),
+    ).toBeLessThanOrEqual(2);
+  }
+});
+
+test("puts figures, dates and disclosure controls in the intended places", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/tools/");
+  await expect(page.locator("main .plot--row")).toHaveCount(3);
+  await expect(
+    page.getByRole("link", { name: "[PLACEHOLDER: Text hasher]" }),
+  ).toHaveCount(0);
+  for (const slug of ["token-inspector", "text-encode"]) {
+    await page.goto("/tools/" + slug + "/");
+    await expect(page.locator("main svg")).toHaveCount(0);
+  }
+  await page.goto("/writing/");
+  await expect(page.locator("main svg")).toHaveCount(0);
+  await expect(page.locator("[data-entry-date]").first()).toHaveCSS(
+    "font-family",
+    /Hanken Grotesk/,
+  );
+  await page.goto(article);
+  const aside = page.getByRole("complementary", { name: "Sidenote" });
+  const toggle = page.getByRole("button", { name: "Sidenote" });
+  await expect(aside).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(aside).toBeVisible();
+  expect((await box(page, ".plot--end")).y).toBeLessThan(
+    (await box(page, ".article-next")).y,
+  );
+  expect((await box(page, ".plot--end")).y).toBeGreaterThan(
+    (await box(page, ".footnote")).y,
+  );
+  await page.goto("/missing/");
+  await expect(page.getByText("This page doesn’t exist.")).toBeVisible();
+  const path = await page.locator("main .plot-route").getAttribute("d");
+  expect(path?.match(/L/g)).toHaveLength(2);
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Projects" }),
+  ).toHaveAttribute("href", "/projects/");
+});
+
+test("keeps readouts, placeholders and interactive targets usable on small screens", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const href of ["/", detail, article]) {
+      await page.goto(href);
+      await page.evaluate(() => document.fonts.ready);
+      const marks = await page
+        .locator(".plot-readout")
+        .evaluateAll((captions) =>
+          captions.map((caption) => {
+            const measure = caption.querySelector(".readout-measure")!;
+            const seed = caption.querySelector(".readout-seed")!;
+            const items = [...measure.children].map((node) =>
+              node.getBoundingClientRect(),
+            );
+            return {
+              split:
+                measure.getBoundingClientRect().top >
+                seed.getBoundingClientRect().top,
+              sameLine: Math.abs(items[0].top - items[1].top) < 1,
+            };
+          }),
+        );
+      expect(marks.every(({ split, sameLine }) => split && sameLine)).toBe(
+        true,
+      );
+    }
+  }
+
+  await page.setViewportSize({ width: 360, height: 900 });
+  await page.goto(detail);
+  const targets = page.locator(".breadcrumb a, footer a, .header-mark");
+  for (const target of await targets.all()) {
+    const size = await target.boundingBox();
+    expect(size?.width).toBeGreaterThanOrEqual(44);
+    expect(size?.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await expect(page.locator('a[href="#"]')).toHaveCount(0);
+  const decorations = await page
+    .locator("[data-placeholder]")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => getComputedStyle(node).textDecorationLine),
+    );
+  expect(decorations.every((value) => value === "none")).toBe(true);
+  const contact = page.getByRole("link", { name: "Contact details" });
+  await expect(contact).toHaveAttribute("href", "/contact/");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const contactBox = await contact.boundingBox();
+  expect(contactBox!.height).toBeLessThanOrEqual(44);
+});
+
+test("preserves the mobile header height while the menu script loads", async ({
+  browser,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.route("**/plotted-ui.js", (route) => route.abort());
+  await page.goto(detail);
+  await expect(
+    page.getByRole("button", { name: "Menu", exact: true }),
+  ).toBeVisible();
+  const initialMain = await box(page, "main");
+  await page.unroute("**/plotted-ui.js");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-plotted-ui", "");
+  expect((await box(page, "main")).y).toBe(initialMain.y);
+
+  const noScript = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 800 },
+  });
+  try {
+    await noScript.goto(page.url());
+    await expect(noScript.locator(".primary-nav")).toBeVisible();
+  } finally {
+    await noScript.close();
+  }
+});
+
+test("traps the mobile menu, restores focus and persists the explicit theme", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Skip to content" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await expect(menu).toBeFocused();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Menu" });
+  await expect(dialog.getByRole("link", { name: "About" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("link", { name: "Contact" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+
+  const root = page.locator("html");
+  await expect(root).toHaveCSS("background-color", "rgb(237, 238, 236)");
+  await page.getByRole("radio", { name: "Dark" }).check();
+  await expect(root).toHaveCSS("background-color", "rgb(26, 28, 31)");
+  await expect(page.locator('meta[data-theme-color="dark"]')).toHaveAttribute(
+    "media",
+    "all",
+  );
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await page.getByRole("radio", { name: "System" }).check();
+  await expect(root).toHaveCSS("background-color", "rgb(237, 238, 236)");
+  const surfaces = await root.evaluate((node) => ({
+    scrollbar: getComputedStyle(node).scrollbarColor,
+    selection: getComputedStyle(node, "::selection").color,
+    caret: getComputedStyle(document.body).caretColor,
+  }));
+  expect(surfaces).toEqual({
+    scrollbar: "rgb(125, 130, 136) rgb(237, 238, 236)",
+    selection: "rgb(26, 28, 31)",
+    caret: "rgb(138, 83, 0)",
+  });
+});
+
+test("plots once per page and renders a settled path immediately for reduced motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const active = page.locator("[data-plot-motion]");
+  await active.scrollIntoViewIfNeeded();
+  await expect(active).toHaveAttribute("data-drawing", "");
+  await page.reload();
+  await expect(active).not.toHaveAttribute("data-drawing", "");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/about/");
+  await expect(page.locator(".plot-route")).toHaveCSS(
+    "stroke-dasharray",
+    "none",
+  );
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test("ships the three favicon files and a 1200×630 Open Graph image", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute(
+    "href",
+    "/icon-32.png",
+  );
+  await expect(
+    page.locator('link[rel="icon"][type="image/svg+xml"]'),
+  ).toHaveAttribute("href", "/icon.svg");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+    "href",
+    "/apple-touch-icon.png",
+  );
+  await expect(
+    page.locator('meta[property="og:image"]').first(),
+  ).toHaveAttribute("content", /\/opengraph-image/);
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+    "content",
+    "Callum Grey, with a plotted line drawing",
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    "content",
+    "summary_large_image",
+  );
+  for (const [href, width, height] of [
+    ["/icon-32.png", 32, 32],
+    ["/apple-touch-icon.png", 180, 180],
+    ["/opengraph-image.png", 1200, 630],
+  ] as const) {
+    const response = await request.get(href);
+    expect(response.ok()).toBe(true);
+    const png = await response.body();
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([
+      width,
+      height,
+    ]);
+  }
+});

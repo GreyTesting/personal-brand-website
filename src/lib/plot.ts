@@ -29,6 +29,8 @@ type Run = Readonly<{
 
 const hero: Lattice = { columns: 16, rows: 9, minRuns: 7, maxRuns: 13 };
 const item: Lattice = { columns: 12, rows: 8, minRuns: 5, maxRuns: 11 };
+export const plotLattices = { hero, item } as const;
+
 const directions: readonly Point[] = [
   [1, 0],
   [1, 1],

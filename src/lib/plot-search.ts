@@ -1,5 +1,7 @@
 type Random = () => number;
 
+export const plotSearchLimits = { attempts: 400, suffixes: 8 } as const;
+
 function seededRandom(seed: string) {
   // FNV-1a over UTF-16 code units seeds a Mulberry32 stream.
   let state = 2166136261;
@@ -19,10 +21,10 @@ export function findValidPlot<T>(
   kind: string,
   tryRoute: (random: Random) => T | null,
 ): { effectiveSeed: string; value: T } {
-  for (let suffix = 0; suffix <= 8; suffix++) {
+  for (let suffix = 0; suffix <= plotSearchLimits.suffixes; suffix++) {
     const effectiveSeed = suffix === 0 ? seed : seed + "~" + suffix;
     const random = seededRandom(effectiveSeed);
-    for (let attempt = 0; attempt < 400; attempt++) {
+    for (let attempt = 0; attempt < plotSearchLimits.attempts; attempt++) {
       const value = tryRoute(random);
       if (value !== null) return { effectiveSeed, value };
     }
