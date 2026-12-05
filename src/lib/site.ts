@@ -2,9 +2,19 @@ import { experience, writing, projects } from "../content/catalog";
 import { tools } from "../tools/manifest";
 import { syntheticContent } from "./synthetic";
 
-const fallbackOrigin = "https://example.com";
+/**
+ * The site's origin, in one place. Canonical, og:url, og:image, the Twitter
+ * image, robots and the sitemap all resolve against `site.origin`.
+ *
+ * The default is the planned production origin (D-021). It is configuration
+ * only: nothing is purchased or deployed, and every page stays `noindex`
+ * until a launch build sets SITE_INDEXABLE=true with an explicit SITE_URL.
+ * Set SITE_URL to describe a specific preview host.
+ */
+export const plannedOrigin = "https://callumgrey.dev";
+const reservedOrigin = "https://example.com";
 const configuredOrigin = process.env.SITE_URL;
-const origin = parseOrigin(configuredOrigin ?? fallbackOrigin);
+const origin = parseOrigin(configuredOrigin ?? plannedOrigin);
 
 function parseOrigin(value: string) {
   try {
@@ -30,7 +40,7 @@ if (
 
 const indexable = process.env.SITE_INDEXABLE === "true";
 
-if (indexable && (!configuredOrigin || origin.origin === fallbackOrigin)) {
+if (indexable && (!configuredOrigin || origin.origin === reservedOrigin)) {
   throw new Error(
     "Set SITE_URL to the approved production origin before enabling indexing.",
   );

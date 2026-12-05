@@ -125,3 +125,34 @@ it.each([
   vi.stubEnv("SITE_URL", siteUrl);
   await expect(import("../../src/lib/site")).rejects.toThrow(/SITE_URL/);
 });
+
+it("defaults every absolute URL to the planned origin and stays noindex", async () => {
+  vi.stubEnv("SITE_INDEXABLE", undefined);
+  vi.stubEnv("SITE_URL", undefined);
+  const { site, plannedOrigin } = await import("../../src/lib/site");
+  const { pageMetadata } = await import("../../src/lib/metadata");
+  expect(plannedOrigin).toBe("https://callumgrey.dev");
+  expect(site.indexable).toBe(false);
+  const metadata = pageMetadata({
+    title: "About",
+    description: "About.",
+    href: "/about/",
+  });
+  expect(String(metadata.alternates?.canonical)).toBe(
+    "https://callumgrey.dev/about/",
+  );
+  expect(String(metadata.openGraph?.url)).toBe("https://callumgrey.dev/about/");
+  expect(String((metadata.openGraph?.images as { url: URL }[])[0].url)).toBe(
+    "https://callumgrey.dev/opengraph-image.png",
+  );
+  expect(metadata.robots).toEqual({ index: false, follow: false });
+});
+
+it("needs an explicit SITE_URL to index, even for the planned origin", async () => {
+  vi.stubEnv("SITE_URL", undefined);
+  await expect(import("../../src/lib/site")).rejects.toThrow(/SITE_URL/);
+  vi.resetModules();
+  vi.stubEnv("SITE_URL", "https://callumgrey.dev");
+  const { site } = await import("../../src/lib/site");
+  expect(site.indexable).toBe(true);
+});

@@ -3,14 +3,12 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 import { writing } from "../../src/content/catalog";
+import renames from "../../src/content/writing-renames.json";
 import { entryPath } from "../../src/lib/site";
 
 test.use({ javaScriptEnabled: false });
 
-const renamedArticles = [
-  { previous: "insight-entry-one", current: "writing-entry-one" },
-  { previous: "insight-entry-two", current: "writing-entry-two" },
-];
+const renamedArticles = renames.renamed;
 
 test("legacy Writing pages redirect without JavaScript", async ({
   page,

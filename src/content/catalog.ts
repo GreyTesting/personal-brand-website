@@ -1,3 +1,4 @@
+import renames from "./writing-renames.json";
 import { syntheticContent } from "../lib/synthetic";
 import {
   syntheticArticle,
@@ -223,7 +224,11 @@ export const indexIntros = syntheticContent
       writing: "[PLACEHOLDER: One line on what I write about.]",
     };
 
-export const writingAliases = new Map<string, WritingEntry>([
-  ["writing-entry-one", writing[0]],
-  ["writing-entry-two", writing[1]],
-]);
+/** Renamed article slugs that still render their entry (writing-renames.json). */
+export const writingAliases = new Map<string, WritingEntry>(
+  renames.renamed.map(({ current, article }) => {
+    const entry = writing.find(({ slug }) => slug === article);
+    if (!entry) throw new Error("Unknown renamed article " + article);
+    return [current, entry];
+  }),
+);

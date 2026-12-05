@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { parse, type DefaultTreeAdapterTypes } from "parse5";
 
 import { writing, projects } from "../../src/content/catalog";
-import { entryPath, pages } from "../../src/lib/site";
+import { entryPath, pages, plannedOrigin } from "../../src/lib/site";
 import { tools } from "../../src/tools/manifest";
 
 const toolHref = entryPath("tools", "text-encode");
@@ -250,7 +250,7 @@ for (const colorScheme of ["dark", "light"] as const) {
             await expect(
               page.locator("main [data-placeholder]").first(),
             ).toBeVisible();
-          const canonical = new URL(href, "https://example.com").href;
+          const canonical = new URL(href, plannedOrigin).href;
           expect(head.canonical).toBe(canonical);
           expect(head.meta("property", "og:url")).toBe(canonical);
           expect(head.meta("property", "og:title")).toBe(head.title);
@@ -260,8 +260,8 @@ for (const colorScheme of ["dark", "light"] as const) {
           // Item 13: project pages carry their own figure's card.
           expect(head.meta("property", "og:image")).toBe(
             /^\/projects\/[^/]+\/$/.test(href)
-              ? new URL(href + "og.png", "https://example.com").href
-              : "https://example.com/opengraph-image.png",
+              ? new URL(href + "og.png", plannedOrigin).href
+              : plannedOrigin + "/opengraph-image.png",
           );
           expect(head.meta("name", "twitter:card")).toBe("summary_large_image");
         }
