@@ -149,7 +149,7 @@ Method copy, rendered unwrapped. The brief asks for “three plain sentences: se
 
 > Each figure on this site is drawn by a small program from the name of the thing it belongs to. The same name always gives the same figure. The route follows fixed rules: it moves on a grid in straight lines and 45-degree cuts, turns by 45 or 90 degrees, keeps clear of the frame and never touches itself. The line under each figure reports what was actually drawn: the name it was drawn from, its number of segments and its length in grid units.
 >
-> The figures are drawn when the site is built, not in your browser. The figure beside this text was drawn from “callum-grey”.
+> The figures are drawn when the site is built, not in your browser. The figure on this page was drawn from “callum-grey”.
 
 **Notes for the implementer:**
 - The final sentence is true only because the About figure is the canonical `callum-grey` hero (D-024).
