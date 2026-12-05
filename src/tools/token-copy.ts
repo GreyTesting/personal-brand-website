@@ -6,6 +6,9 @@
  * docs/brand/cycle-03-brief.md §3 (PR #13). The owner confirms them before
  * publication. Text between backticks renders as code.
  *
+ * The relative-time words (“less than a minute”, “3 years”) are in
+ * relative-time.ts, so the Home page hydrates only that small module.
+ *
  * The error messages are engineering wording: they say what is wrong and how
  * to fix it (DESIGN §9).
  */
@@ -40,7 +43,6 @@ export const tokenCopy = {
     label: "Expiry unreadable.",
     text: "The `exp` claim isn’t a number of seconds, so its expiry can’t be read.",
   },
-  lessThanAMinute: "less than a minute",
 
   // Status (polite live region)
   empty: "Paste a token to decode it.",

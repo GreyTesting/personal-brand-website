@@ -4,10 +4,10 @@ import {
   decodeToken,
   maxTokenBytes,
   normalizeToken,
-  relativeTime,
   tokenDate,
   tokenNotes,
 } from "../../src/tools/decode-token";
+import { relativeTime } from "../../src/tools/relative-time";
 
 function segment(text: string) {
   return Buffer.from(text).toString("base64url");
