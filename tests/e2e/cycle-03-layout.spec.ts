@@ -287,9 +287,17 @@ test("F11a: the About figure sits beside how the figures are made", async ({
       const heading = document.getElementById("figure-method")!;
       const figure = document.querySelector(".about-page .plot--hero")!;
       return {
-        // F11b (D-034): the figure leads the construction block after h2.
+        // F11b (P01 PR #24 C4): below 1024px the method text follows the
+        // h2 and the construction block follows the text.
         follows:
-          heading.nextElementSibling === figure.closest(".about-construction"),
+          heading.nextElementSibling?.classList.contains(
+            "figure-method-text",
+          ) === true &&
+          heading.nextElementSibling.nextElementSibling ===
+            figure.closest(".about-construction"),
+        textAbove:
+          heading.nextElementSibling!.getBoundingClientRect().bottom <=
+          figure.getBoundingClientRect().top,
         delta:
           figure.getBoundingClientRect().top -
           heading.getBoundingClientRect().top,
@@ -306,6 +314,7 @@ test("F11a: the About figure sits beside how the figures are made", async ({
     if (width >= 1024) expect(Math.abs(result.delta)).toBeLessThanOrEqual(4);
     else {
       expect(result.follows).toBe(true);
+      expect(result.textAbove).toBe(true);
       // The figure fills the text column (no implicit grid columns).
       expect(
         Math.abs(result.figureWidth - result.columnWidth),

@@ -66,7 +66,22 @@ function ConstructionMarks() {
                   textAnchor="middle"
                   dominantBaseline="central"
                 >
-                  {text}
+                  {text.includes("\n")
+                    ? text.split("\n").map((line, row, lines) => (
+                        <tspan
+                          key={row}
+                          x={offset[0].toFixed(4) + "em"}
+                          y={
+                            (
+                              offset[1] +
+                              (row - (lines.length - 1) / 2) * 1.4
+                            ).toFixed(4) + "em"
+                          }
+                        >
+                          {row < lines.length - 1 ? line + " " : line}
+                        </tspan>
+                      ))
+                    : text}
                 </text>
               </svg>
             ),
@@ -129,19 +144,19 @@ export function AboutConstruction() {
         overlay={<ConstructionMarks />}
         readout={
           <div id="about-construction-readout" className="construction-readout">
+            {/* Two lines when they fit; otherwise four, with no separators
+                (DESIGN §7.3, P01 PR #24 C1). */}
             <div className="construction-readout-line">
-              <span>attempt {attemptCount} ·</span>
+              <span>attempt {attemptCount}</span>
+              <span className="construction-separator">·</span>
               <span>bounding box {boundsSize}</span>
             </div>
             <div className="construction-readout-line">
-              {/* Two nowrap pairs, so a narrow column breaks between them and
-                never leaves an item alone (P01). */}
+              <span>{runCount}:</span>
               <span>
-                {runCount}: {counts.straight} straight,
-              </span>
-              <span>
-                {counts.chamfer} {counts.chamfer === 1 ? "chamfer" : "chamfers"}
-                , {counts.cut} {counts.cut === 1 ? "cut" : "cuts"}
+                {counts.straight} straight, {counts.chamfer}{" "}
+                {counts.chamfer === 1 ? "chamfer" : "chamfers"}, {counts.cut}{" "}
+                {counts.cut === 1 ? "cut" : "cuts"}
               </span>
             </div>
           </div>
@@ -167,8 +182,8 @@ export function AboutConstruction() {
                 "."
               : "No one-cell chamfers."}{" "}
             {cuts.length
-              ? "Long cut at " + runNumbers(cuts) + "."
-              : "No long cut."}
+              ? "Long\u00a0cut at " + runNumbers(cuts) + "."
+              : "No long\u00a0cut."}
           </li>
           <li>
             Turns are{" "}

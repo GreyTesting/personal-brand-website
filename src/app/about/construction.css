@@ -59,9 +59,14 @@
   }
 }
 
+/* Two lines when the longer one fits (40 characters); below that, the
+   narrow form: four lines with no separators (DESIGN §7.3, P01 PR #24 C1). */
+.construction-readout {
+  container-type: inline-size;
+}
+
 .construction-readout-line {
   display: flex;
-  flex-wrap: wrap;
   column-gap: 1ch;
 }
 
@@ -69,10 +74,13 @@
   white-space: nowrap;
 }
 
-@container (inline-size < 12rem) {
-  .construction-readout-line > span {
-    white-space: normal;
-    overflow-wrap: anywhere;
+@container (inline-size < 41ch) {
+  .construction-readout-line {
+    flex-direction: column;
+  }
+
+  .construction-separator {
+    display: none;
   }
 }
 
@@ -110,12 +118,9 @@
   }
 }
 
+/* The drawing stays in the text column at every width (P01 PR #24 C2):
+   cancel the hero figure's small-screen bleed. */
 @media (width < 768px) {
-  .about-construction .plot-stage {
-    inline-size: calc(100% + 2 * var(--margin));
-    margin-inline: calc(-1 * var(--margin));
-  }
-
   .about-construction .plot-stage > .plot-drawing {
     inline-size: 100%;
     margin-inline: 0;

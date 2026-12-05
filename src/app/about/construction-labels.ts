@@ -79,8 +79,14 @@ export function constructionLabels(
   ): Placement | undefined {
     // Allow for both self-hosted fonts and their metric-adjusted fallbacks.
     const fontSize = numeric ? 13 : 14;
-    const halfWidth = (text.length * fontSize * 0.65) / (2 * scale);
-    const halfHeight = (fontSize * 1.4) / (2 * scale);
+    // Martian Mono advances 0.65em; Hanken measures 0.548em for "pen down"
+    // at 14px, so 0.58em leaves room for its metric-adjusted fallback.
+    const advance = numeric ? 0.65 : 0.58;
+    // A label may stack on two lines ("pen\ndown") when one won't fit.
+    const lines = text.split("\n");
+    const longest = Math.max(...lines.map((line) => line.length));
+    const halfWidth = (longest * fontSize * advance) / (2 * scale);
+    const halfHeight = (lines.length * fontSize * 1.4) / (2 * scale);
     const reach =
       Math.abs(normal[0]) * halfWidth + Math.abs(normal[1]) * halfHeight;
     const [x, y] = anchor;
@@ -174,19 +180,33 @@ export function constructionLabels(
         ),
       ),
     );
-    const frameEdges = y <= plot.rows / 2 ? [-1, 1] : [1, -1];
-    const outside = frameEdges.map((side) =>
-      candidate(
-        text,
-        [x, (side < 0 ? 0 : plot.rows) + (side * 2) / scale],
-        [0, side],
-        false,
-        true,
-        true,
-      ),
-    );
+    // P01 (PR #24, C3): a pen label stays inside the drawing at every size.
+    // If the first positions are blocked, slide along each side of the dot
+    // in quarter cells and take the clear position nearest the dot.
+    const steps = Array.from({ length: 17 }, (_, index) => index / 4);
+    const slide = (label: string) =>
+      sides
+        .flatMap(({ normal: [dx, dy] }) =>
+          steps.flatMap((along) =>
+            [-1, 1].map((sign) => {
+              const anchor: Point = [
+                x + (dx * 7.5) / scale - dy * along * sign,
+                y + (dy * 7.5) / scale + dx * along * sign,
+              ];
+              return { anchor, normal: [dx, dy] as Point, along };
+            }),
+          ),
+        )
+        .sort((a, b) => a.along - b.along)
+        .map(({ anchor, normal }) =>
+          candidate(label, anchor, normal, false, true),
+        );
+    // Last resort before dropping a pen label: the same positions with the
+    // two words stacked, which fits the narrow drawings.
     choices.push(
-      [...nearby, ...outside].filter((placement) => placement !== undefined),
+      [...nearby, ...slide(text), ...slide(text.replace(" ", "\n"))].filter(
+        (placement) => placement !== undefined,
+      ),
     );
   }
 
