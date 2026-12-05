@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ownerPlot, PlotFigure } from "../../components/figure";
+import { ownerPlot } from "../../components/figure";
 import { Copy } from "../../components/presentation";
 import {
   aboutApproach,
@@ -10,7 +10,9 @@ import {
 } from "../../content/about";
 import { profile } from "../../content/catalog";
 import { pageMetadata } from "../../lib/metadata";
-import { pages, site } from "../../lib/site";
+import { pages } from "../../lib/site";
+import { AboutConstruction } from "./construction";
+import "./construction.css";
 
 export const metadata = pageMetadata(pages.about);
 
@@ -56,7 +58,7 @@ export default function AboutPage() {
           aria-labelledby="figure-method"
         >
           <h2 id="figure-method">How the figures are made</h2>
-          <PlotFigure plot={ownerPlot} kind="hero" title={site.name} animate />
+          <AboutConstruction />
           <div className="figure-method-text">
             <p>{figureMethod}</p>
             <p>{figureProvenance(ownerPlot.effectiveSeed)}</p>

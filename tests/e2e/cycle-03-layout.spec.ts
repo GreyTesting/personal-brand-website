@@ -224,6 +224,11 @@ test("F10: readout rules measure max(figure, readout) and stay on one line from 
             NodeFilter.SHOW_TEXT,
           );
           while (walker.nextNode()) {
+            // F11b: About's construction lines are a deliberate second block.
+            if (
+              walker.currentNode.parentElement!.closest(".construction-readout")
+            )
+              continue;
             const text = document.createRange();
             text.selectNodeContents(walker.currentNode);
             for (const rect of text.getClientRects())
@@ -282,7 +287,9 @@ test("F11a: the About figure sits beside how the figures are made", async ({
       const heading = document.getElementById("figure-method")!;
       const figure = document.querySelector(".about-page .plot--hero")!;
       return {
-        follows: heading.nextElementSibling === figure,
+        // F11b (D-034): the figure leads the construction block after h2.
+        follows:
+          heading.nextElementSibling === figure.closest(".about-construction"),
         delta:
           figure.getBoundingClientRect().top -
           heading.getBoundingClientRect().top,
@@ -291,12 +298,18 @@ test("F11a: the About figure sits beside how the figures are made", async ({
           .querySelector(".plot-readout")!
           .getBoundingClientRect().left,
         columnLeft: heading.getBoundingClientRect().left,
+        columnWidth: heading.parentElement!.getBoundingClientRect().width,
+        figureWidth: figure.getBoundingClientRect().width,
       };
     });
     expect(result.path).toBe(heroPath);
     if (width >= 1024) expect(Math.abs(result.delta)).toBeLessThanOrEqual(4);
     else {
       expect(result.follows).toBe(true);
+      // The figure fills the text column (no implicit grid columns).
+      expect(
+        Math.abs(result.figureWidth - result.columnWidth),
+      ).toBeLessThanOrEqual(1);
       // The readout starts at the text column, not in an implicit column.
       expect(
         Math.abs(result.readoutLeft - result.columnLeft),

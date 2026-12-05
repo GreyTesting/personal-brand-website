@@ -214,6 +214,9 @@
   .about-intro,
   .about-body > *,
   .figure-method > *,
+  /* Outranks the desktop cols 1–8 placement; it would otherwise add
+     implicit columns and squeeze the figure (F11b port). */
+  .figure-method > :is(h2, .figure-method-text),
   .article-heading,
   .article-body {
     grid-column: 1 / -1;

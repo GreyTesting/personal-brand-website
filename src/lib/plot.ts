@@ -1,4 +1,4 @@
-import { findValidPlot } from "./plot-search";
+import { findValidPlot, plotSearchLimits } from "./plot-search";
 
 export type Point = readonly [x: number, y: number];
 export type PlotKind = "hero" | "detail" | "row" | "end";
@@ -30,6 +30,7 @@ type Run = Readonly<{
 const hero: Lattice = { columns: 16, rows: 9, minRuns: 7, maxRuns: 13 };
 const item: Lattice = { columns: 12, rows: 8, minRuns: 5, maxRuns: 11 };
 export const plotLattices = { hero, item } as const;
+const frameInset = 1;
 
 const directions: readonly Point[] = [
   [1, 0],
@@ -78,7 +79,12 @@ function isDiagonal(direction: number) {
 }
 
 function withinFrame([x, y]: Point, { columns, rows }: Lattice) {
-  return x >= 1 && x < columns && y >= 1 && y < rows;
+  return (
+    x >= frameInset &&
+    x <= columns - frameInset &&
+    y >= frameInset &&
+    y <= rows - frameInset
+  );
 }
 
 function maxOrthogonalSteps(direction: number, { columns, rows }: Lattice) {
@@ -245,19 +251,30 @@ function measureValidRoute(route: readonly Run[], lattice: Lattice) {
   )
     return null;
 
-  return { points, length };
+  return {
+    points,
+    length,
+    centroid: [centreX, centreY] as Point,
+    bounds: { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY },
+  };
 }
 
-export function plotFromSeed(seed: string, kind: PlotKind = "detail"): Plot {
+function generatePlot(seed: string, kind: PlotKind) {
   const lattice = kind === "hero" ? hero : item;
-  const { effectiveSeed, value } = findValidPlot(seed, kind, (random) =>
-    measureValidRoute(buildRoute(lattice, random), lattice),
+  const { effectiveSeed, attempt, value } = findValidPlot(
+    seed,
+    kind,
+    (random) => {
+      const runs = buildRoute(lattice, random);
+      const measurements = measureValidRoute(runs, lattice);
+      return measurements && { ...measurements, runs };
+    },
   );
   const { points, length } = value;
   const path = points
     .map(([x, y], index) => (index === 0 ? "M" : "L") + x + " " + y)
     .join(" ");
-  return {
+  const plot: Plot = {
     effectiveSeed,
     columns: lattice.columns,
     rows: lattice.rows,
@@ -266,4 +283,47 @@ export function plotFromSeed(seed: string, kind: PlotKind = "detail"): Plot {
     length,
     segments: points.length - 1,
   };
+  return { plot, attempt, value };
 }
+
+export function plotFromSeed(seed: string, kind: PlotKind = "detail"): Plot {
+  return generatePlot(seed, kind).plot;
+}
+
+export function explainPlot(seed: string, kind: PlotKind = "detail") {
+  const {
+    plot,
+    attempt,
+    value: { runs, centroid, bounds },
+  } = generatePlot(seed, kind);
+  const counts = { straight: 0, chamfer: 0, cut: 0 };
+  const explainedRuns = runs.map(({ start, end, direction, steps }, index) => {
+    const type = !isDiagonal(direction)
+      ? "straight"
+      : steps === 1
+        ? "chamfer"
+        : "cut";
+    counts[type]++;
+    return { number: index + 1, start, end, steps, type } as const;
+  });
+  const turns = runs.slice(1).map(({ direction }, index) => {
+    const difference = Math.abs(direction - runs[index].direction);
+    return Math.min(difference, 8 - difference) * 45;
+  });
+  return {
+    ...plot,
+    attempt,
+    attemptLimit: plotSearchLimits.attempts,
+    runs: explainedRuns,
+    joints: plot.points.slice(1, -1),
+    start: runs[0].start,
+    end: runs[runs.length - 1].end,
+    centroid,
+    bounds,
+    frameInset,
+    counts,
+    turns,
+  };
+}
+
+export type PlotExplanation = ReturnType<typeof explainPlot>;

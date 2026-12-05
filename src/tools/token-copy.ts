@@ -3,8 +3,8 @@
  * change is a one-line edit.
  *
  * The standing lines and notes are P01’s wording, verbatim from
- * docs/brand/cycle-03-brief.md §3 (PR #13). The owner confirms them before
- * publication. Text between backticks renders as code.
+ * docs/brand/cycle-03-brief.md §3 (PR #13), confirmed by the owner for
+ * publication (D-035). Text between backticks renders as code.
  *
  * The relative-time words (“less than a minute”, “3 years”) are in
  * relative-time.ts, so the Home page hydrates only that small module.
