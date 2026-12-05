@@ -1,10 +1,7 @@
 import { pageMetadata } from "../../lib/metadata";
+import { pages } from "../../lib/site";
 
-export const metadata = pageMetadata({
-  title: "Security",
-  description: "How to report a security issue with this site.",
-  href: "/security/",
-});
+export const metadata = pageMetadata(pages.security);
 
 export default function SecurityPage() {
   return (

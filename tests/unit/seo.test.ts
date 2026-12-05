@@ -11,6 +11,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.doUnmock("../../src/content/catalog");
+  vi.doUnmock("../../src/lib/site");
   vi.doUnmock("../../src/tools/manifest");
 });
 
@@ -33,6 +34,7 @@ it("advertises the production sitemap and lists only eligible routes", async () 
     launchOrigin + "/experience/",
     launchOrigin + "/tools/",
     launchOrigin + "/writing/",
+    launchOrigin + "/security/",
     launchOrigin + "/projects/approved-work/",
     launchOrigin + "/writing/approved-article/",
     launchOrigin + "/tools/working-tool/",
@@ -41,6 +43,33 @@ it("advertises the production sitemap and lists only eligible routes", async () 
     rules: { userAgent: "*", allow: "/" },
     sitemap: launchOrigin + "/sitemap.xml",
   });
+});
+
+it("includes every top-level routed page in the sitemap once approved", async () => {
+  vi.doMock("../../src/lib/site", async (importOriginal) => {
+    const original =
+      await importOriginal<typeof import("../../src/lib/site")>();
+    return {
+      ...original,
+      pages: Object.fromEntries(
+        Object.entries(original.pages).map(([key, page]) => [
+          key,
+          { ...page, placeholder: false },
+        ]),
+      ),
+    };
+  });
+  const { default: sitemap } = await import("../../src/app/sitemap");
+  const routes = [
+    "/",
+    ...Object.keys(import.meta.glob("../../src/app/*/page.tsx")).map((file) =>
+      file.replace("../../src/app", "").replace("page.tsx", ""),
+    ),
+  ];
+  const topLevelUrls = sitemap()
+    .map(({ url }) => new URL(url).pathname)
+    .filter((pathname) => pathname.split("/").filter(Boolean).length <= 1);
+  expect(topLevelUrls.sort()).toEqual(routes.sort());
 });
 
 it("sets absolute canonical and Open Graph URLs and keeps flagged pages on noindex", async () => {
@@ -58,7 +87,11 @@ it("sets absolute canonical and Open Graph URLs and keeps flagged pages on noind
 
   expect(pageMetadata(entry)).toMatchObject({
     alternates: { canonical },
-    openGraph: { url: canonical },
+    openGraph: {
+      url: canonical,
+      images: [{ alt: "Callum Grey, with a plotted line drawing" }],
+    },
+    twitter: { card: "summary_large_image" },
     robots: { index: true, follow: true },
   });
   expect(pageMetadata({ ...entry, placeholder: true }).robots).toEqual({
@@ -69,6 +102,7 @@ it("sets absolute canonical and Open Graph URLs and keeps flagged pages on noind
     pages.home,
     pages.about,
     pages.contact,
+    pages.colophon,
     pages.experience,
   ]) {
     expect(pageMetadata(page).robots).toEqual({ index: false, follow: false });

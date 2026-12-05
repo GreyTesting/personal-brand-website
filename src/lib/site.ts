@@ -84,6 +84,19 @@ export const pages = {
     description: "Contact information for Callum Grey.",
     placeholder: true,
   },
+  security: {
+    href: "/security/",
+    title: "Security",
+    description: "How to report a security issue with this site.",
+    placeholder: false,
+  },
+  colophon: {
+    href: "/colophon/",
+    title: "Colophon",
+    description:
+      "Typefaces and the figure generator used on Callum Grey’s website.",
+    placeholder: true,
+  },
 } as const;
 
 export function entryPath(

@@ -13,12 +13,21 @@ const csp =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'";
 const immutable = "public, max-age=31536000, immutable";
 
+const primaryPages = [
+  pages.about,
+  pages.experience,
+  pages.projects,
+  pages.tools,
+  pages.writing,
+  pages.contact,
+];
+
 const routes = [
   ...Object.values(pages).map(({ href, title }) => ({
     href,
     title: href === "/" ? "Callum Grey" : title,
     status: 200,
-    placeholderEntry: false,
+    placeholderEntry: href === pages.colophon.href,
   })),
   ...(
     [
@@ -34,18 +43,6 @@ const routes = [
       placeholderEntry: entry.placeholder,
     })),
   ),
-  {
-    href: "/security/",
-    title: "Security",
-    status: 200,
-    placeholderEntry: false,
-  },
-  {
-    href: "/colophon/",
-    title: "Colophon",
-    status: 200,
-    placeholderEntry: true,
-  },
   {
     href: "/projects/missing-entry/",
     title: "Page not found",
@@ -187,9 +184,7 @@ for (const colorScheme of ["dark", "light"] as const) {
         const mobile = page.viewportSize()!.width < 768;
         if (mobile) await menu.click();
         const nav = page.getByRole("navigation", { name: "Primary" });
-        for (const pageLink of Object.values(pages).filter(
-          (entry) => entry.href !== "/",
-        )) {
+        for (const pageLink of primaryPages) {
           await expect(
             nav.getByRole("link", { name: pageLink.title, exact: true }),
           ).toHaveAttribute("href", pageLink.href);
@@ -197,7 +192,7 @@ for (const colorScheme of ["dark", "light"] as const) {
         const section = "/" + href.split("/").filter(Boolean)[0] + "/";
         if (
           status === 200 &&
-          Object.values(pages).some((entry) => entry.href === section)
+          primaryPages.some((entry) => entry.href === section)
         ) {
           const current = nav.locator("a[aria-current]");
           await expect(current).toHaveAttribute("href", section);
@@ -222,7 +217,7 @@ for (const colorScheme of ["dark", "light"] as const) {
           ).toHaveAttribute("content", await page.title());
           await expect(
             page.locator('meta[name="twitter:card"]'),
-          ).toHaveAttribute("content", "summary");
+          ).toHaveAttribute("content", "summary_large_image");
         }
         await expect(
           page.locator('meta[name="robots"]').first(),

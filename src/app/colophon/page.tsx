@@ -1,15 +1,10 @@
 import { Copy } from "../../components/presentation";
 import { pageMetadata } from "../../lib/metadata";
+import { pages } from "../../lib/site";
 import { plotLattices } from "../../lib/plot";
 import { plotSearchLimits } from "../../lib/plot-search";
 
-export const metadata = pageMetadata({
-  title: "Colophon",
-  description:
-    "Typefaces and the figure generator used on Callum Grey’s website.",
-  href: "/colophon/",
-  placeholder: true,
-});
+export const metadata = pageMetadata(pages.colophon);
 
 export default function ColophonPage() {
   const { hero, item } = plotLattices;
