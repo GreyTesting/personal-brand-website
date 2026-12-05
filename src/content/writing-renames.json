@@ -1,0 +1,16 @@
+{
+  "$comment": "The one source for renamed Writing URLs (D-019). The section moved from /insights to /writing, and these placeholder slugs were renamed. `article` is the entry each alias renders. public/_redirects, the legacy fallback pages, the alias routes and the tests all read this file; a unit test keeps public/_redirects in step.",
+  "legacySection": "insights",
+  "renamed": [
+    {
+      "previous": "insight-entry-one",
+      "current": "writing-entry-one",
+      "article": "threat-models-for-small-teams"
+    },
+    {
+      "previous": "insight-entry-two",
+      "current": "writing-entry-two",
+      "article": "boring-infrastructure"
+    }
+  ]
+}

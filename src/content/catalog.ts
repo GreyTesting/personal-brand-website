@@ -1,3 +1,5 @@
+import renames from "./writing-renames.json";
+
 export type Entry = {
   slug: string;
   title: string;
@@ -149,7 +151,11 @@ export const writing = [
   },
 ] as const;
 
-export const writingAliases = new Map<string, (typeof writing)[number]>([
-  ["writing-entry-one", writing[0]],
-  ["writing-entry-two", writing[1]],
-]);
+/** Renamed article slugs that still render their entry (writing-renames.json). */
+export const writingAliases = new Map<string, (typeof writing)[number]>(
+  renames.renamed.map(({ current, article }) => {
+    const entry = writing.find(({ slug }) => slug === article);
+    if (!entry) throw new Error("Unknown renamed article " + article);
+    return [current, entry];
+  }),
+);
