@@ -80,6 +80,8 @@
       dataFontObserver.observe(node);
   }
 
+  let initialSync = true;
+
   function syncEnhancements() {
     if (document.readyState === "complete") observeData();
     const plot = main.querySelector("[data-plot-motion]");
@@ -87,6 +89,7 @@
       plotObserver?.disconnect();
       observedPlot = plot;
       if (plot) observePlot(plot);
+      else delete root.dataset.plotPending;
     }
     const sequence = main.querySelector("[data-sequence]");
     if (sequence !== observedSequence) {
@@ -94,9 +97,12 @@
       observedSequence = sequence;
       if (sequence) observeSequence(sequence);
     }
+    initialSync = false;
   }
 
   function observePlot(plot) {
+    // A hold left by the previous page must not hide a figure that is drawn.
+    if (!initialSync) delete root.dataset.plotPending;
     if (reduce.matches || !window.IntersectionObserver) return;
     const key = "plotted-drawn:" + window.location.pathname;
     try {
@@ -107,10 +113,21 @@
     const svg = plot.querySelector("svg");
     const route = plot.querySelector(".plot-route");
     if (!(route instanceof SVGPathElement)) return;
+    if (!initialSync && window.holdPlottedFigure) {
+      // After client navigation, hide the figure before the next paint, as
+      // the head script does on first load.
+      window.holdPlottedFigure();
+    } else if (!("plotPending" in root.dataset)) {
+      // The failsafe has already shown the finished figure: a drawing never
+      // un-draws.
+      return;
+    }
     plotObserver = new IntersectionObserver(
       ([entry], observer) => {
         if (entry.intersectionRatio < 0.5) return;
         observer.disconnect();
+        // The failsafe showed the finished figure before it came into view.
+        if (!("plotPending" in root.dataset)) return;
         const matrix = route.getScreenCTM();
         if (reduce.matches || !matrix) {
           delete root.dataset.plotPending;
@@ -165,7 +182,20 @@
     document.fonts.ready.then(redraw);
   }
 
+  // From 1024 px the footnote is not rendered, so the reference leads to the
+  // margin note instead.
+  const wide = window.matchMedia("(min-width: 1024px)");
   main.addEventListener("click", (event) => {
+    const reference = event.target.closest("[data-desktop-href]");
+    if (reference && wide.matches) {
+      event.preventDefault();
+      const note = document.querySelector(reference.dataset.desktopHref);
+      if (note) {
+        note.tabIndex = -1;
+        note.focus();
+      }
+      return;
+    }
     const toggle = event.target.closest("[data-sidenote-toggle]");
     if (!toggle) return;
     toggle.setAttribute(
