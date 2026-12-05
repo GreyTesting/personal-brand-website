@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ownerPlot, PlotFigure } from "../../components/figure";
+import { ownerPlot } from "../../components/figure";
 import { Copy } from "../../components/presentation";
 import {
   aboutApproach,
@@ -10,7 +10,9 @@ import {
 } from "../../content/about";
 import { profile } from "../../content/catalog";
 import { pageMetadata } from "../../lib/metadata";
-import { pages, site } from "../../lib/site";
+import { pages } from "../../lib/site";
+import { AboutConstruction } from "./construction";
+import "./construction.css";
 
 export const metadata = pageMetadata(pages.about);
 
@@ -26,7 +28,6 @@ export default function AboutPage() {
           <Copy>{profile.currentFocus}</Copy>
         </p>
       </div>
-      <PlotFigure plot={ownerPlot} kind="hero" title={site.name} animate />
       <div className="about-body reading">
         <section className="prose-section" aria-labelledby="approach">
           <h2 id="approach">Approach</h2>
@@ -52,19 +53,22 @@ export default function AboutPage() {
             <Copy>{securityThinking.outro}</Copy>
           </p>
         </section>
-        <section className="prose-section" aria-labelledby="figure-method">
-          <h2 id="figure-method">How the figures are made</h2>
+      </div>
+      <section className="about-method lattice" aria-labelledby="figure-method">
+        <h2 id="figure-method">How the figures are made</h2>
+        <AboutConstruction onRequest={process.env.F11B_CONSTRUCTION !== "B"} />
+        <div className="about-method-copy prose-section reading">
           <p>{figureMethod}</p>
           <p>{figureProvenance(ownerPlot.effectiveSeed)}</p>
-        </section>
-        <Link
-          className="action-link"
-          href={pages.experience.href}
-          prefetch={false}
-        >
-          Experience
-        </Link>
-      </div>
+        </div>
+      </section>
+      <Link
+        className="about-next action-link"
+        href={pages.experience.href}
+        prefetch={false}
+      >
+        Next: Experience
+      </Link>
     </article>
   );
 }

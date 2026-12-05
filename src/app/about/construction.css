@@ -1,0 +1,154 @@
+.about-method {
+  grid-column: 1 / -1;
+  margin-block-start: calc(var(--space-7) - var(--gutter));
+  align-items: start;
+  grid-template-rows: min-content 1fr;
+}
+
+.about-method > h2,
+.about-method-copy {
+  grid-column: 1 / 9;
+}
+
+.about-method-copy {
+  grid-row: 2;
+}
+
+.about-construction {
+  grid-column: 10 / -1;
+  grid-row: 1 / span 2;
+}
+
+.about-next {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.about-construction .plot-stage {
+  position: relative;
+  container-type: inline-size;
+}
+
+.construction-marks {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.construction-anchor {
+  overflow: visible;
+}
+
+.construction-line {
+  fill: none;
+  stroke: var(--figure);
+  stroke-width: 1px;
+}
+
+.construction-labels {
+  display: none;
+  fill: var(--ink-2);
+}
+
+@container (inline-size >= 20rem) {
+  .construction-labels--mobile {
+    display: inline;
+  }
+}
+
+@media (width >= 768px) {
+  @container (inline-size >= 24rem) {
+    .construction-labels--mobile {
+      display: none;
+    }
+
+    .construction-labels--compact {
+      display: inline;
+    }
+  }
+
+  @container (inline-size >= 30rem) {
+    .construction-labels--compact {
+      display: none;
+    }
+
+    .construction-labels--wide {
+      display: inline;
+    }
+  }
+}
+
+.construction-readout {
+  overflow-wrap: anywhere;
+}
+
+.construction-readout > span + span::before {
+  content: " · ";
+}
+
+.construction-toggle {
+  text-decoration: underline 1px;
+  text-underline-offset: 0.2em;
+}
+
+.construction-notes {
+  margin-block-start: var(--space-5);
+}
+
+.construction-notes ul {
+  margin-block-start: var(--space-2);
+}
+
+[data-construction-request]:has([aria-pressed="false"])
+  :is(.construction-frame, .construction-marks) {
+  opacity: 0;
+}
+
+[data-construction-request]:has([aria-pressed="false"])
+  :is(.construction-notes, .construction-readout) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-plot-pending] :is(.construction-frame, .construction-marks) {
+    visibility: hidden;
+  }
+
+  /* A zero-duration reveal uses the existing plot's timing. */
+  [data-drawing] :is(.construction-frame, .construction-marks) {
+    animation: construction-settled 0s step-end
+      calc(var(--dur-plot) + var(--dur-settle)) backwards;
+  }
+}
+
+@keyframes construction-settled {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+@media (width < 1024px) {
+  .about-method > h2,
+  .about-method-copy,
+  .about-construction {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+@media (width < 768px) {
+  .about-construction .plot-stage {
+    inline-size: calc(100% + 2 * var(--margin));
+    margin-inline: calc(-1 * var(--margin));
+  }
+
+  .about-construction .plot-stage > .plot-drawing {
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+}
