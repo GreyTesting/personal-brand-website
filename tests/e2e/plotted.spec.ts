@@ -338,13 +338,6 @@ test("aligns project facts and the experience sequence to title baselines", asyn
       for (const { gap } of markers) expect(gap).toBeCloseTo(28, 0);
     for (const { baseline, centre } of markers)
       expect(Math.abs(baseline - centre)).toBeLessThanOrEqual(2);
-    expect(
-      Math.abs(
-        markers[1].centre -
-          markers[0].centre -
-          (markers[2].centre - markers[1].centre),
-      ),
-    ).toBeLessThanOrEqual(2);
   }
 });
 

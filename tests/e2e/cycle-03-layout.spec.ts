@@ -109,9 +109,16 @@ test("F6: the breadcrumb leads and the project title is in the first viewport", 
           top: h1.top + window.scrollY,
           bottom: h1.bottom + window.scrollY,
           titleTop: firstLine.top,
+          notice:
+            document.querySelector(".synthetic-notice")?.getBoundingClientRect()
+              .height ?? 0,
           factTop: range.getClientRects()[0].top,
         };
       });
+      // P01 (PR #15, Q2): measure without the synthetic notice, which
+      // production never shows.
+      geometry.top -= geometry.notice;
+      geometry.bottom -= geometry.notice;
       expect(geometry.crumbFirst).toBe(true);
       expect(geometry.crumbAbove).toBe(true);
       if (width === 360)
@@ -164,6 +171,31 @@ test("F8: each Experience step is centred on the rule between two entries", asyn
         expect(overlaps).toBe(false);
       }
     });
+  }
+});
+
+test("F8: entries take their content height with a constant row gap", async ({
+  page,
+}) => {
+  for (const width of [360, 768, 1280]) {
+    await visit(page, "/experience/", width);
+    const result = await page.evaluate(() => {
+      const entries = [...document.querySelectorAll(".experience-entry")];
+      const probe = document.createElement("div");
+      probe.style.blockSize = "var(--row-gap)";
+      document.body.append(probe);
+      const rowGap = probe.getBoundingClientRect().height;
+      probe.remove();
+      const gaps = entries.slice(0, -1).map((entry, index) => {
+        const last = entry.lastElementChild!.getBoundingClientRect().bottom;
+        return entries[index + 1].getBoundingClientRect().top - last;
+      });
+      return { rowGap, gaps };
+    });
+    for (const gap of result.gaps)
+      expect(Math.abs(gap - result.rowGap), String(width)).toBeLessThanOrEqual(
+        2,
+      );
   }
 });
 

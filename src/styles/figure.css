@@ -179,13 +179,14 @@
   --sequence-rail: calc((100cqw + var(--gutter)) / 4);
   --sequence-offset: calc(var(--gutter) + var(--sequence-step) + 4px);
   display: grid;
-  grid-auto-rows: 1fr;
   margin-inline-start: var(--sequence-rail);
   max-inline-size: 68ch;
 }
 
+/* DESIGN §7.4: entries take their content height; a constant --row-gap
+   separates one entry's content from the next separator rule. */
 .experience-entry {
-  padding-block: var(--space-6);
+  padding-block: var(--space-6) var(--row-gap);
 }
 .experience-entry + .experience-entry {
   border-block-start: 1px solid var(--rule);
