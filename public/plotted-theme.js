@@ -44,7 +44,10 @@
   let failsafe;
   // Hide the plotting figure until it is plotted. If plotting has not started
   // after 2.5 s, show the finished figure and record it as drawn, so a later
-  // intersection never erases it to plot again.
+  // intersection never erases it to plot again. The figure script releases
+  // the failsafe for a figure outside the viewport, which then waits hidden
+  // and plots where the reader meets it.
+  window.releasePlottedFailsafe = () => window.clearTimeout(failsafe);
   window.holdPlottedFigure = () => {
     root.dataset.plotPending = "";
     window.clearTimeout(failsafe);
