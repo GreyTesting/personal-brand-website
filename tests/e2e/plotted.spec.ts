@@ -346,7 +346,8 @@ test("puts figures, dates and disclosure controls in the intended places", async
 }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/tools/");
-  await expect(page.locator("main .plot--row")).toHaveCount(3);
+  // Cycle 03 F9: the Tools index lists built tools only.
+  await expect(page.locator("main .plot--row")).toHaveCount(2);
   await expect(
     page.getByRole("link", { name: "[PLACEHOLDER: Text hasher]" }),
   ).toHaveCount(0);
@@ -487,7 +488,8 @@ test("traps the mobile menu, restores focus and persists the explicit theme", as
   await page.keyboard.press("Shift+Tab");
   await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(dialog.getByRole("link", { name: "Contact" })).toBeFocused();
+  // The menu's last tab stop is its theme control (Cycle 03 F12).
+  await expect(dialog.getByRole("radio", { name: "System" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
   await page.keyboard.press("Escape");

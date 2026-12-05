@@ -3,6 +3,7 @@ import {
   syntheticArticle,
   syntheticContact,
   syntheticExperience,
+  syntheticIndexIntros,
   syntheticProfile,
   syntheticProjects,
   syntheticWriting,
@@ -93,6 +94,11 @@ const placeholderExperience: readonly ExperienceEntry[] = [
 export const experience: readonly ExperienceEntry[] = syntheticContent
   ? syntheticExperience.map((entry) => ({ ...entry, placeholder: true }))
   : placeholderExperience;
+
+// F14: type values stay lowercase in data and display as labels.
+export function typeLabel(type: string) {
+  return type.charAt(0).toUpperCase() + type.slice(1);
+}
 
 export type ProjectLink = { label: string; href: string };
 
@@ -207,6 +213,14 @@ export const article = syntheticContent
       footnoted: articleBody,
       // One note, shown as a sidenote from 1024px and a footnote below.
       note: articleBody,
+    };
+
+export const indexIntros = syntheticContent
+  ? syntheticIndexIntros
+  : {
+      projects:
+        "[PLACEHOLDER: One line on what these projects have in common.]",
+      writing: "[PLACEHOLDER: One line on what I write about.]",
     };
 
 export const writingAliases = new Map<string, WritingEntry>([

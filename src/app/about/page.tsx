@@ -67,7 +67,7 @@ export default function AboutPage() {
           href={pages.experience.href}
           prefetch={false}
         >
-          Experience
+          Next: Experience
         </Link>
       </div>
     </article>

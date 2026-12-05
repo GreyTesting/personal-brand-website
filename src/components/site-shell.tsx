@@ -25,6 +25,40 @@ function SiteLinks() {
   );
 }
 
+function SecondaryLinks() {
+  return (
+    <>
+      <li>
+        <NavLink href="/security/">Security</NavLink>
+      </li>
+      <li>
+        <NavLink href="/colophon/">Colophon</NavLink>
+      </li>
+    </>
+  );
+}
+
+// Two instances exist (footer and mobile menu), so each needs its own radio
+// group name; plotted-ui.js keeps them in step.
+function ThemeControl({ name }: { name: string }) {
+  return (
+    <fieldset className="theme-control" data-theme-control>
+      <legend className="sr-only">Theme</legend>
+      {["Dark", "Light", "System"].map((label) => (
+        <label key={label}>
+          <input
+            type="radio"
+            name={name}
+            value={label.toLowerCase()}
+            defaultChecked={label === "System"}
+          />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 export function SiteHeader() {
   return (
     <header className="site-header">
@@ -55,6 +89,12 @@ export function SiteHeader() {
           <nav aria-label="Primary">
             <SiteLinks />
           </nav>
+          <div className="menu-secondary">
+            <ul role="list" className="site-links">
+              <SecondaryLinks />
+            </ul>
+            <ThemeControl name="theme-menu" />
+          </div>
         </div>
       </dialog>
     </header>
@@ -70,12 +110,7 @@ export function SiteFooter() {
             <SiteLinks />
           </nav>
           <ul role="list" className="site-links">
-            <li>
-              <NavLink href="/security/">Security</NavLink>
-            </li>
-            <li>
-              <NavLink href="/colophon/">Colophon</NavLink>
-            </li>
+            <SecondaryLinks />
             {profile.profiles.map((label) => (
               <li key={label}>
                 <Copy>{label}</Copy>
@@ -90,20 +125,7 @@ export function SiteFooter() {
               © {site.name}, <Copy>{profile.year}</Copy>
             </span>
           </p>
-          <fieldset className="theme-control">
-            <legend className="sr-only">Theme</legend>
-            {["Dark", "Light", "System"].map((label) => (
-              <label key={label}>
-                <input
-                  type="radio"
-                  name="theme"
-                  value={label.toLowerCase()}
-                  defaultChecked={label === "System"}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
+          <ThemeControl name="theme" />
         </div>
       </div>
     </footer>

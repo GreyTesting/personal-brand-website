@@ -7,7 +7,7 @@ import {
   ContactBlock,
   Copy,
 } from "../../../components/presentation";
-import { projects } from "../../../content/catalog";
+import { projects, typeLabel } from "../../../content/catalog";
 import { pageMetadata } from "../../../lib/metadata";
 import { plotFromSeed } from "../../../lib/plot";
 import { entryPath, pages } from "../../../lib/site";
@@ -79,7 +79,7 @@ export default async function ProjectPage({ params }: Props) {
             </div>
             <div>
               <dt>Type</dt>
-              <dd>{project.type}</dd>
+              <dd>{typeLabel(project.type)}</dd>
             </div>
             {project.stack && (
               <div>
