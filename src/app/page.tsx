@@ -12,6 +12,9 @@ import { sampleToken } from "../tools/sample-token";
 import { TokenOutput } from "../tools/token-output";
 
 export const metadata = pageMetadata(pages.home);
+// The static page states expiry at build time until it reads the reader’s
+// clock on hydration.
+const builtAt = Date.now();
 
 export default function Home() {
   const token = tools[0];
@@ -59,6 +62,8 @@ export default function Home() {
           </div>
           <TokenOutput
             result={decodeToken(sampleToken())}
+            at={builtAt}
+            deviceClock
             prefix="preview"
             heading="h3"
           />

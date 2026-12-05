@@ -80,6 +80,28 @@
 .token-output > section {
   min-inline-size: 0;
 }
+/* Long claims (URLs, scopes, embedded JSON) wrap instead of scrolling. */
+.token-output .code-block {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.token-output > .token-notes {
+  grid-column: 1 / -1;
+  max-inline-size: 68ch;
+}
+.token-notes ul {
+  margin-block-start: var(--space-2);
+}
+.token-notes li + li {
+  margin-block-start: var(--space-2);
+}
+.token-note-label {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+:is([data-note="unsecured"], [data-note="expired"]) > .token-note-label {
+  color: var(--error);
+}
 .code-block {
   inline-size: 100%;
   max-inline-size: 100%;
