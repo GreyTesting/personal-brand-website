@@ -12,7 +12,10 @@
    takes the space the tool will occupy (measured at 320–1280 px, including
    the trailing margin; it varies by about 2 px with the fluid body size), so
    the footer doesn't move when the tool mounts. Without scripting, the line
-   needs no reserved space. */
+   needs no reserved space.
+   These two rem values must track each tool's initial height. Re-measure
+   them whenever a tool's initial form changes (fields, copy, spacing); the
+   cold-load CLS guard in tests/e2e/tools-cls.spec.ts fails if they drift. */
 [data-scripted] .tool-loading[data-tool="token-inspector"] {
   min-block-size: 19.25rem;
 }
