@@ -151,13 +151,36 @@ main:focus {
   list-style: disc;
 }
 
-.inline-target,
 .action-link,
 .breadcrumb a {
   display: inline-flex;
   align-items: center;
   min-inline-size: 44px;
   min-block-size: 44px;
+}
+
+.inline-target {
+  display: inline;
+  position: relative;
+}
+
+.inline-target::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: max(100%, 44px);
+  block-size: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.inline-target:focus-visible {
+  outline: none;
+}
+
+.inline-target:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 a:has([data-placeholder]),

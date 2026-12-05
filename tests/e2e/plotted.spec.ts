@@ -60,19 +60,184 @@ test("keeps the canonical figure and positions it according to the viewport", as
     "href",
     "/security/",
   );
-  expect(
-    (await box(page, "[data-security-method] a")).height,
-  ).toBeGreaterThanOrEqual(44);
 
+  await page.goto(detail);
+  const detailRoute = page.locator(".plot--detail .plot-route");
+  const detailPath = await detailRoute.getAttribute("d");
+  expect(detailPath).toBeTruthy();
   for (const width of [360, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(detail);
     const plotted = await box(page, ".plot--detail .plot-drawing");
     expect(plotted.width).toBeCloseTo(width, 0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
+    await expect(detailRoute).toHaveAttribute("d", detailPath!);
   }
+
+  for (const [width, height] of [
+    [1280, 800],
+    [1440, 900],
+    [1440, 1100],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const plotted = await box(page, ".plot--detail .plot-drawing");
+    const readout = await box(page, ".plot--detail .plot-readout");
+    const title = await box(page, "h1");
+    expect(plotted.height).toBeCloseTo(Math.min(height * 0.62, 640), 0);
+    expect(plotted.x).toBeCloseTo(readout.x, 0);
+    expect(plotted.width).toBeLessThan(readout.width);
+    expect(title.y + title.height).toBeLessThan(height);
+    await expect(detailRoute).toHaveAttribute("d", detailPath!);
+  }
+});
+
+test("draws 2 px lattice dots at mobile and desktop scales", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto(detail);
+  const drawing = page.locator(".plot--detail .plot-drawing");
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const { x, y, stroke, background } = await drawing.evaluate((node) => {
+      const svg = node as SVGSVGElement;
+      // The outer lattice row stays clear of the canonical drawing.
+      const point = new DOMPoint(1, 0).matrixTransform(svg.getScreenCTM()!);
+      return {
+        x: Math.floor(point.x + window.scrollX) - 3,
+        y: Math.floor(point.y + window.scrollY) - 3,
+        stroke: getComputedStyle(svg.querySelector(".plot-lattice-dots")!)
+          .stroke,
+        background: getComputedStyle(document.documentElement).backgroundColor,
+      };
+    });
+    const png = await page.screenshot({
+      clip: { x, y, width: 7, height: 7 },
+      scale: "css",
+    });
+    const diameter = await page.evaluate(
+      async ({ data, stroke, background }) => {
+        const image = new Image();
+        image.src = "data:image/png;base64," + data;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        const { data: pixels } = context.getImageData(
+          0,
+          0,
+          image.width,
+          image.height,
+        );
+        const ink = Number(stroke.match(/\d+/)![0]);
+        const paper = Number(background.match(/\d+/)![0]);
+        let area = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          area += (pixels[i] - paper) / (ink - paper);
+        }
+        return 2 * Math.sqrt(area / Math.PI);
+      },
+      { data: png.toString("base64"), stroke, background },
+    );
+    expect(diameter).toBeGreaterThanOrEqual(1.7);
+    expect(diameter).toBeLessThanOrEqual(2.3);
+    await expect(drawing.locator(".plot-pen").first()).toHaveCSS(
+      "stroke-width",
+      "6px",
+    );
+  }
+});
+
+test("sizes navigation targets without uneven labels or wrapped footer rows", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  for (const group of await page
+    .locator(".primary-nav .site-links, .footer-navigation .site-links")
+    .all()) {
+    const metrics = await group.evaluate((list) => {
+      const targets = [...list.querySelectorAll("a, span[data-placeholder]")];
+      const labels = targets.map((target) => {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        return range.getBoundingClientRect();
+      });
+      return {
+        gaps: labels
+          .slice(1)
+          .map((rect, index) => rect.left - labels[index].right),
+        linkSizes: targets
+          .filter((target) => target.matches("a"))
+          .map((target) => {
+            const { width, height } = target.getBoundingClientRect();
+            return Math.min(width, height);
+          }),
+      };
+    });
+    expect(
+      Math.max(...metrics.gaps) - Math.min(...metrics.gaps),
+    ).toBeLessThanOrEqual(1);
+    expect(Math.min(...metrics.linkSizes)).toBeGreaterThanOrEqual(44);
+  }
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const group of await page
+      .locator(".footer-navigation .site-links")
+      .all()) {
+      const cells = await group
+        .locator(":scope > li")
+        .evaluateAll((items) =>
+          items.map((item) => item.getBoundingClientRect().left),
+        );
+      expect(cells.length).toBeGreaterThan(1);
+      expect(cells[1]).toBeGreaterThan(cells[0]);
+      for (const [index, left] of cells.entries())
+        expect(left).toBeCloseTo(cells[index % 2], 0);
+    }
+  }
+});
+
+test("gives the Security prose link a 44 px hit area without changing line pitch", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about/");
+  await page.evaluate(() => document.fonts.ready);
+  const link = page
+    .getByRole("link", { name: "Security", exact: true })
+    .and(page.locator("[data-security-method] a"));
+  await link.scrollIntoViewIfNeeded();
+  const { width, height, upperHit, lowerHit, lineHeight, plainHeight } =
+    await link.evaluate((node) => {
+      const area = getComputedStyle(node, "::after");
+      const width = parseFloat(area.width);
+      const height = parseFloat(area.height);
+      const rect = node.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const upperHit = document.elementFromPoint(x, y - 21) === node;
+      const lowerHit = document.elementFromPoint(x, y + 21) === node;
+      const prose = node.parentElement!;
+      const lineHeight = prose.getBoundingClientRect().height;
+      node.replaceWith(document.createTextNode(node.textContent!));
+      return {
+        width,
+        height,
+        upperHit,
+        lowerHit,
+        lineHeight,
+        plainHeight: prose.getBoundingClientRect().height,
+      };
+    });
+  expect(width).toBeGreaterThanOrEqual(44);
+  expect(height).toBe(44);
+  expect(upperHit && lowerHit).toBe(true);
+  expect(lineHeight).toBe(plainHeight);
 });
 
 test("aligns project facts and the experience sequence to title baselines", async ({
@@ -149,10 +314,27 @@ test("aligns project facts and the experience sequence to title baselines", asyn
             .querySelector(".sequence-dot")!
             .getBoundingClientRect();
           const baseline = position.getBoundingClientRect().top;
-          return { baseline, centre: dot.top + dot.height / 2 };
+          return {
+            baseline,
+            centre: dot.top + dot.height / 2,
+            gap:
+              position.getBoundingClientRect().left -
+              (dot.left + dot.width / 2),
+          };
         }),
       );
     expect(markers).toHaveLength(3);
+    const step = width >= 1024 ? 12 : 6;
+    const route = await page
+      .locator(".sequence-drawing path")
+      .getAttribute("d");
+    expect(
+      route?.match(
+        new RegExp("l" + step + " " + step + " v4 l-" + step + " " + step, "g"),
+      ),
+    ).toHaveLength(2);
+    if (width >= 1024)
+      for (const { gap } of markers) expect(gap).toBeCloseTo(28, 0);
     for (const { baseline, centre } of markers)
       expect(Math.abs(baseline - centre)).toBeLessThanOrEqual(2);
     expect(
@@ -261,6 +443,34 @@ test("keeps readouts, placeholders and interactive targets usable on small scree
   expect(contactBox!.height).toBeLessThanOrEqual(44);
 });
 
+test("preserves the mobile header height while the menu script loads", async ({
+  browser,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.route("**/plotted-ui.js", (route) => route.abort());
+  await page.goto(detail);
+  await expect(
+    page.getByRole("button", { name: "Menu", exact: true }),
+  ).toBeVisible();
+  const initialMain = await box(page, "main");
+  await page.unroute("**/plotted-ui.js");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-plotted-ui", "");
+  expect((await box(page, "main")).y).toBe(initialMain.y);
+
+  const noScript = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 800 },
+  });
+  try {
+    await noScript.goto(page.url());
+    await expect(noScript.locator(".primary-nav")).toBeVisible();
+  } finally {
+    await noScript.close();
+  }
+});
+
 test("traps the mobile menu, restores focus and persists the explicit theme", async ({
   page,
 }) => {
@@ -348,6 +558,14 @@ test("ships the three favicon files and a 1200×630 Open Graph image", async ({
   await expect(
     page.locator('meta[property="og:image"]').first(),
   ).toHaveAttribute("content", /\/opengraph-image/);
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+    "content",
+    "Callum Grey, with a plotted line drawing",
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+    "content",
+    "summary_large_image",
+  );
   for (const [href, width, height] of [
     ["/icon-32.png", 32, 32],
     ["/apple-touch-icon.png", 180, 180],

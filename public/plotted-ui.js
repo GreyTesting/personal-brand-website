@@ -1,4 +1,4 @@
-/* global document, window, sessionStorage, IntersectionObserver, MutationObserver, ResizeObserver, SVGPathElement */
+/* global document, window, sessionStorage, IntersectionObserver, MutationObserver, ResizeObserver, SVGPathElement, FontFace, fetch */
 (() => {
   const root = document.documentElement;
   const main = document.querySelector("main");
@@ -51,7 +51,37 @@
     }
   });
 
+  let dataFont;
+  let dataFontObserver;
+
+  function observeData() {
+    if (dataFont || !window.IntersectionObserver || !window.FontFace) return;
+    dataFontObserver?.disconnect();
+    dataFontObserver = new IntersectionObserver((entries, observer) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      dataFont = fetch("/fonts/martian-mono-latin.woff2", { priority: "low" })
+        .then((response) => {
+          if (!response.ok) throw new Error("Font unavailable");
+          return response.arrayBuffer();
+        })
+        .then((bytes) =>
+          new FontFace("Martian Mono", bytes, {
+            weight: "400",
+            stretch: "87.5%",
+          }).load(),
+        )
+        .then((face) => document.fonts.add(face))
+        .catch(() => {
+          // The metric-adjusted monospace fallback stays available.
+        });
+    });
+    for (const node of main.querySelectorAll(".data"))
+      dataFontObserver.observe(node);
+  }
+
   function syncEnhancements() {
+    if (document.readyState === "complete") observeData();
     const plot = main.querySelector("[data-plot-motion]");
     if (plot !== observedPlot) {
       plotObserver?.disconnect();
@@ -114,11 +144,18 @@
         (marker) => marker.getBoundingClientRect().top - frame.top,
       );
       if (ys.length < 2) return;
-      const x = 4;
+      const dot = markers[0]
+        .querySelector(".sequence-dot")
+        .getBoundingClientRect();
+      const x = dot.left + dot.width / 2 - frame.left;
+      const step = parseFloat(
+        window.getComputedStyle(sequence).getPropertyValue("--sequence-step"),
+      );
+      const chamfers = " l" + step + " " + step + " v4 l" + -step + " " + step;
       let route = "M" + x + " " + ys[0];
       for (let index = 1; index < ys.length; index++) {
-        const y = (ys[index - 1] + ys[index]) / 2 - 8;
-        route += " V" + y + " l6 6 v4 l-6 6 V" + ys[index];
+        const y = (ys[index - 1] + ys[index]) / 2 - step - 2;
+        route += " V" + y + chamfers + " V" + ys[index];
       }
       path.setAttribute("d", route);
     };
@@ -142,4 +179,6 @@
     subtree: true,
   });
   syncEnhancements();
+  if (document.readyState !== "complete")
+    window.addEventListener("load", observeData, { once: true });
 })();

@@ -21,7 +21,10 @@
   stroke-width: 1px;
 }
 .plot-lattice-dots {
-  fill: var(--lattice);
+  fill: none;
+  stroke: var(--lattice);
+  stroke-width: 2px;
+  stroke-linecap: round;
 }
 .plot-route,
 .plot-pen {
@@ -76,6 +79,12 @@
   .readout-measure > span {
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+}
+
+@media (width >= 768px) {
+  .plot--detail .plot-drawing {
+    inline-size: min(100%, calc(min(62svh, 640px) * 13 / 9));
   }
 }
 
@@ -153,6 +162,7 @@
 }
 
 .experience-sequence {
+  --sequence-step: 12px;
   position: relative;
   container-type: inline-size;
 }
@@ -161,7 +171,7 @@
   position: absolute;
   pointer-events: none;
   inset: 0 auto 0 0;
-  inline-size: 16px;
+  inline-size: 100%;
   block-size: 100%;
   overflow: visible;
   fill: none;
@@ -171,6 +181,7 @@
 
 .experience-entries {
   --sequence-rail: calc((100cqw + var(--gutter)) / 4);
+  --sequence-offset: calc(var(--gutter) + var(--sequence-step) + 4px);
   display: grid;
   grid-auto-rows: 1fr;
   margin-inline-start: var(--sequence-rail);
@@ -199,7 +210,7 @@
 }
 .sequence-dot {
   position: absolute;
-  inset: -4px auto auto calc(-1 * var(--sequence-rail));
+  inset: -4px auto auto calc(-1 * var(--sequence-offset));
   inline-size: 8px;
   block-size: 8px;
   border-radius: 50%;
@@ -211,8 +222,12 @@
 }
 
 @media (width < 1024px) {
+  .experience-sequence {
+    --sequence-step: 6px;
+  }
   .experience-entries {
     --sequence-rail: 2rem;
+    --sequence-offset: var(--sequence-rail);
   }
 }
 

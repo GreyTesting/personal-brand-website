@@ -13,6 +13,18 @@ function penPoint(point: Point) {
   return "M" + point.join(" ") + "h0";
 }
 
+function latticeMarks(columns: number, rows: number) {
+  const crosses: Point[] = [];
+  const dots: string[] = [];
+  for (let y = 0; y <= rows; y++) {
+    for (let x = 0; x <= columns; x++) {
+      if (x % 4 === 0 && y % 4 === 0) crosses.push([x, y]);
+      else dots.push(penPoint([x, y]));
+    }
+  }
+  return { crosses, dots: dots.join("") };
+}
+
 export function PlotFigure({
   plot,
   kind,
@@ -26,8 +38,9 @@ export function PlotFigure({
   animate?: boolean;
   interrupted?: boolean;
 }) {
-  const pattern = useId();
+  const tick = useId();
   const { columns, rows, effectiveSeed } = plot;
+  const { crosses, dots } = latticeMarks(columns, rows);
   const points = interrupted ? plot.points.slice(0, 3) : plot.points;
   const path = interrupted
     ? points
@@ -58,39 +71,32 @@ export function PlotFigure({
         height={rows + 1}
       >
         <defs>
-          <pattern
-            id={pattern}
-            width="4"
-            height="4"
-            x="-0.5"
-            y="-0.5"
-            patternUnits="userSpaceOnUse"
+          <marker
+            id={tick}
+            markerWidth="7"
+            markerHeight="7"
+            refX="3.5"
+            refY="3.5"
+            orient="0"
+            markerUnits="strokeWidth"
           >
-            <path
-              className="plot-ticks"
-              d="M.4 .5h.2M.5 .4v.2"
-              vectorEffect="non-scaling-stroke"
-            />
-            {Array.from({ length: 15 }, (_, index) => {
-              const point = index + 1;
-              return (
-                <circle
-                  key={point}
-                  className="plot-lattice-dots"
-                  cx={(point % 4) + 0.5}
-                  cy={Math.floor(point / 4) + 0.5}
-                  r="0.047"
-                />
-              );
-            })}
-          </pattern>
+            <path className="plot-ticks" d="M0 3.5H7M3.5 0V7" />
+          </marker>
         </defs>
-        <rect
-          x="-0.5"
-          y="-0.5"
-          width={columns + 1}
-          height={rows + 1}
-          fill={"url(#" + pattern + ")"}
+        {crosses.map((point) => (
+          <path
+            key={point.join(" ")}
+            d={penPoint(point)}
+            stroke="none"
+            strokeWidth="1"
+            vectorEffect="non-scaling-stroke"
+            markerStart={"url(#" + tick + ")"}
+          />
+        ))}
+        <path
+          className="plot-lattice-dots"
+          d={dots}
+          vectorEffect="non-scaling-stroke"
         />
         <path
           className="plot-route"

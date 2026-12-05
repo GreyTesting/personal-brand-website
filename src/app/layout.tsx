@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 
 import { SiteFooter, SiteHeader } from "../components/site-shell";
 import { plottedPalette } from "../lib/plotted-palette";
@@ -22,6 +23,11 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  preload("/fonts/hanken-grotesk-latin.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
   return (
     <html
       lang="en"
@@ -42,13 +48,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           data-theme-color="light"
           media="(prefers-color-scheme: light)"
           suppressHydrationWarning
-        />
-        <link
-          rel="preload"
-          href="/fonts/hanken-grotesk-latin.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
         />
         {/* Apply a saved theme before paint under the same-origin CSP. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
