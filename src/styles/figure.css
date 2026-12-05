@@ -60,6 +60,15 @@
 .readout-measure > span {
   white-space: nowrap;
 }
+/* §7.5 enlarged text (P01 C04): an item wraps inside itself, between
+   words, only when it alone is wider than its column. As an inline block
+   it stays one unbreakable item on the line at 100% text. */
+.readout-seed,
+.readout-measure {
+  display: inline-block;
+  max-inline-size: 100%;
+  white-space: normal;
+}
 .readout-measure::before {
   content: " · ";
 }

@@ -31,7 +31,7 @@
   fill: var(--ink-2);
 }
 
-@container (inline-size >= 20rem) {
+@container (inline-size >= 17rem) {
   .construction-labels--mobile {
     display: inline;
   }
@@ -81,6 +81,11 @@
 
   .construction-separator {
     display: none;
+  }
+
+  /* §7.5 enlarged text (P04 L1): a span wraps only if it can't fit. */
+  .construction-readout-line > span {
+    white-space: normal;
   }
 }
 
