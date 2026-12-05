@@ -61,7 +61,7 @@ for (const colorScheme of ["dark", "light"] as const) {
         const crossOriginRequests: string[] = [];
 
         const badResponses: string[] = [];
-        const failedAssets: string[] = [];
+        const failedRequests: string[] = [];
         const scripts = new Map<string, Promise<number>>();
         const documentUrl = new URL(href, baseURL).href;
 
@@ -79,14 +79,13 @@ for (const colorScheme of ["dark", "light"] as const) {
             crossOriginRequests.push(request.url());
         });
         page.on("requestfailed", (request) => {
-          if (
-            new URL(request.url()).origin === baseURL &&
-            ["script", "stylesheet"].includes(request.resourceType())
-          ) {
-            failedAssets.push(
-              request.url() + " " + request.failure()?.errorText,
-            );
-          }
+          failedRequests.push(
+            request.method() +
+              " " +
+              request.url() +
+              " " +
+              request.failure()?.errorText,
+          );
         });
         page.on("response", (response) => {
           const url = new URL(response.url());
@@ -203,18 +202,39 @@ for (const colorScheme of ["dark", "light"] as const) {
         }
         if (mobile) await page.keyboard.press("Escape");
 
+        await expect(page).toHaveTitle(/\S/);
+        const description = page.locator('meta[name="description"]');
+        await expect(description).toHaveAttribute("content", /\S/);
+
         if (status === 200) {
           if (placeholderEntry)
             await expect(
               page.locator("main [data-placeholder]").first(),
             ).toBeVisible();
+          const canonical = new URL(href, "https://example.com").href;
           await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
             "href",
-            new URL(href, "https://example.com").href,
+            canonical,
+          );
+          await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+            "content",
+            canonical,
           );
           await expect(
             page.locator('meta[property="og:title"]'),
           ).toHaveAttribute("content", await page.title());
+          await expect(
+            page.locator('meta[property="og:description"]'),
+          ).toHaveAttribute(
+            "content",
+            (await description.getAttribute("content"))!,
+          );
+          await expect(
+            page.locator('meta[property="og:image"]').first(),
+          ).toHaveAttribute(
+            "content",
+            "https://example.com/opengraph-image.png",
+          );
           await expect(
             page.locator('meta[name="twitter:card"]'),
           ).toHaveAttribute("content", "summary_large_image");
@@ -239,10 +259,10 @@ for (const colorScheme of ["dark", "light"] as const) {
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .analyze();
         expect(axe.violations).toEqual([]);
-        expect(crossOriginRequests).toEqual([]);
         await page.waitForLoadState("networkidle");
+        expect(crossOriginRequests).toEqual([]);
         expect(badResponses).toEqual([]);
-        expect(failedAssets).toEqual([]);
+        expect(failedRequests).toEqual([]);
         expect(runtimeErrors).toEqual([]);
         const scriptSizes = await Promise.all(scripts.values());
         expect(scriptSizes.length).toBeGreaterThan(0);
@@ -281,6 +301,66 @@ for (const colorScheme of ["dark", "light"] as const) {
     );
   }
 }
+
+test("reaches every page from its navigation links and recovers from a 404", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(pages.home.href);
+  const mobile = page.viewportSize()!.width < 768;
+
+  async function openSection(section: (typeof primaryPages)[number]) {
+    if (mobile)
+      await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: section.title, exact: true })
+      .click();
+    await expect(page).toHaveURL(section.href);
+  }
+
+  for (const section of primaryPages) {
+    await openSection(section);
+    const details = routes.filter(
+      ({ href, status }) =>
+        status === 200 &&
+        href !== section.href &&
+        href.startsWith(section.href),
+    );
+    for (const detail of details) {
+      await page
+        .getByRole("main")
+        .locator('a[href="' + detail.href + '"]')
+        .click();
+      await expect(page).toHaveURL(detail.href);
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+          name: detail.title,
+          exact: true,
+        }),
+      ).toBeVisible();
+      await openSection(section);
+    }
+  }
+
+  for (const supporting of [pages.security, pages.colophon]) {
+    await page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: supporting.title, exact: true })
+      .click();
+    await expect(page).toHaveURL(supporting.href);
+  }
+  await page.getByRole("link", { name: "Callum Grey, home" }).click();
+  await expect(page).toHaveURL(pages.home.href);
+
+  await page.goto("/projects/missing-entry/");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: pages.writing.title, exact: true })
+    .click();
+  await expect(page).toHaveURL(pages.writing.href);
+});
 
 test("navigates to the lazy tool and encodes text with validation", async ({
   page,
