@@ -1,6 +1,6 @@
 # Status
 
-**Cycle:** 02 complete; 03 (refinement) next · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-003](reports/PBW-RPT-003.md)
+**Cycle:** 02.5 (tooling and critique) complete; 03 (refinement) ready to start · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-004](reports/PBW-RPT-004.md)
 
 | Workstream | Owner | State |
 |---|---|---|
@@ -22,5 +22,15 @@ The platform smoke tests cap initial JavaScript at 160 KiB gzip per route. The f
 | Plotted core: R1–R10 generator, tokens, fonts, marks (PR #8) | P02 Lathe | **Merged**, P01 visual pass, P04 approved |
 | About and Colophon draft copy (PR #10) | P01 Saffron | **Merged**, M00 reviewed |
 | All Plotted pages (PR #11) | P02 Lathe | **Merged**, P01 visual pass, P04 approved; LCP per D-031 |
+
+## Cycle 02.5 (2026-12-05): complete
+| Workstream | Owner | State |
+|---|---|---|
+| Tooling vetting (skills, agent-browser, LHCI) | P04 Lantern | Done; agent-browser rejected |
+| Skills install, LHCI job, verification tests (PR #12) | P03 Keel | **Merged** (9828955), P04 approved |
+| Preview Server terminal and Site portals | M00 | Done (:4300, Ground floor) |
+| Independent creative critique | C1 Kestrel | Done (18 findings) |
+| Assurance critique | P04 Lantern | Done (0 high or critical) |
+| Design disposition | P01 Saffron | Done; backlog in PBW-RPT-004 §8 |
 
 Retired after Gate A: Quill (A), Sigil (C) and Ward (P04, Codex). Their branches `proto/concept-a` and `proto/concept-c` are kept locally as reference.
