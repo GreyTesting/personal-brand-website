@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
 import {
   plotFromSeed,
@@ -31,12 +31,18 @@ export function PlotFigure({
   title,
   animate = false,
   interrupted = false,
+  underlay,
+  overlay,
+  readout,
 }: {
   plot: Plot;
   kind: PlotKind;
   title: string;
   animate?: boolean;
   interrupted?: boolean;
+  underlay?: ReactNode;
+  overlay?: ReactNode;
+  readout?: ReactNode;
 }) {
   const tick = useId();
   const { columns, rows, effectiveSeed } = plot;
@@ -57,69 +63,78 @@ export function PlotFigure({
         )
     : plot.length;
 
+  const drawing = (
+    <svg
+      className="plot-drawing"
+      role="img"
+      aria-label={"Plotted figure generated from the name " + title}
+      viewBox={["-0.5", "-0.5", columns + 1, rows + 1].join(" ")}
+      width={columns + 1}
+      height={rows + 1}
+    >
+      <defs>
+        <marker
+          id={tick}
+          markerWidth="7"
+          markerHeight="7"
+          refX="3.5"
+          refY="3.5"
+          orient="0"
+          markerUnits="strokeWidth"
+        >
+          <path className="plot-ticks" d="M0 3.5H7M3.5 0V7" />
+        </marker>
+      </defs>
+      {crosses.map((point) => (
+        <path
+          key={point.join(" ")}
+          d={penPoint(point)}
+          stroke="none"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+          markerStart={"url(#" + tick + ")"}
+        />
+      ))}
+      <path
+        className="plot-lattice-dots"
+        d={dots}
+        vectorEffect="non-scaling-stroke"
+      />
+      {underlay}
+      <path className="plot-route" d={path} vectorEffect="non-scaling-stroke" />
+      <path
+        className="plot-pen plot-start"
+        d={penPoint(points[0])}
+        vectorEffect="non-scaling-stroke"
+      />
+      <path
+        className="plot-pen plot-end"
+        d={penPoint(points[points.length - 1])}
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+
   return (
     <figure
       className={"plot plot--" + kind}
       data-plot-motion={animate || undefined}
     >
-      <svg
-        className="plot-drawing"
-        role="img"
-        aria-label={"Plotted figure generated from the name " + title}
-        viewBox={["-0.5", "-0.5", columns + 1, rows + 1].join(" ")}
-        width={columns + 1}
-        height={rows + 1}
-      >
-        <defs>
-          <marker
-            id={tick}
-            markerWidth="7"
-            markerHeight="7"
-            refX="3.5"
-            refY="3.5"
-            orient="0"
-            markerUnits="strokeWidth"
-          >
-            <path className="plot-ticks" d="M0 3.5H7M3.5 0V7" />
-          </marker>
-        </defs>
-        {crosses.map((point) => (
-          <path
-            key={point.join(" ")}
-            d={penPoint(point)}
-            stroke="none"
-            strokeWidth="1"
-            vectorEffect="non-scaling-stroke"
-            markerStart={"url(#" + tick + ")"}
-          />
-        ))}
-        <path
-          className="plot-lattice-dots"
-          d={dots}
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          className="plot-route"
-          d={path}
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          className="plot-pen plot-start"
-          d={penPoint(points[0])}
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          className="plot-pen plot-end"
-          d={penPoint(points[points.length - 1])}
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+      {overlay ? (
+        <div className="plot-stage">
+          {drawing}
+          {overlay}
+        </div>
+      ) : (
+        drawing
+      )}
       <figcaption className="plot-readout data" aria-hidden="true">
         <span className="readout-seed">seed {effectiveSeed}</span>
         <span className="readout-measure">
           <span>{points.length - 1} segments</span> ·{" "}
           <span>length {length.toFixed(1)}&nbsp;u</span>
         </span>
+        {readout}
       </figcaption>
     </figure>
   );

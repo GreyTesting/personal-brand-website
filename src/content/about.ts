@@ -29,7 +29,7 @@ export const figureMethod =
 
 export function figureProvenance(effectiveSeed: string) {
   return (
-    "The figures are drawn when the site is built, not in your browser. The figure beside this text was drawn from “" +
+    "The figures are drawn when the site is built, not in your browser. The figure on this page was drawn from “" +
     effectiveSeed +
     "”."
   );

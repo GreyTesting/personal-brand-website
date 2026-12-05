@@ -1,0 +1,128 @@
+/* F11b variant B (D-034): the About figure as a working drawing. F11a
+   (prose.css) places it; these rules draw the construction layer. */
+
+.about-construction .plot-stage {
+  position: relative;
+  container-type: inline-size;
+  margin-block-end: var(--space-4);
+}
+
+.construction-marks {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.construction-anchor {
+  overflow: visible;
+}
+
+.construction-line {
+  fill: none;
+  stroke: var(--figure);
+  stroke-width: 1px;
+}
+
+.construction-labels {
+  display: none;
+  fill: var(--ink-2);
+}
+
+@container (inline-size >= 20rem) {
+  .construction-labels--mobile {
+    display: inline;
+  }
+}
+
+@media (width >= 768px) {
+  @container (inline-size >= 24rem) {
+    .construction-labels--mobile {
+      display: none;
+    }
+
+    .construction-labels--compact {
+      display: inline;
+    }
+  }
+
+  @container (inline-size >= 30rem) {
+    .construction-labels--compact {
+      display: none;
+    }
+
+    .construction-labels--wide {
+      display: inline;
+    }
+  }
+}
+
+/* Two lines when the longer one fits (40 characters); below that, the
+   narrow form: four lines with no separators (DESIGN §7.3, P01 PR #24 C1). */
+.construction-readout {
+  container-type: inline-size;
+}
+
+.construction-readout-line {
+  display: flex;
+  column-gap: 1ch;
+}
+
+.construction-readout-line > span {
+  white-space: nowrap;
+}
+
+@container (inline-size < 41ch) {
+  .construction-readout-line {
+    flex-direction: column;
+  }
+
+  .construction-separator {
+    display: none;
+  }
+}
+
+.construction-notes {
+  margin-block-start: var(--space-5);
+}
+
+.construction-notes ul {
+  margin-block-start: var(--space-2);
+}
+
+/* A seed is one token: never break it at its hyphen. */
+.construction-seed {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-plot-pending] :is(.construction-frame, .construction-marks) {
+    visibility: hidden;
+  }
+
+  /* A zero-duration reveal uses the existing plot's timing. */
+  [data-drawing] :is(.construction-frame, .construction-marks) {
+    animation: construction-settled 0s step-end
+      calc(var(--dur-plot) + var(--dur-settle)) backwards;
+  }
+}
+
+@keyframes construction-settled {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+/* The drawing stays in the text column at every width (P01 PR #24 C2):
+   cancel the hero figure's small-screen bleed. */
+@media (width < 768px) {
+  .about-construction .plot-stage > .plot-drawing {
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+}

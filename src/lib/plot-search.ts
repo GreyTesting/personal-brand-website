@@ -20,13 +20,13 @@ export function findValidPlot<T>(
   seed: string,
   kind: string,
   tryRoute: (random: Random) => T | null,
-): { effectiveSeed: string; value: T } {
+): { effectiveSeed: string; attempt: number; value: T } {
   for (let suffix = 0; suffix <= plotSearchLimits.suffixes; suffix++) {
     const effectiveSeed = suffix === 0 ? seed : seed + "~" + suffix;
     const random = seededRandom(effectiveSeed);
     for (let attempt = 0; attempt < plotSearchLimits.attempts; attempt++) {
       const value = tryRoute(random);
-      if (value !== null) return { effectiveSeed, value };
+      if (value !== null) return { effectiveSeed, attempt: attempt + 1, value };
     }
   }
 
