@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { constructionLabels } from "../../src/app/about/construction-labels";
 import { findValidPlot } from "../../src/lib/plot-search";
 import {
   explainPlot,
@@ -307,6 +308,21 @@ describe("Plotted route grammar", () => {
       plotFromSeed("ledger-of-changes", "detail"),
     );
   });
+});
+
+it("numbers every construction run at both desktop sizes for the fixture seeds", () => {
+  for (const [seed, kind] of fixtureKinds) {
+    const plot = explainPlot(seed, kind);
+    for (const width of [384, 480]) {
+      const numbers = constructionLabels(plot, width, true)
+        .filter((label) => label.numeric)
+        .map(({ text }) => Number(text))
+        .sort((a, b) => a - b);
+      expect(numbers, seed + " at " + width).toEqual(
+        plot.runs.map(({ number }) => number),
+      );
+    }
+  }
 });
 
 describe("Plotted seed retries", () => {

@@ -121,23 +121,31 @@ export function AboutConstruction({ onRequest }: { onRequest: boolean }) {
             id="about-construction-frame"
             className="construction-line construction-frame"
             aria-hidden="true"
-            x={frameInset}
-            y={frameInset}
-            width={plot.columns - 2 * frameInset}
-            height={plot.rows - 2 * frameInset}
+            x="0"
+            y="0"
+            width={plot.columns}
+            height={plot.rows}
             vectorEffect="non-scaling-stroke"
           />
         }
         overlay={<ConstructionMarks />}
         readout={
           <div id="about-construction-readout" className="construction-readout">
-            <span>attempt {attemptCount}</span>
-            <span>
-              {runCount}: {counts.straight} straight, {counts.chamfer}{" "}
-              {counts.chamfer === 1 ? "chamfer" : "chamfers"}, {counts.cut}{" "}
-              {counts.cut === 1 ? "cut" : "cuts"}
-            </span>
-            <span>bounding box {boundsSize}</span>
+            <div className="construction-readout-line">
+              <span>attempt {attemptCount} ·</span>
+              <span>bounding box {boundsSize}</span>
+            </div>
+            <div className="construction-readout-line">
+              <span>{runCount}:</span>
+              <span>{counts.straight} straight,</span>
+              <span>
+                {counts.chamfer} {counts.chamfer === 1 ? "chamfer" : "chamfers"}
+                ,
+              </span>
+              <span>
+                {counts.cut} {counts.cut === 1 ? "cut" : "cuts"}
+              </span>
+            </div>
           </div>
         }
       />
