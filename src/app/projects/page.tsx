@@ -1,15 +1,21 @@
-import { EntryList } from "../../components/content";
+import { ProjectRow } from "../../components/content";
 import { projects } from "../../content/catalog";
 import { pageMetadata } from "../../lib/metadata";
 import { pages } from "../../lib/site";
 
 export const metadata = pageMetadata(pages.projects);
 
-export default function Page() {
+export default function ProjectsPage() {
   return (
-    <>
-      <h1>{pages.projects.title}</h1>
-      <EntryList entries={projects} collection="projects" />
-    </>
+    <section className="index-page">
+      <h1 className="section-title">Projects</h1>
+      <ul role="list" className="row-list">
+        {projects.map((project) => (
+          <li key={project.slug}>
+            <ProjectRow project={project} heading="h2" />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

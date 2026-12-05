@@ -1,33 +1,69 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { NavLink } from "../components/nav-link";
 
-import { pages, site } from "../lib/site";
+import { SiteFooter, SiteHeader } from "../components/site-shell";
+import { plottedPalette } from "../lib/plotted-palette";
+import { site } from "../lib/site";
 import "../styles/global.css";
+
+export const metadata: Metadata = {
+  metadataBase: site.origin,
+  icons: {
+    icon: [
+      { url: "/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: {
+      url: "/apple-touch-icon.png",
+      sizes: "180x180",
+      type: "image/png",
+    },
+  },
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-site-indexable={site.indexable ? "true" : undefined}>
+    <html
+      lang="en"
+      data-site-indexable={site.indexable ? "true" : undefined}
+      suppressHydrationWarning
+    >
+      <head>
+        <meta
+          name="theme-color"
+          content={plottedPalette.dark.background}
+          data-theme-color="dark"
+          media="not (prefers-color-scheme: light)"
+          suppressHydrationWarning
+        />
+        <meta
+          name="theme-color"
+          content={plottedPalette.light.background}
+          data-theme-color="light"
+          media="(prefers-color-scheme: light)"
+          suppressHydrationWarning
+        />
+        <link
+          rel="preload"
+          href="/fonts/hanken-grotesk-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        {/* Apply a saved theme before paint under the same-origin CSP. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/plotted-theme.js" />
+        <script src="/plotted-ui.js" defer />
+      </head>
       <body>
         <a className="skip-link" href="#main-content">
-          Skip to main content
+          Skip to content
         </a>
-        <header className="site-header">
-          <nav aria-label="Primary" className="page-width site-nav">
-            <ul role="list" className="site-nav-list">
-              {Object.values(pages).map((page) => (
-                <li key={page.href}>
-                  <NavLink href={page.href}>{page.title}</NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </header>
+        <SiteHeader />
         <main className="page-width site-main" id="main-content" tabIndex={-1}>
           {children}
         </main>
-        <footer className="site-footer">
-          <p className="page-width site-footer-content">{site.name}</p>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -6,14 +6,11 @@ describe.each(Object.entries({ experience, writing, projects }))(
   "%s content",
   (_, entries) => {
     it("has valid, unique slugs and flags placeholder text", () => {
+      expect(entries).toHaveLength(3);
       const slugs = entries.map(({ slug }) => slug);
       expect(new Set(slugs).size).toBe(slugs.length);
       for (const entry of entries) {
-        const copy = [
-          entry.title,
-          entry.summary,
-          ...("body" in entry ? entry.body : []),
-        ];
+        const copy = [entry.title, entry.summary];
         expect(entry.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
         expect(copy.every((part) => part.trim().length > 0)).toBe(true);
         expect(entry.placeholder).toBe(

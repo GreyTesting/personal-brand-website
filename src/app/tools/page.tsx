@@ -1,15 +1,18 @@
-import { EntryList } from "../../components/content";
-import { tools } from "../../tools/manifest";
+import { ToolRows } from "../../components/content";
 import { pageMetadata } from "../../lib/metadata";
 import { pages } from "../../lib/site";
+import { toolPrivacy } from "../../tools/manifest";
 
 export const metadata = pageMetadata(pages.tools);
 
-export default function Page() {
+export default function ToolsPage() {
   return (
-    <>
-      <h1>{pages.tools.title}</h1>
-      <EntryList entries={tools} collection="tools" />
-    </>
+    <section className="index-page">
+      <div className="index-heading flow">
+        <h1>Tools</h1>
+        <p className="lede">{toolPrivacy}</p>
+      </div>
+      <ToolRows heading="h2" />
+    </section>
   );
 }

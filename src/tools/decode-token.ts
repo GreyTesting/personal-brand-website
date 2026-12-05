@@ -1,7 +1,7 @@
 export const maxTokenBytes = 16 * 1024;
 
 const invalidToken =
-  "That isn't a valid token. A token has three parts separated by dots.";
+  "That isn’t a valid token. A token has three parts separated by dots.";
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
 function isSegment(value: string) {
@@ -21,7 +21,7 @@ function decodeObject(segment: string): Record<string, unknown> {
 
 export function decodeToken(input: string) {
   if (input.length > maxTokenBytes) {
-    throw new Error("Enter a token no larger than 16 KB.");
+    throw new Error("Enter a token up to 16 KB.");
   }
 
   const parts = input.trim().split(".");

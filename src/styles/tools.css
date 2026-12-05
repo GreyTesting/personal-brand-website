@@ -1,0 +1,119 @@
+.tool-page {
+  grid-column: 1 / 13;
+}
+.tool-page > p {
+  max-inline-size: 68ch;
+}
+.tool-form {
+  margin-block-start: var(--space-6);
+}
+
+.tool-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tool-input {
+  display: block;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  padding: var(--space-4);
+  margin-block: var(--space-2);
+  width: 100%;
+  resize: vertical;
+}
+
+.tool-input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.input-error {
+  color: var(--error);
+  padding-block: var(--space-2);
+}
+.tool-feedback {
+  margin-block-start: var(--space-4);
+}
+
+.primary-button,
+.text-button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.primary-button {
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: var(--space-2) var(--space-4);
+  font-weight: var(--weight-heading);
+  margin-block-start: var(--space-2);
+}
+
+.primary-button:hover {
+  color: var(--on-accent);
+  text-decoration: underline;
+}
+.primary-button:active {
+  opacity: 0.9;
+}
+.text-button {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.tool-label .text-button {
+  font-size: var(--size-small);
+}
+
+.token-output {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.tool-form .token-output {
+  margin-block-start: var(--space-6);
+}
+.token-output > section {
+  min-inline-size: 0;
+}
+.code-block {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  padding: var(--space-4);
+  background: var(--surface);
+  white-space: pre;
+  margin-block-start: var(--space-2);
+}
+
+.code-block code {
+  font: inherit;
+}
+.token-dates {
+  margin-block-start: var(--space-2);
+  font-size: var(--size-small);
+}
+.token-dates > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+}
+.token-dates dt {
+  color: var(--ink-2);
+}
+
+@media (width < 1024px) {
+  .tool-page {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width < 768px) {
+  .token-output {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
