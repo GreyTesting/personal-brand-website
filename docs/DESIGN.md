@@ -208,13 +208,13 @@ A reference implementation of these rules (P01, scratch Python) passed **2,006 o
 ### 7.4 Sequence figure (Experience)
 - A single vertical route in `--ink` with a pen-down dot (r = 4px) at each entry, aligned to that entry's title baseline.
 - On desktop, place the rail in column 4, one gutter plus 12px before the entry text. Between entries, step one 12px cell to the right and back with 45° chamfers; the step's vertical centre lies on the separator rule **between** the two entries (±2px), never beside an entry's content. Below desktop, use the narrow left rail with a 6px step.
-- Gap lengths are **equal** until the owner verifies dates. Afterwards they may be proportional to duration, but never invented.
+- Entries take their content height with a constant `--row-gap`; the rail joins the dots, so segment lengths follow the content and imply no duration. The rail is never scaled to dates.
 - Dots are `--figure` when an entry is a placeholder and `--ink` when verified.
 
 ### 7.5 Readout
 - Format: `seed {effectiveSeed} · {segments} segments · length {length.toFixed(1)} u`, set in mono `--size-data`, `--ink-2`.
 - Placed below the figure on a 1px `--rule` line, starting at the figure's left edge. **The rule measures what it annotates:** its width is `max(figure width, readout text width)`, never the column width.
-- Each of the three items is `white-space: nowrap`. The readout is one line at viewport widths ≥ 480px. Below 480px it breaks deliberately onto two lines: the seed, then "n segments · length". It never leaves a lone item on a line.
+- Each of the three items is `white-space: nowrap`. The readout is one line when its column fits it. Otherwise, at any width, it uses the deliberate two-line form: the seed, then "n segments · length". It never leaves a lone item on a line.
 
 ### 7.6 Plotting motion
 - Applies to Home, Project detail and About only. Row, end and sequence figures are always static.

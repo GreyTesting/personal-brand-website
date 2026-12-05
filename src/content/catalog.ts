@@ -1,4 +1,13 @@
 import renames from "./writing-renames.json";
+import { syntheticContent } from "../lib/synthetic";
+import {
+  syntheticArticle,
+  syntheticContact,
+  syntheticExperience,
+  syntheticProfile,
+  syntheticProjects,
+  syntheticWriting,
+} from "./synthetic";
 
 export type Entry = {
   slug: string;
@@ -7,7 +16,7 @@ export type Entry = {
   placeholder: boolean;
 };
 
-export const profile = {
+const placeholderProfile = {
   roleLine:
     "[PLACEHOLDER: Engineer working across software, infrastructure and security]",
   intro:
@@ -20,10 +29,18 @@ export const profile = {
   placeholder: true,
 } as const;
 
-export const contact = {
+export const profile = syntheticContent
+  ? { ...placeholderProfile, ...syntheticProfile }
+  : placeholderProfile;
+
+const placeholderContact = {
   line: "[PLACEHOLDER: Email is the best way to reach me. I read everything and reply when I can.]",
   placeholder: true,
 } as const;
+
+export const contact = syntheticContent
+  ? { ...placeholderContact, ...syntheticContact }
+  : placeholderContact;
 
 const year = "[PLACEHOLDER: 20XX]";
 const highlights = [
@@ -31,7 +48,17 @@ const highlights = [
   "[PLACEHOLDER: Verified highlight.]",
 ];
 
-export const experience = [
+export type ExperienceEntry = {
+  slug: string;
+  title: string;
+  organisation: string;
+  dates: string;
+  summary: string;
+  highlights: readonly string[];
+  placeholder: boolean;
+};
+
+const placeholderExperience: readonly ExperienceEntry[] = [
   {
     slug: "role-3",
     title: "[PLACEHOLDER: Senior engineer]",
@@ -60,7 +87,15 @@ export const experience = [
     highlights,
     placeholder: true,
   },
-] as const;
+];
+
+// Synthetic entries keep `placeholder: true` so every synthetic route stays
+// out of the sitemap and carries noindex even if another guard were removed.
+export const experience: readonly ExperienceEntry[] = syntheticContent
+  ? syntheticExperience.map((entry) => ({ ...entry, placeholder: true }))
+  : placeholderExperience;
+
+export type ProjectLink = { label: string; href: string };
 
 export type Project = Entry & {
   year: string;
@@ -71,7 +106,7 @@ export type Project = Entry & {
   constraints?: string;
   approach?: readonly string[];
   outcome?: string;
-  links?: readonly string[];
+  links?: readonly (string | ProjectLink)[];
 };
 
 const approach =
@@ -86,7 +121,7 @@ const detail = {
   placeholder: true,
 };
 
-export const projects: readonly Project[] = [
+const placeholderProjects: readonly Project[] = [
   {
     slug: "ledger-of-changes",
     title: "[PLACEHOLDER: Ledger of Changes]",
@@ -122,10 +157,16 @@ export const projects: readonly Project[] = [
   },
 ];
 
+export const projects: readonly Project[] = syntheticContent
+  ? syntheticProjects.map((entry) => ({ ...entry, placeholder: true }))
+  : placeholderProjects;
+
 const articleDate = "[PLACEHOLDER: 20XX-XX-XX]";
 export const articleBody = "[PLACEHOLDER: Article body.]";
 
-export const writing = [
+export type WritingEntry = Entry & { date: string };
+
+const placeholderWriting: readonly WritingEntry[] = [
   {
     slug: "threat-models-for-small-teams",
     title: "[PLACEHOLDER: Threat modelling for teams of three]",
@@ -149,10 +190,28 @@ export const writing = [
     date: articleDate,
     placeholder: true,
   },
-] as const;
+];
+
+export const writing: readonly WritingEntry[] = syntheticContent
+  ? syntheticWriting.map((entry) => ({ ...entry, placeholder: true }))
+  : placeholderWriting;
+
+// One article body serves every Writing entry until real articles exist.
+export const article = syntheticContent
+  ? syntheticArticle
+  : {
+      opening: articleBody,
+      noted: articleBody,
+      heading: "Article body",
+      middle: articleBody,
+      afterCode: [articleBody, articleBody],
+      footnoted: articleBody,
+      // One note, shown as a sidenote from 1024px and a footnote below.
+      note: articleBody,
+    };
 
 /** Renamed article slugs that still render their entry (writing-renames.json). */
-export const writingAliases = new Map<string, (typeof writing)[number]>(
+export const writingAliases = new Map<string, WritingEntry>(
   renames.renamed.map(({ current, article }) => {
     const entry = writing.find(({ slug }) => slug === article);
     if (!entry) throw new Error("Unknown renamed article " + article);

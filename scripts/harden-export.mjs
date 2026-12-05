@@ -4,7 +4,11 @@ import { join } from "node:path";
 
 import { parse } from "parse5";
 
-import { checkLaunchHtml } from "./launch-guard.mjs";
+import {
+  checkLaunchHtml,
+  checkSyntheticHtml,
+  isSyntheticDocument,
+} from "./launch-guard.mjs";
 import { writeLegacyWritingPages } from "./writing-redirects.mjs";
 
 const output = "out";
@@ -15,6 +19,13 @@ const launch =
   root?.attrs.some(
     ({ name, value }) => name === "data-site-indexable" && value === "true",
   );
+const synthetic =
+  process.env.SITE_SYNTHETIC === "true" || isSyntheticDocument(rootPage);
+if (launch && synthetic) {
+  throw new Error(
+    "Launch guard: SITE_SYNTHETIC cannot be combined with SITE_INDEXABLE=true.",
+  );
+}
 const scriptDirectory = "_site/scripts";
 const htmlFiles = (
   await readdir(output, { recursive: true, withFileTypes: true })
@@ -28,6 +39,8 @@ for (const entry of htmlFiles) {
   const html = await readFile(path, "utf8");
   const document = parse(html, { sourceCodeLocationInfo: true });
   if (launch) checkLaunchHtml(path, html, document);
+  if (synthetic || isSyntheticDocument(document))
+    checkSyntheticHtml(path, document);
   const edits = [];
   const scriptNodes = [...scriptElements(document)];
   let lastInlineEnd = 0;

@@ -84,7 +84,8 @@ test("keeps the canonical figure and positions it according to the viewport", as
     const plotted = await box(page, ".plot--detail .plot-drawing");
     const readout = await box(page, ".plot--detail .plot-readout");
     const title = await box(page, "h1");
-    expect(plotted.height).toBeCloseTo(Math.min(height * 0.62, 640), 0);
+    // Cycle 03 brief §2.2: the cap is min(56svh, 600px).
+    expect(plotted.height).toBeCloseTo(Math.min(height * 0.56, 600), 0);
     expect(plotted.x).toBeCloseTo(readout.x, 0);
     expect(plotted.width).toBeLessThan(readout.width);
     expect(title.y + title.height).toBeLessThan(height);
@@ -278,8 +279,8 @@ test("aligns project facts and the experience sequence to title baselines", asyn
   await page.setViewportSize({ width: 360, height: 900 });
   const mobileOrder = await Promise.all(
     [
-      ".plot--detail",
       ".breadcrumb",
+      ".plot--detail",
       "h1",
       ".project-title .lede",
       ".fact-sheet",
@@ -337,13 +338,6 @@ test("aligns project facts and the experience sequence to title baselines", asyn
       for (const { gap } of markers) expect(gap).toBeCloseTo(28, 0);
     for (const { baseline, centre } of markers)
       expect(Math.abs(baseline - centre)).toBeLessThanOrEqual(2);
-    expect(
-      Math.abs(
-        markers[1].centre -
-          markers[0].centre -
-          (markers[2].centre - markers[1].centre),
-      ),
-    ).toBeLessThanOrEqual(2);
   }
 });
 
@@ -651,6 +645,9 @@ test("holds and plots a figure reached by client navigation", async ({
     .getByRole("link", { name: "About" })
     .click();
   await expect(page).toHaveURL(/\/about\/$/);
+  // Cycle 03 F11a: the About figure sits beside "How the figures are made",
+  // below the fold, and plots once it is at least half visible.
+  await page.locator("[data-plot-motion]").scrollIntoViewIfNeeded();
   await expect(page.locator("[data-plot-motion]")).toHaveAttribute(
     "data-drawing",
     "",

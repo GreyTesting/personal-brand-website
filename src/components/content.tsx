@@ -39,11 +39,13 @@ export function ProjectRow({
           <li>{project.type}</li>
         </ul>
       </div>
-      <PlotFigure
-        plot={plotFromSeed(project.slug, "row")}
-        kind="row"
-        title={project.title}
-      />
+      <div className="row-figure">
+        <PlotFigure
+          plot={plotFromSeed(project.slug, "row")}
+          kind="row"
+          title={project.title}
+        />
+      </div>
     </div>
   );
 }
@@ -111,11 +113,13 @@ export function ToolRows({
             </p>
             <p className="small secondary">{toolPrivacy}</p>
           </div>
-          <PlotFigure
-            plot={plotFromSeed(tool.slug, "row")}
-            kind="row"
-            title={tool.title}
-          />
+          <div className="row-figure">
+            <PlotFigure
+              plot={plotFromSeed(tool.slug, "row")}
+              kind="row"
+              title={tool.title}
+            />
+          </div>
         </li>
       ))}
     </ul>
