@@ -4,7 +4,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { writing, projects } from "../../src/content/catalog";
-import { entryPath, pages } from "../../src/lib/site";
+import { entryPath, pages, plannedOrigin } from "../../src/lib/site";
 import { tools } from "../../src/tools/manifest";
 
 const toolHref = entryPath("tools", "text-encode");
@@ -211,7 +211,7 @@ for (const colorScheme of ["dark", "light"] as const) {
             await expect(
               page.locator("main [data-placeholder]").first(),
             ).toBeVisible();
-          const canonical = new URL(href, "https://example.com").href;
+          const canonical = new URL(href, plannedOrigin).href;
           await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
             "href",
             canonical,
@@ -231,10 +231,7 @@ for (const colorScheme of ["dark", "light"] as const) {
           );
           await expect(
             page.locator('meta[property="og:image"]').first(),
-          ).toHaveAttribute(
-            "content",
-            "https://example.com/opengraph-image.png",
-          );
+          ).toHaveAttribute("content", plannedOrigin + "/opengraph-image.png");
           await expect(
             page.locator('meta[name="twitter:card"]'),
           ).toHaveAttribute("content", "summary_large_image");
