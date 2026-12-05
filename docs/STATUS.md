@@ -1,6 +1,6 @@
 # Status
 
-**Cycle:** 02 (Core implementation) · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-002](reports/PBW-RPT-002.md)
+**Cycle:** 02 complete; 03 (refinement) next · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-003](reports/PBW-RPT-003.md)
 
 | Workstream | Owner | State |
 |---|---|---|
@@ -14,12 +14,13 @@
 
 The platform smoke tests cap initial JavaScript at 160 KiB gzip per route. The follow-up baseline measured 142,431 bytes on Home, 145,713 on the Base64 encoder and 146,281 on the Token inspector at both test widths.
 
-## Cycle 02 (started 2026-12-04)
+## Cycle 02 (2026-12-04 to 2026-12-05): complete
 | Workstream | Owner | State |
 |---|---|---|
-| Normative design system plus implementation brief for "Plotted" | P01 Saffron | In progress (`design/cycle-02-system`) |
-| Performance (non-blocking bootstrap, compressed preview) and /insights→/writing | P03 Keel | In progress (`chore/cycle-02-platform`) |
-| Port the B core: fonts, tokens, figure generator, mark | P02 Lathe | In progress (`feat/plotted-core`) |
-| Independent review of each PR | P04 Lantern / M00 | Pending |
+| Normative "Plotted" design system and brief (PR #6) | P01 Saffron | **Merged**, M00 reviewed |
+| Platform performance and /insights→/writing (PR #7), follow-ups (PR #9) | P03 Keel | **Merged**, P04 approved |
+| Plotted core: R1–R10 generator, tokens, fonts, marks (PR #8) | P02 Lathe | **Merged**, P01 visual pass, P04 approved |
+| About and Colophon draft copy (PR #10) | P01 Saffron | **Merged**, M00 reviewed |
+| All Plotted pages (PR #11) | P02 Lathe | **Merged**, P01 visual pass, P04 approved; LCP per D-031 |
 
 Retired after Gate A: Quill (A), Sigil (C) and Ward (P04, Codex). Their branches `proto/concept-a` and `proto/concept-c` are kept locally as reference.
