@@ -180,6 +180,7 @@
     margin: 0;
     padding-block-end: var(--space-6);
     overflow: auto;
+    overscroll-behavior: contain;
     background: var(--bg);
     color: var(--ink);
   }

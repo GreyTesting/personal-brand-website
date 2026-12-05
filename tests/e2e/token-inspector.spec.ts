@@ -17,9 +17,14 @@ test("decodes synthetic claims locally and clears results on errors", async ({
   const decode = form.getByRole("button", { name: "Decode token" });
   await expect(input).toBeVisible();
   await expect(form.getByRole("heading", { name: "Payload" })).toHaveCount(0);
-  await expect(
-    page.getByRole("main").getByText(/it does not verify signatures/i),
-  ).toBeVisible();
+  for (const line of [
+    "Runs entirely in your browser. Nothing is sent or stored.",
+    "Decoding is not verification. This tool reads what a token says; it doesn’t check the signature or tell you whether any system would accept it.",
+    "Don’t paste production tokens or other credentials, even here. Use a test token or the sample.",
+  ])
+    await expect(
+      page.getByRole("main").getByText(line, { exact: true }),
+    ).toBeVisible();
 
   await decode.click();
   await expect(form.locator("[data-token-status]")).toHaveText(
@@ -49,19 +54,40 @@ test("decodes synthetic claims locally and clears results on errors", async ({
   );
   await expect(
     form.getByText("Expires", { exact: true }).locator(".."),
-  ).toContainText("2023-11-14 23:13:20.000 UTC");
+  ).toContainText("2023-11-14 23:13:20 UTC");
   await expect(
     form.getByText("Issued at", { exact: true }).locator(".."),
-  ).toContainText("2023-11-14 22:13:20.000 UTC");
+  ).toContainText("2023-11-14 22:13:20 UTC");
+  await expect(form.locator("[data-token-status]")).toHaveText(
+    "Decoded header and claims. Notes: Unsecured, Expired.",
+  );
+  await expect(
+    form.getByRole("region", { name: "Notes" }).getByRole("listitem"),
+  ).toHaveText([
+    'Unsecured. The header declares "alg": "none": no signature protects this token, so anyone who handles it can change its contents without detection.',
+    /^Expired\. Its exp claim is 2023-11-14 23:13:20 UTC, \d+ years ago by this device’s clock\.$/,
+  ]);
+  expect(requests).toEqual([]);
+
+  // A signed token with a future exp has nothing to note.
+  await input.fill(
+    [
+      segment({ alg: "HS256", typ: "JWT" }),
+      segment({ sub: "demo-user", exp: 4102444800 }),
+      Buffer.from("synthetic").toString("base64url"),
+    ].join("."),
+  );
+  await decode.click();
+  await expect(form.getByRole("region", { name: "Payload" })).toBeVisible();
+  await expect(form.getByRole("region", { name: "Notes" })).toHaveCount(0);
   await expect(form.locator("[data-token-status]")).toHaveText(
     "Decoded header and claims.",
   );
-  expect(requests).toEqual([]);
 
   await input.fill("two.parts");
   await decode.click();
   await expect(form.getByRole("alert")).toHaveText(
-    "That isn’t a valid token. A token has three parts separated by dots.",
+    "That isn’t a valid token. A token has three parts separated by dots, and this has 2.",
   );
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(input).toBeFocused();
@@ -107,4 +133,118 @@ test("available tools provide a fallback when JavaScript is disabled", async ({
   } finally {
     await context.close();
   }
+});
+
+const probe = "privacy-probe-7f3a91";
+const probeToken = [
+  segment({ alg: "HS256", typ: "JWT" }),
+  segment({
+    sub: probe,
+    scope: "read:" + "x".repeat(600),
+    aud: "https://example.com/" + "segment/".repeat(80),
+    exp: 4102444800,
+  }),
+  Buffer.from("synthetic-signature").toString("base64url"),
+].join(".");
+
+test("keeps the pasted token in the tab: no requests, storage or console output", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const writes: string[] = [];
+    (window as unknown as { __writes: string[] }).__writes = writes;
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      writes.push("storage " + key + "=" + value);
+      return setItem.call(this, key, value);
+    };
+    const open = indexedDB.open.bind(indexedDB);
+    indexedDB.open = (name: string, version?: number) => {
+      writes.push("indexedDB " + name);
+      return open(name, version);
+    };
+  });
+  await page.goto("/tools/token-inspector/");
+  const form = page.getByRole("form", { name: "Token inspector" });
+  const input = form.getByRole("textbox", { name: "Token", exact: true });
+  await expect(input).toBeEditable();
+  const before = await page.evaluate(() => ({
+    writes: [...(window as unknown as { __writes: string[] }).__writes],
+    cookie: document.cookie,
+  }));
+
+  const requests: string[] = [];
+  const consoleOutput: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+  page.on("console", (message) => consoleOutput.push(message.text()));
+
+  // Pasted as an Authorization header value, wrapped by a terminal.
+  await input.fill(
+    "Bearer " + probeToken.slice(0, 40) + "\n" + probeToken.slice(40),
+  );
+  await form.getByRole("button", { name: "Decode token" }).click();
+  await expect(form.getByRole("region", { name: "Payload" })).toContainText(
+    probe,
+  );
+
+  expect(requests).toEqual([]);
+  expect(consoleOutput).toEqual([]);
+  const after = await page.evaluate(async () => ({
+    writes: [...(window as unknown as { __writes: string[] }).__writes],
+    cookie: document.cookie,
+    local: JSON.stringify({ ...localStorage }),
+    session: JSON.stringify({ ...sessionStorage }),
+    databases: (await indexedDB.databases()).map((db) => db.name),
+  }));
+  expect(after.writes).toEqual(before.writes);
+  expect(after.cookie).toBe(before.cookie);
+  expect(after.local + after.session).not.toContain(probe);
+  expect(after.databases).toEqual([]);
+
+  // Long claims wrap inside the result instead of scrolling sideways.
+  const overflow = await page.evaluate(() => ({
+    page: document.documentElement.scrollWidth - window.innerWidth,
+    blocks: Array.from(
+      document.querySelectorAll(".token-output pre"),
+      (pre) => pre.scrollWidth - pre.clientWidth,
+    ),
+  }));
+  expect(overflow.page).toBeLessThanOrEqual(0);
+  expect(overflow.blocks.every((extra) => extra <= 0)).toBe(true);
+});
+
+test("offers a next step when the clipboard refuses the result", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: () => Promise.reject(new Error("Denied")) },
+    });
+  });
+  await page.goto("/tools/token-inspector/");
+  const form = page.getByRole("form", { name: "Token inspector" });
+  await form.getByRole("button", { name: "Use the sample token" }).click();
+  await form.getByRole("button", { name: "Decode token" }).click();
+  await form.getByRole("button", { name: "Copy result" }).click();
+  await expect(form.getByRole("status").last()).toHaveText(
+    "Couldn’t copy. Select the result and copy it manually.",
+  );
+});
+
+test("the Home showcase shows the sample token’s notes", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  await page.goto("/");
+  // The value the note is about never breaks across lines.
+  const code = page.locator('[data-note="unsecured"] code');
+  expect(
+    await code.evaluate((element) => element.getClientRects().length),
+  ).toBe(1);
+  const notes = page
+    .getByRole("region", { name: "Notes" })
+    .getByRole("listitem");
+  await expect(notes).toHaveCount(2);
+  await expect(notes.first()).toContainText(/^Unsecured\./);
+  await expect(notes.last()).toContainText(
+    /^Expired\. Its exp claim is 2023-11-14 23:13:20 UTC, \d+ years ago/,
+  );
 });

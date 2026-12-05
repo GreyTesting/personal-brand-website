@@ -1,21 +1,25 @@
-import { tokenDate, type decodeToken } from "./decode-token";
-
-type Result = ReturnType<typeof decodeToken>;
+import { readableDate, tokenDate, type DecodedToken } from "./decode-token";
+import { TokenNotes } from "./token-notes";
 
 function ReadableDate({ value }: { value: string }) {
   return (
     <time className="tabular" dateTime={value}>
-      {value.replace("T", " ").replace("Z", " UTC")}
+      {readableDate(value)}
     </time>
   );
 }
 
 export function TokenOutput({
   result,
+  at,
+  deviceClock,
   prefix,
   heading: Heading = "h2",
 }: {
-  result: Result;
+  result: DecodedToken;
+  /** When the token was decoded, in milliseconds. */
+  at: number;
+  deviceClock?: boolean;
   prefix: string;
   heading?: "h2" | "h3";
 }) {
@@ -23,6 +27,13 @@ export function TokenOutput({
   const expires = tokenDate(result.claims.exp);
   return (
     <div className="token-output">
+      <TokenNotes
+        result={result}
+        at={at}
+        deviceClock={deviceClock}
+        prefix={prefix}
+        heading={Heading}
+      />
       <section aria-labelledby={prefix + "-header"}>
         <Heading id={prefix + "-header"}>Header</Heading>
         <pre

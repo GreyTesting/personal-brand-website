@@ -1,4 +1,5 @@
 import type { Entry } from "../content/catalog";
+import { tokenCopy } from "./token-copy";
 
 type Tool = Entry & {
   category: string;
@@ -13,8 +14,7 @@ export const tools = [
     slug: "token-inspector",
     title: "Token inspector",
     summary: "Decode a JSON Web Token’s header and payload to read its claims.",
-    limitations:
-      "Decodes only. It does not verify signatures, so never trust a token just because it decodes.",
+    limitations: [tokenCopy.notVerification, tokenCopy.noCredentials],
     category: "inspect",
     status: "available",
     placeholder: false,
@@ -24,7 +24,7 @@ export const tools = [
     title: "Text to Base64",
     summary:
       "[PLACEHOLDER: example tool] Encode UTF-8 text as Base64 in your browser.",
-    limitations: "Enter up to 4,096 characters.",
+    limitations: ["Enter up to 4,096 characters."],
     category: "Text",
     status: "available",
     placeholder: true,
@@ -38,7 +38,7 @@ export const tools = [
     status: "planned",
     placeholder: true,
   },
-] as const satisfies readonly (Tool & { limitations?: string })[];
+] as const satisfies readonly (Tool & { limitations?: readonly string[] })[];
 
 export type AvailableTool = Extract<
   (typeof tools)[number],
