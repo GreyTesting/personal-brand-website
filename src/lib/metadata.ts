@@ -18,9 +18,12 @@ export function pageMetadata({
   placeholder?: boolean;
   image?: { href: string; alt: string };
 }): Metadata {
+  // One synthetic marker per <title> (P04 N2): the fixture's own
+  // "Synthetic: " label gives way to the page-level "[SYNTHETIC] ".
+  const label = site.synthetic ? title.replace(/^Synthetic: /, "") : title;
   const pageTitle =
     (site.synthetic ? "[SYNTHETIC] " : "") +
-    (href === "/" ? site.name : title + " | " + site.name);
+    (href === "/" ? site.name : label + " | " + site.name);
   const url = new URL(href, site.origin);
   const index = site.indexable && !placeholder && !site.synthetic;
 
