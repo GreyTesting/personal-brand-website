@@ -72,6 +72,8 @@ Both are self-hosted Latin subsets with metric-adjusted fallbacks. Preload Hanke
 - Sentence case everywhere. No all-caps text and no letter-spaced labels.
 - Dates, years and counts in running text use Hanken with `font-variant-numeric: tabular-nums` (D-026).
 - Curly quotes (’ “ ”), a real ellipsis (…), en dashes in ranges (2024–2026), and non-breaking spaces in units (`49.2&nbsp;u`).
+- Inline `code` in prose is `0.9em`; `--size-data` is for readouts, code blocks and tool output.
+- Category values display as labels ("Software", "System", "Research"), never as raw lowercase data.
 - Type sizes are in `rem`. Layout must survive 200% text zoom at 360px with no horizontal scroll and no clipped text.
 
 ### 3.3 Space, layout and shape
@@ -91,7 +93,7 @@ Both are self-hosted Latin subsets with metric-adjusted fallbacks. Preload Hanke
 ### 3.4 Motion
 | Token | Value | Use |
 |---|---|---|
-| `--dur-state` | 100ms | Colour and underline changes on hover and press |
+| `--dur-state` | 100ms, `ease` | Colour and underline changes on hover and press |
 | `--dur-plot` | 1200ms | The plotting moment |
 | `--ease-plot` | `cubic-bezier(0.65, 0, 0.35, 1)` | Plotting (a plotter accelerates and settles) |
 | `--dur-settle` | 300ms | Accent stroke cross-fading to `--ink` after plotting |
@@ -117,10 +119,10 @@ Every interactive component must have the states listed in its row. "Focus" alwa
 |---|---|---|
 | **Skip link** | First focusable element; "Skip to content" | Off-screen until focused; on focus, top-left on `--bg` with a focus ring |
 | **Site header** | Mark (left); desktop nav (right): About, Experience, Projects, Tools, Writing, Contact; 1px `--rule` bottom border | Current item: `--accent` text, 2px underline offset 6px, `aria-current="page"`. Hover: underline. Below 768px the nav is replaced by a "Menu" text button |
-| **Mobile menu** | Native `<dialog>` (modal), full screen, `--bg`; "Close" button top right; nav items at `--size-h2` | Opens instantly with focus on the first nav link; Tab cycles inside; `Esc` and "Close" close it and return focus to "Menu"; body scroll locked |
+| **Mobile menu** | Native `<dialog>` (modal), full screen, `--bg`; "Close" button top right; nav items at `--size-h2` | "Close" is `--ink` (accent is reserved for current and focus). Below the nav, after a 1px `--rule`: Security and Colophon, then the theme control. Opens instantly with focus on the first nav link; Tab cycles inside; `Esc` and "Close" close it and return focus to "Menu"; body scroll locked; `overscroll-behavior: contain` |
 | **Row link** (projects, tools, writing) | Title (`h3`), summary (`ink-2`), meta line; optional row figure. The whole row is one link via a stretched `::after` on the title link | Hover: title underline. Focus: ring around the whole row. Active: title `--accent`. No movement, no background change |
 | **Text link** | Underlined, 1px, `text-underline-offset: 0.2em` | Hover and active: `--accent`. Visited: same as default. Links to external sites get "(external)" as visually hidden text, not an icon |
-| **Breadcrumb** | `nav[aria-label="Breadcrumb"]`, parent links only (no "Home", no current page); separator `/` in `ink-2`, `aria-hidden` | Each link ≥ 44px tall. Example: "Projects" on a project page |
+| **Breadcrumb** | `nav[aria-label="Breadcrumb"]`, parent links only (no "Home", no current page); separator `/` in `ink-2`, `aria-hidden` | Each link ≥ 44px tall. Example: "Projects" on a project page. On project detail it sits **above** the figure |
 | **Figure** | §7 | Static; plotting; settled; reduced-motion |
 | **Figure readout** | `seed {seed} · {n} segments · length {l} u` (the middle dot is allowed here only, as data) | `aria-hidden`; items are `white-space: nowrap` and wrap only between items; no orphan item (§7.5) |
 | **Fact sheet** | `<dl>`: Year, Role, Type, Stack, Links | Desktop: margin column aligned to the title's first baseline. Mobile and tablet: after the summary. Empty fields are omitted, never shown as "None" |
@@ -130,8 +132,8 @@ Every interactive component must have the states listed in its row. "Focus" alwa
 | **Text input and textarea** | Visible `<label>` above; 1px `--ui-border` border on `--surface`; mono for token and code input | Focus: ring. Invalid: border `--error`, message below in `--error` with an `aria-describedby` link, focus moves to the field on submit. Never block paste. `spellcheck="false"`, `autocapitalize="off"` for machine input |
 | **Tool result** | `--surface` panel; mono content; labelled sections ("Header", "Payload") | Empty: "Paste a token to decode it." (not an error). Valid: content. Invalid: specific message (fixture). Too large: "Enter a token up to 16 KB." Live region: polite |
 | **Code block** | `--surface`, mono `--size-data`, horizontal scroll inside the block only, `tabindex="0"` with a label when it scrolls | Focus ring when scrollable |
-| **Sidenote** (articles) | Desktop: margin column aligned to its reference. Mobile: `<button aria-expanded>` showing the note inline | Expanded and collapsed; instant |
-| **Contact block** | `h2` sentence (not a link); then the email as a separate text link labelled with the address | See cycle-02-brief §E |
+| **Sidenote** (articles) | Desktop: margin column aligned to its reference's line. Mobile: `<button aria-expanded>` showing the note inline. When the margin note shows, any duplicate footnote is removed from layout and the accessibility tree | Expanded and collapsed; instant |
+| **Contact block** | `h2` sentence (not a link) set at `--size-lede`, weight 500, `--ink`, max 34ch: a quiet close, not a call to action; then the email as a separate text link labelled with the address, then "Contact details" | See cycle-02-brief §E and cycle-03-brief §2.6 |
 | **Placeholder text** | Rendered as plain text exactly as written, with `data-placeholder` | **No underline, dotted or otherwise.** Placeholders must never look like links |
 | **Footer** | Nav repeated; Security, Colophon, profiles; theme control; B1 + "© Callum Grey, {year}" | All links ≥ 44px hit area; current page marked as in the header |
 
@@ -140,15 +142,15 @@ Column numbers refer to the 16-column desktop grid. Below 768px, page sections s
 
 | Page | Desktop (≥ 1024px) | Tablet (768–1023px) | Mobile (< 768px) |
 |---|---|---|---|
-| **Home** | Opening: text in cols 1–7 (name, role line, intro), hero figure in cols 9–16. Then sections: Selected projects (rows: copy 1–8, row figure 10–16, left-aligned), Tools (Token inspector row plus a read-only decoded preview), Writing (rows, no figures), Contact block | **Name and intro first**, hero figure below at full content width | Name and intro, then the hero figure **full-bleed** (edge to edge, at its own aspect). Row figures sit above each row's title, left-aligned, at full content width |
-| **Projects index** | `h1`, one-line intro, rows as on Home | As desktop, figure under the copy | Rows with figure above the title |
-| **Project detail** | Detail figure left-aligned to col 1 at its canonical aspect ratio and within the height cap in §7.3. The readout spans the content width. Then the title block in cols 1–10 with the **fact sheet in cols 12–16, its first line aligned to the title's first baseline** (D-028). Body sections (Context, Constraints, Approach, Outcome) in cols 1–10. Next project row. Contact block | Fit the same cap and aspect ratio to the content width, then title, summary, fact sheet (`dl`) and body | Figure full-bleed at its canonical aspect ratio, then title, summary, fact sheet and body |
-| **Tools index** | `h1`, intro; tool rows with a row figure seeded from the tool slug | As Projects | As Projects |
+| **Home** | Opening: text in cols 1–7 (name, role line, intro), hero figure in cols 9–16, offset vertically so the name's first baseline lies on a lattice row of the figure (±2px). Then sections: Selected projects (rows: copy 1–8, row figure 10–16, left-aligned, 176px high), Tools (Token inspector row plus a read-only decoded preview), Writing (rows, no figures), Contact block | **Name and intro first**, hero figure below at full content width. Rows: copy in cols 1–5, row figure **beside** it in cols 6–8, 128px high | Name and intro, then the hero figure **full-bleed** (edge to edge, at its own aspect). Row figures sit above each row's title, left-aligned, at full content width |
+| **Projects index** | `h1`, one-line intro, rows as on Home | As Home (figure beside the copy) | Rows with figure above the title |
+| **Project detail** | Breadcrumb first. Detail figure left-aligned to col 1 at its canonical aspect ratio and within the height cap in §7.3. The readout spans the content width. Then the title block in cols 1–10 with the **fact sheet in cols 12–16, its first line aligned to the title's first baseline** (D-028). Body sections (Context, Constraints, Approach, Outcome) in cols 1–10. Next project row. Contact block | Breadcrumb, then the figure fitted to the same cap and aspect ratio, then title, summary, fact sheet (`dl`) and body | Breadcrumb, then the figure full-bleed at its canonical aspect ratio, then title, summary, fact sheet and body |
+| **Tools index** | `h1`, intro (which states "Runs entirely in your browser. Nothing is sent or stored." once for the page); rows for **built tools only**, each with a row figure seeded from the tool slug | As Projects | As Projects |
 | **Tool page** | **Operate mode: no figure.** Breadcrumb, `h1`, purpose. Privacy and limitations lines **above** the input. Tool in cols 1–12 | Single column | Single column |
 | **Writing index** | `h1`, intro; rows with date (Hanken tabular) in cols 1–3, title and dek in cols 5–14. No figures | Date above title | Date above title |
-| **Article** | Reading column cols 3–12 (≤ 68ch), sidenotes in cols 13–16. Ends with the **end figure** (small, seeded from the slug) and its readout, then the next article | Sidenotes inline | Sidenotes inline |
-| **About** | Text cols 1–8; the **`callum-grey` figure** in cols 10–16 (the same figure as the Home hero: it is the owner's figure). Sections: Approach, Security thinking (D-010), How the figures are made | Text, then figure | Text, then figure full-bleed |
-| **Experience** | **Sequence figure** in col 4 (§7.4) running the full height of the list; entries in cols 5–14 in reverse order | Sequence figure as a thin rail at the left | Rail at the left, 16px wide |
+| **Article** | Reading column cols 3–12 (≤ 68ch), sidenotes in cols 13–16. Ends with the **end figure** (small, seeded from the slug) and its readout, then, after `--space-7`, the next article | Sidenotes inline | Sidenotes inline |
+| **About** | Text cols 1–8. Sections: Approach, Security thinking (D-010), How the figures are made. The **`callum-grey` figure** (the Home hero's figure: it is the owner's) sits in cols 10–16 **beside "How the figures are made"**, its top aligned to that `h2`; the right column above it stays empty. Ends with "Next: Experience" | Text; the figure follows the "How the figures are made" `h2`, before its text | As tablet, figure full-bleed |
+| **Experience** | **Sequence figure** in col 4 (§7.4) running the full height of the list; entries in cols 5–14 in reverse order. Ends with "Next: Projects" | Sequence figure as a thin rail at the left | Rail at the left, 16px wide |
 | **Contact, Security, Colophon** | Single text column cols 1–10. No figure | Same | Same |
 | **404** | Short message plus a small figure that **stops after its first two segments** (pen lifted early), with links to the main sections | Same | Same |
 
@@ -158,7 +160,7 @@ Column numbers refer to the 16-column desktop grid. Below 768px, page sections s
 |---|---|---|---|---|
 | Hero | 16 × 9 | 17:10 | `callum-grey` | Home opening, About, Open Graph image |
 | Detail | 12 × 8 | 13:9 | item slug | Project detail |
-| Row | 12 × 8 | 13:9 | item slug | Projects and Tools rows, Home project rows, Next project; height 96px desktop, full content width on mobile |
+| Row | 12 × 8 | 13:9 | item slug | Projects and Tools rows, Home project rows, Next project; height **176px** from 1024px, **128px** at 768–1023px (beside the copy), full content width below 768px |
 | End | 12 × 8 | 13:9 | article slug | End of an article; width 240px |
 | Sequence | 1 × n (vertical) | — | none (derived from data) | Experience |
 
@@ -199,20 +201,20 @@ A reference implementation of these rules (P01, scratch Python) passed **2,006 o
 - **Route:** `--ink`, 1.5px, `vector-effect: non-scaling-stroke`, miter joins, butt caps.
 - **Pen-down and pen-up dots:** filled circles, r = 3px (non-scaling), in `--ink`.
 - **Lattice ticks:** `--lattice`. At every scale, draw each fourth point on both axes as a 7 × 7px cross with 1px strokes. Draw the other points as dots 2px in diameter. Lattice ticks appear only within figures.
-- **Detail size:** from 768px up, cap the drawing height at `min(62svh, 640px)`. Preserve its canonical path and aspect ratio.
+- **Detail size:** from 768px up, cap the drawing height at `min(56svh, 600px)`, so the project title is in the first viewport at 1280×800. Preserve its canonical path and aspect ratio.
 - **No other marks.** No arrows, labels on the drawing, colour fills or component symbols.
 - **Accessibility:** inline SVG with `role="img"` and `aria-label="Plotted figure generated from the name {title}"`.
 
 ### 7.4 Sequence figure (Experience)
 - A single vertical route in `--ink` with a pen-down dot (r = 4px) at each entry, aligned to that entry's title baseline.
-- On desktop, place the rail in column 4, one gutter plus 12px before the entry text. Between entries, step one 12px cell to the right and back with 45° chamfers. Below desktop, use the narrow left rail with a 6px step.
+- On desktop, place the rail in column 4, one gutter plus 12px before the entry text. Between entries, step one 12px cell to the right and back with 45° chamfers; the step's vertical centre lies on the separator rule **between** the two entries (±2px), never beside an entry's content. Below desktop, use the narrow left rail with a 6px step.
 - Gap lengths are **equal** until the owner verifies dates. Afterwards they may be proportional to duration, but never invented.
 - Dots are `--figure` when an entry is a placeholder and `--ink` when verified.
 
 ### 7.5 Readout
 - Format: `seed {effectiveSeed} · {segments} segments · length {length.toFixed(1)} u`, set in mono `--size-data`, `--ink-2`.
-- Placed below the figure on a 1px `--rule` line, starting at the figure's left edge.
-- Each of the three items is `white-space: nowrap`. Below 480px the readout breaks deliberately onto two lines: the seed, then "n segments · length". It never leaves a lone item on a line.
+- Placed below the figure on a 1px `--rule` line, starting at the figure's left edge. **The rule measures what it annotates:** its width is `max(figure width, readout text width)`, never the column width.
+- Each of the three items is `white-space: nowrap`. The readout is one line at viewport widths ≥ 480px. Below 480px it breaks deliberately onto two lines: the seed, then "n segments · length". It never leaves a lone item on a line.
 
 ### 7.6 Plotting motion
 - Applies to Home, Project detail and About only. Row, end and sequence figures are always static.
