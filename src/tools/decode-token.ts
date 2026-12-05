@@ -75,8 +75,12 @@ export function tokenDate(value: unknown) {
   return Number.isFinite(date.getTime()) ? date.toISOString() : undefined;
 }
 
+/** UTC to the second, for example "2023-11-14 23:13:20 UTC". */
 export function readableDate(iso: string) {
-  return iso.replace("T", " ").replace("Z", " UTC");
+  return iso
+    .replace("T", " ")
+    .replace(/\.\d+Z$/, "Z")
+    .replace("Z", " UTC");
 }
 
 export type TokenNote = {
@@ -108,7 +112,7 @@ export function tokenNotes({ header, claims }: DecodedToken, now: number) {
         expiresAt: Date.parse(expires),
         label: tokenCopy.expired.label,
         text: tokenCopy.expired.text(
-          readableDate(expires.replace(/\.\d+Z$/, "Z")),
+          readableDate(expires),
           relativeTime(now - Date.parse(expires)),
         ),
       });

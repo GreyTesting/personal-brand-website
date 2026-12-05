@@ -182,28 +182,6 @@
     document.fonts.ready.then(redraw);
   }
 
-  // From 1024 px the footnote is not rendered, so the reference leads to the
-  // margin note instead.
-  const wide = window.matchMedia("(min-width: 1024px)");
-  main.addEventListener("click", (event) => {
-    const reference = event.target.closest("[data-desktop-href]");
-    if (reference && wide.matches) {
-      event.preventDefault();
-      const note = document.querySelector(reference.dataset.desktopHref);
-      if (note) {
-        note.tabIndex = -1;
-        note.focus();
-      }
-      return;
-    }
-    const toggle = event.target.closest("[data-sidenote-toggle]");
-    if (!toggle) return;
-    toggle.setAttribute(
-      "aria-expanded",
-      String(toggle.getAttribute("aria-expanded") !== "true"),
-    );
-  });
-
   new MutationObserver(syncEnhancements).observe(main, {
     childList: true,
     subtree: true,

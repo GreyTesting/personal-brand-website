@@ -367,12 +367,14 @@ test("puts figures, dates and disclosure controls in the intended places", async
     /Hanken Grotesk/,
   );
   await page.goto(article);
-  const aside = page.getByRole("complementary", { name: "Sidenote" });
-  const toggle = page.getByRole("button", { name: "Sidenote" });
-  await expect(aside).toBeHidden();
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(aside).toBeVisible();
+  // Below 1024 px the footnote is the note: no sidenote and no toggle.
+  await expect(
+    page.getByRole("complementary", { name: "Sidenote" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sidenote" })).toHaveCount(0);
+  await expect(
+    page.getByRole("complementary", { name: "Footnote 1" }),
+  ).toBeVisible();
   expect((await box(page, ".plot--end")).y).toBeLessThan(
     (await box(page, ".article-next")).y,
   );
@@ -655,61 +657,89 @@ test("holds and plots a figure reached by client navigation", async ({
   );
 });
 
-test("anchors the sidenote to its reference and shows one note on desktop", async ({
-  page,
-}) => {
-  for (const width of [1280, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto(article);
-    const geometry = await page.evaluate(() => {
-      const firstLine = (node: Element) => {
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        return range.getClientRects()[0];
-      };
-      const reference = document.querySelector("#footnote-reference")!;
-      const note = document.querySelector("#article-sidenote")!;
-      const paragraph = reference.closest("p")!.getBoundingClientRect();
-      return {
-        referenceLine: reference.getClientRects()[0].top,
-        noteLine: firstLine(note).top,
-        noteLeft: note.getBoundingClientRect().left,
-        paragraphRight: paragraph.right,
-      };
-    });
-    expect(
-      Math.abs(geometry.noteLine - geometry.referenceLine),
-    ).toBeLessThanOrEqual(8);
-    expect(geometry.noteLeft).toBeGreaterThan(geometry.paragraphRight);
+async function noteGeometry(page: Page) {
+  return page.evaluate(() => {
+    const reference = document.querySelector("#sidenote-reference")!;
+    const note = document.querySelector("#article-sidenote")!;
+    const range = document.createRange();
+    range.selectNodeContents(note);
+    return {
+      referenceLine: reference.getClientRects()[0].top,
+      noteLine: range.getClientRects()[0].top,
+      noteLeft: note.getBoundingClientRect().left,
+      paragraphRight: reference.closest("p")!.getBoundingClientRect().right,
+    };
+  });
+}
 
-    // One note, in layout and in the accessibility tree.
-    await expect(page.locator("#article-footnote")).toBeHidden();
-    await expect(
-      page.getByRole("complementary", { name: "Footnote 1" }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("complementary", { name: "Sidenote" }),
-    ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sidenote" })).toBeHidden();
-    const snapshot = await page.locator("article").ariaSnapshot();
-    expect(snapshot).not.toContain("Footnote 1");
-    expect(snapshot).toContain('complementary "Sidenote"');
+/** Enter on the visible "Note 1" must land on a visible note, and Back returns. */
+async function followNote(page: Page, note: string, reference: string) {
+  const link = page.getByRole("link", { name: "Note 1" });
+  await expect(link).toHaveCount(1);
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(note + "$"));
+  await expect(page.locator(note)).toBeVisible();
+  await expect(page.locator(note)).toBeInViewport();
+  await page
+    .locator(note)
+    .getByRole("link", { name: "Back to note reference" })
+    .press("Enter");
+  await expect(page).toHaveURL(new RegExp(reference + "$"));
+  await expect(page.locator(reference)).toBeVisible();
+}
 
-    // The reference leads to the margin note.
-    await page.getByRole("link", { name: "Note 1" }).press("Enter");
-    await expect(page.locator("#article-sidenote")).toBeFocused();
-  }
+for (const javaScriptEnabled of [true, false]) {
+  test(
+    "puts one note beside its reference from 1024 px and one footnote below, " +
+      (javaScriptEnabled ? "with" : "without") +
+      " JavaScript",
+    async ({ browser, baseURL }) => {
+      const context = await browser.newContext({ baseURL, javaScriptEnabled });
+      const page = await context.newPage();
+      try {
+        for (const width of [1024, 1280, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(article);
+          const geometry = await noteGeometry(page);
+          expect(
+            Math.abs(geometry.noteLine - geometry.referenceLine),
+          ).toBeLessThanOrEqual(8);
+          expect(geometry.noteLeft).toBeGreaterThan(geometry.paragraphRight);
+          // One note, in layout and in the accessibility tree.
+          await expect(page.locator("#article-footnote")).toBeHidden();
+          const snapshot = await page.locator("article").ariaSnapshot();
+          expect(snapshot).not.toContain("Footnote 1");
+          expect(snapshot.match(/complementary "Sidenote"/g)).toHaveLength(1);
+          expect(snapshot.match(/link "Note 1"/g)).toHaveLength(1);
+          await followNote(page, "#article-sidenote", "#sidenote-reference");
+        }
 
-  await page.setViewportSize({ width: 390, height: 900 });
+        for (const width of [390, 768]) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto(article);
+          await expect(page.locator("#article-sidenote")).toBeHidden();
+          const snapshot = await page.locator("article").ariaSnapshot();
+          expect(snapshot).not.toContain("Sidenote");
+          expect(snapshot.match(/complementary "Footnote 1"/g)).toHaveLength(1);
+          expect(snapshot.match(/link "Note 1"/g)).toHaveLength(1);
+          await followNote(page, "#article-footnote", "#footnote-reference");
+        }
+      } finally {
+        await context.close();
+      }
+    },
+  );
+}
+
+test("rings a focused note in the accent", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(article);
-  await expect(
-    page.getByRole("complementary", { name: "Footnote 1" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("complementary", { name: "Sidenote" }),
-  ).toHaveCount(0);
-  await page.getByRole("link", { name: "Note 1" }).click();
-  await expect(page).toHaveURL(/#article-footnote$/);
+  await page.getByRole("link", { name: "Note 1" }).press("Enter");
+  const note = page.locator("#article-sidenote");
+  await expect(note).toBeFocused();
+  await expect(note).toHaveCSS("outline-style", "solid");
+  await expect(note).toHaveCSS("outline-width", "2px");
 });
 
 test("contains scrolling inside the open mobile menu", async ({ page }) => {

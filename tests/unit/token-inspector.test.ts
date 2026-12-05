@@ -4,6 +4,7 @@ import {
   decodeToken,
   maxTokenBytes,
   normalizeToken,
+  readableDate,
   tokenDate,
   tokenNotes,
 } from "../../src/tools/decode-token";
@@ -25,6 +26,9 @@ it("decodes unsigned synthetic JWTs and reads numeric dates in UTC", () => {
   expect(result.claims.name).toBe("Exámple User");
   expect(tokenDate(result.claims.iat)).toBe("2023-11-14T22:13:20.000Z");
   expect(tokenDate(result.claims.exp)).toBe("2023-11-14T23:13:20.000Z");
+  expect(readableDate(tokenDate(result.claims.exp)!)).toBe(
+    "2023-11-14 23:13:20 UTC",
+  );
   expect(tokenDate("1700000000")).toBeUndefined();
   expect(tokenDate(1e100)).toBeUndefined();
 });

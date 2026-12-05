@@ -54,10 +54,10 @@ test("decodes synthetic claims locally and clears results on errors", async ({
   );
   await expect(
     form.getByText("Expires", { exact: true }).locator(".."),
-  ).toContainText("2023-11-14 23:13:20.000 UTC");
+  ).toContainText("2023-11-14 23:13:20 UTC");
   await expect(
     form.getByText("Issued at", { exact: true }).locator(".."),
-  ).toContainText("2023-11-14 22:13:20.000 UTC");
+  ).toContainText("2023-11-14 22:13:20 UTC");
   await expect(form.locator("[data-token-status]")).toHaveText(
     "Decoded header and claims. Notes: Unsecured, Expired.",
   );
@@ -232,7 +232,13 @@ test("offers a next step when the clipboard refuses the result", async ({
 });
 
 test("the Home showcase shows the sample token’s notes", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
   await page.goto("/");
+  // The value the note is about never breaks across lines.
+  const code = page.locator('[data-note="unsecured"] code');
+  expect(
+    await code.evaluate((element) => element.getClientRects().length),
+  ).toBe(1);
   const notes = page
     .getByRole("region", { name: "Notes" })
     .getByRole("listitem");

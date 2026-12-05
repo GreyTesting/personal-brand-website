@@ -10,7 +10,8 @@ function WithCode({ text }: { text: string }) {
   return text.split("`").map((part, index) =>
     index % 2 ? (
       <code key={index} className="data">
-        {part}
+        {/* Code never breaks inside a value such as "alg": "none". */}
+        {part.replaceAll(" ", "\u00a0")}
       </code>
     ) : (
       <Fragment key={index}>{part}</Fragment>
