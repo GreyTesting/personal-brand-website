@@ -13,7 +13,7 @@ export function CopyResult({ value }: { value: string }) {
       await navigator.clipboard.writeText(value);
       setStatus("Copied");
     } catch {
-      setStatus("Couldn’t copy the result.");
+      setStatus("Couldn’t copy. Select the result and copy it manually.");
     }
     timer.current = setTimeout(() => setStatus(""), 2000);
   }

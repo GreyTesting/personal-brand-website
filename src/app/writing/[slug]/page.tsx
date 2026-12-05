@@ -56,27 +56,9 @@ export default async function ArticlePage({ params }: Props) {
         <p>
           <Copy>{articleBody}</Copy>
         </p>
-        <div className="noted-paragraph">
-          <p>
-            <Copy>{articleBody}</Copy>
-          </p>
-          <button
-            type="button"
-            className="sidenote-toggle"
-            data-sidenote-toggle
-            aria-expanded="false"
-            aria-controls="article-sidenote"
-          >
-            Sidenote
-          </button>
-          <aside
-            id="article-sidenote"
-            className="sidenote small secondary"
-            aria-label="Sidenote"
-          >
-            <Copy>{articleBody}</Copy>
-          </aside>
-        </div>
+        <p>
+          <Copy>{articleBody}</Copy>
+        </p>
         <h2>Article body</h2>
         <p>
           <Copy>{articleBody}</Copy>
@@ -90,27 +72,58 @@ export default async function ArticlePage({ params }: Props) {
         <p>
           <Copy>{articleBody}</Copy>
         </p>
-        <p>
-          <Copy>{articleBody}</Copy>{" "}
-          <a
-            className="inline-target"
-            id="footnote-reference"
-            href="#article-footnote"
-            aria-label="Footnote 1"
+        {/* One note, two forms, with no script needed. From 1024 px the
+            sidenote sits in the margin on its reference's line and the
+            footnote is not rendered. Below that, the footnote is the note.
+            Each form has its own reference link, shown only where that form
+            is, so the reference always reaches a visible note. */}
+        <div className="noted-paragraph">
+          <p>
+            <Copy>{articleBody}</Copy>{" "}
+            <a
+              className="inline-target note-reference note-reference--wide"
+              id="sidenote-reference"
+              href="#article-sidenote"
+              aria-label="Note 1"
+            >
+              1
+            </a>
+            <a
+              className="inline-target note-reference note-reference--narrow"
+              id="footnote-reference"
+              href="#article-footnote"
+              aria-label="Note 1"
+            >
+              1
+            </a>
+          </p>
+          <aside
+            id="article-sidenote"
+            className="sidenote small secondary"
+            aria-label="Sidenote"
+            tabIndex={-1}
           >
-            1
-          </a>
-        </p>
+            <Copy>{articleBody}</Copy>{" "}
+            <a
+              className="inline-target"
+              href="#sidenote-reference"
+              aria-label="Back to note reference"
+            >
+              Back
+            </a>
+          </aside>
+        </div>
         <aside
           id="article-footnote"
           className="footnote small secondary"
           aria-label="Footnote 1"
+          tabIndex={-1}
         >
           <Copy>{articleBody}</Copy>{" "}
           <a
             className="inline-target"
             href="#footnote-reference"
-            aria-label="Back to footnote reference"
+            aria-label="Back to note reference"
           >
             Back
           </a>

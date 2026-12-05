@@ -39,15 +39,34 @@
     }
   };
 
+  let failsafe;
+  // Hide the plotting figure until it is plotted. If plotting has not started
+  // after 2.5 s, show the finished figure and record it as drawn, so a later
+  // intersection never erases it to plot again.
+  window.holdPlottedFigure = () => {
+    root.dataset.plotPending = "";
+    window.clearTimeout(failsafe);
+    failsafe = window.setTimeout(() => {
+      if (!("plotPending" in root.dataset)) return;
+      delete root.dataset.plotPending;
+      try {
+        sessionStorage.setItem(
+          "plotted-drawn:" + window.location.pathname,
+          "1",
+        );
+      } catch {
+        // The figure observer also skips plotting once the hold has ended.
+      }
+    }, 2500);
+  };
+
   try {
     if (
       window.IntersectionObserver &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
       !sessionStorage.getItem("plotted-drawn:" + window.location.pathname)
-    ) {
-      root.dataset.plotPending = "";
-      window.setTimeout(() => delete root.dataset.plotPending, 2500);
-    }
+    )
+      window.holdPlottedFigure();
   } catch {
     // Show the static figure in restricted browsing contexts.
   }
