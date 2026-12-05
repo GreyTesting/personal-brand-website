@@ -125,6 +125,26 @@
     inset-inline-start: calc(10 * (100cqw + var(--gutter)) / 16);
     inline-size: calc((100cqw + var(--gutter)) / 4 - var(--gutter));
   }
+  /* The margin note replaces the footnote: one note in layout and in the
+     accessibility tree. */
+  .footnote {
+    display: none;
+  }
+}
+
+@supports (anchor-name: --note) {
+  @media (width >= 1024px) {
+    .note-reference {
+      anchor-name: --note-reference;
+    }
+    /* Put the note's first line on its reference's line; the rule above it
+       sits in the line gap. Without anchor positioning the note starts at
+       the top of the reference's paragraph. */
+    .noted-paragraph .sidenote {
+      position-anchor: --note-reference;
+      inset-block-start: calc(anchor(top) - var(--space-2) - 1px);
+    }
+  }
 }
 
 @media (width >= 768px) {
@@ -158,7 +178,7 @@
   }
 }
 
-@media (width < 768px) {
+@media (width < 1024px) {
   [data-plotted-ui] .sidenote-toggle {
     display: inline-flex;
     align-items: center;

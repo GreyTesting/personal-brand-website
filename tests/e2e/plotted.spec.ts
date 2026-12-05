@@ -581,3 +581,143 @@ test("ships the three favicon files and a 1200×630 Open Graph image", async ({
     ]);
   }
 });
+
+test("never un-draws a figure that the failsafe has already shown", async ({
+  page,
+}) => {
+  // Kestrel's repro: a landscape phone puts the Home hero below the fold, so
+  // the 2.5 s failsafe shows the figure before it is ever intersected.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  const plot = page.locator("[data-plot-motion]");
+  expect((await box(page, "[data-plot-motion] svg")).y).toBeGreaterThan(390);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => "plotPending" in document.documentElement.dataset),
+      { timeout: 5000 },
+    )
+    .toBe(false);
+  await expect(page.locator("[data-plot-motion] .plot-route")).toBeVisible();
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("plotted-drawn:/")),
+  ).toBe("1");
+
+  await plot.scrollIntoViewIfNeeded();
+  // Sample every frame for half a second after the late intersection.
+  const frames = await page.evaluate(
+    () =>
+      new Promise<{ offset: string; drawing: boolean; animations: number }[]>(
+        (resolve) => {
+          const route = document.querySelector(
+            "[data-plot-motion] .plot-route",
+          ) as SVGPathElement;
+          const samples: {
+            offset: string;
+            drawing: boolean;
+            animations: number;
+          }[] = [];
+          const start = performance.now();
+          const sample = () => {
+            samples.push({
+              offset: getComputedStyle(route).strokeDashoffset,
+              drawing: route.closest("[data-drawing]") !== null,
+              animations: document.getAnimations().length,
+            });
+            if (performance.now() - start < 500) requestAnimationFrame(sample);
+            else resolve(samples);
+          };
+          requestAnimationFrame(sample);
+        },
+      ),
+  );
+  expect(frames.length).toBeGreaterThan(5);
+  expect(
+    frames.filter(
+      (frame) => frame.offset !== "0px" || frame.drawing || frame.animations,
+    ),
+  ).toEqual([]);
+});
+
+test("holds and plots a figure reached by client navigation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/writing/");
+  await page
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("link", { name: "About" })
+    .click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await expect(page.locator("[data-plot-motion]")).toHaveAttribute(
+    "data-drawing",
+    "",
+  );
+});
+
+test("anchors the sidenote to its reference and shows one note on desktop", async ({
+  page,
+}) => {
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(article);
+    const geometry = await page.evaluate(() => {
+      const firstLine = (node: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getClientRects()[0];
+      };
+      const reference = document.querySelector("#footnote-reference")!;
+      const note = document.querySelector("#article-sidenote")!;
+      const paragraph = reference.closest("p")!.getBoundingClientRect();
+      return {
+        referenceLine: reference.getClientRects()[0].top,
+        noteLine: firstLine(note).top,
+        noteLeft: note.getBoundingClientRect().left,
+        paragraphRight: paragraph.right,
+      };
+    });
+    expect(
+      Math.abs(geometry.noteLine - geometry.referenceLine),
+    ).toBeLessThanOrEqual(8);
+    expect(geometry.noteLeft).toBeGreaterThan(geometry.paragraphRight);
+
+    // One note, in layout and in the accessibility tree.
+    await expect(page.locator("#article-footnote")).toBeHidden();
+    await expect(
+      page.getByRole("complementary", { name: "Footnote 1" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("complementary", { name: "Sidenote" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sidenote" })).toBeHidden();
+    const snapshot = await page.locator("article").ariaSnapshot();
+    expect(snapshot).not.toContain("Footnote 1");
+    expect(snapshot).toContain('complementary "Sidenote"');
+
+    // The reference leads to the margin note.
+    await page.getByRole("link", { name: "Note 1" }).press("Enter");
+    await expect(page.locator("#article-sidenote")).toBeFocused();
+  }
+
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(article);
+  await expect(
+    page.getByRole("complementary", { name: "Footnote 1" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("complementary", { name: "Sidenote" }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "Note 1" }).click();
+  await expect(page).toHaveURL(/#article-footnote$/);
+});
+
+test("contains scrolling inside the open mobile menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.locator("#mobile-menu")).toHaveCSS(
+    "overscroll-behavior-y",
+    "contain",
+  );
+});

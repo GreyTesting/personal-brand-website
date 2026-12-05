@@ -56,9 +56,38 @@ export default async function ArticlePage({ params }: Props) {
         <p>
           <Copy>{articleBody}</Copy>
         </p>
+        <p>
+          <Copy>{articleBody}</Copy>
+        </p>
+        <h2>Article body</h2>
+        <p>
+          <Copy>{articleBody}</Copy>
+        </p>
+        <pre className="code-block data" tabIndex={0} aria-label="Sample token">
+          <code>{sampleToken()}</code>
+        </pre>
+        <p>
+          <Copy>{articleBody}</Copy>
+        </p>
+        <p>
+          <Copy>{articleBody}</Copy>
+        </p>
+        {/* One note, two forms. From 1024 px the sidenote sits in the margin
+            on its reference's line and the footnote is not rendered. Below
+            that, the footnote follows the paragraph and the sidenote opens
+            inline from its button. */}
         <div className="noted-paragraph">
           <p>
-            <Copy>{articleBody}</Copy>
+            <Copy>{articleBody}</Copy>{" "}
+            <a
+              className="inline-target note-reference"
+              id="footnote-reference"
+              href="#article-footnote"
+              data-desktop-href="#article-sidenote"
+              aria-label="Note 1"
+            >
+              1
+            </a>
           </p>
           <button
             type="button"
@@ -77,30 +106,6 @@ export default async function ArticlePage({ params }: Props) {
             <Copy>{articleBody}</Copy>
           </aside>
         </div>
-        <h2>Article body</h2>
-        <p>
-          <Copy>{articleBody}</Copy>
-        </p>
-        <pre className="code-block data" tabIndex={0} aria-label="Sample token">
-          <code>{sampleToken()}</code>
-        </pre>
-        <p>
-          <Copy>{articleBody}</Copy>
-        </p>
-        <p>
-          <Copy>{articleBody}</Copy>
-        </p>
-        <p>
-          <Copy>{articleBody}</Copy>{" "}
-          <a
-            className="inline-target"
-            id="footnote-reference"
-            href="#article-footnote"
-            aria-label="Footnote 1"
-          >
-            1
-          </a>
-        </p>
         <aside
           id="article-footnote"
           className="footnote small secondary"
