@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 
 import { PlotFigure } from "../../../components/figure";
 import { Breadcrumb, Copy } from "../../../components/presentation";
-import { articleBody, writing, writingAliases } from "../../../content/catalog";
+import {
+  article as body,
+  writing,
+  writingAliases,
+} from "../../../content/catalog";
 import { pageMetadata } from "../../../lib/metadata";
 import { plotFromSeed } from "../../../lib/plot";
 import { entryPath, pages } from "../../../lib/site";
@@ -54,11 +58,11 @@ export default async function ArticlePage({ params }: Props) {
       </div>
       <div className="article-body flow">
         <p>
-          <Copy>{articleBody}</Copy>
+          <Copy>{body.opening}</Copy>
         </p>
         <div className="noted-paragraph">
           <p>
-            <Copy>{articleBody}</Copy>
+            <Copy>{body.noted}</Copy>
           </p>
           <button
             type="button"
@@ -74,24 +78,23 @@ export default async function ArticlePage({ params }: Props) {
             className="sidenote small secondary"
             aria-label="Sidenote"
           >
-            <Copy>{articleBody}</Copy>
+            <Copy>{body.sidenote}</Copy>
           </aside>
         </div>
-        <h2>Article body</h2>
+        <h2>{body.heading}</h2>
         <p>
-          <Copy>{articleBody}</Copy>
+          <Copy>{body.middle}</Copy>
         </p>
         <pre className="code-block data" tabIndex={0} aria-label="Sample token">
           <code>{sampleToken()}</code>
         </pre>
+        {body.afterCode.map((paragraph, index) => (
+          <p key={index}>
+            <Copy>{paragraph}</Copy>
+          </p>
+        ))}
         <p>
-          <Copy>{articleBody}</Copy>
-        </p>
-        <p>
-          <Copy>{articleBody}</Copy>
-        </p>
-        <p>
-          <Copy>{articleBody}</Copy>{" "}
+          <Copy>{body.footnoted}</Copy>{" "}
           <a
             className="inline-target"
             id="footnote-reference"
@@ -106,7 +109,7 @@ export default async function ArticlePage({ params }: Props) {
           className="footnote small secondary"
           aria-label="Footnote 1"
         >
-          <Copy>{articleBody}</Copy>{" "}
+          <Copy>{body.footnote}</Copy>{" "}
           <a
             className="inline-target"
             href="#footnote-reference"

@@ -5,6 +5,7 @@ import { preload } from "react-dom";
 import { SiteFooter, SiteHeader } from "../components/site-shell";
 import { plottedPalette } from "../lib/plotted-palette";
 import { site } from "../lib/site";
+import { syntheticNotice } from "../lib/synthetic";
 import "../styles/global.css";
 
 export const metadata: Metadata = {
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-site-indexable={site.indexable ? "true" : undefined}
+      data-site-synthetic={site.synthetic ? "true" : undefined}
       suppressHydrationWarning
     >
       <head>
@@ -58,6 +60,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
+        {site.synthetic && (
+          <aside
+            className="synthetic-notice"
+            aria-label="Synthetic content notice"
+          >
+            <p>
+              <strong>Synthetic</strong> {syntheticNotice}
+            </p>
+          </aside>
+        )}
         <SiteHeader />
         <main className="page-width site-main" id="main-content" tabIndex={-1}>
           {children}

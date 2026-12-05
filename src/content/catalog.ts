@@ -1,3 +1,13 @@
+import { syntheticContent } from "../lib/synthetic";
+import {
+  syntheticArticle,
+  syntheticContact,
+  syntheticExperience,
+  syntheticProfile,
+  syntheticProjects,
+  syntheticWriting,
+} from "./synthetic";
+
 export type Entry = {
   slug: string;
   title: string;
@@ -5,7 +15,7 @@ export type Entry = {
   placeholder: boolean;
 };
 
-export const profile = {
+const placeholderProfile = {
   roleLine:
     "[PLACEHOLDER: Engineer working across software, infrastructure and security]",
   intro:
@@ -18,10 +28,18 @@ export const profile = {
   placeholder: true,
 } as const;
 
-export const contact = {
+export const profile = syntheticContent
+  ? { ...placeholderProfile, ...syntheticProfile }
+  : placeholderProfile;
+
+const placeholderContact = {
   line: "[PLACEHOLDER: Email is the best way to reach me. I read everything and reply when I can.]",
   placeholder: true,
 } as const;
+
+export const contact = syntheticContent
+  ? { ...placeholderContact, ...syntheticContact }
+  : placeholderContact;
 
 const year = "[PLACEHOLDER: 20XX]";
 const highlights = [
@@ -29,7 +47,17 @@ const highlights = [
   "[PLACEHOLDER: Verified highlight.]",
 ];
 
-export const experience = [
+export type ExperienceEntry = {
+  slug: string;
+  title: string;
+  organisation: string;
+  dates: string;
+  summary: string;
+  highlights: readonly string[];
+  placeholder: boolean;
+};
+
+const placeholderExperience: readonly ExperienceEntry[] = [
   {
     slug: "role-3",
     title: "[PLACEHOLDER: Senior engineer]",
@@ -58,7 +86,13 @@ export const experience = [
     highlights,
     placeholder: true,
   },
-] as const;
+];
+
+// Synthetic entries keep `placeholder: true` so every synthetic route stays
+// out of the sitemap and carries noindex even if another guard were removed.
+export const experience: readonly ExperienceEntry[] = syntheticContent
+  ? syntheticExperience.map((entry) => ({ ...entry, placeholder: true }))
+  : placeholderExperience;
 
 export type Project = Entry & {
   year: string;
@@ -84,7 +118,7 @@ const detail = {
   placeholder: true,
 };
 
-export const projects: readonly Project[] = [
+const placeholderProjects: readonly Project[] = [
   {
     slug: "ledger-of-changes",
     title: "[PLACEHOLDER: Ledger of Changes]",
@@ -120,10 +154,16 @@ export const projects: readonly Project[] = [
   },
 ];
 
+export const projects: readonly Project[] = syntheticContent
+  ? syntheticProjects.map((entry) => ({ ...entry, placeholder: true }))
+  : placeholderProjects;
+
 const articleDate = "[PLACEHOLDER: 20XX-XX-XX]";
 export const articleBody = "[PLACEHOLDER: Article body.]";
 
-export const writing = [
+export type WritingEntry = Entry & { date: string };
+
+const placeholderWriting: readonly WritingEntry[] = [
   {
     slug: "threat-models-for-small-teams",
     title: "[PLACEHOLDER: Threat modelling for teams of three]",
@@ -147,9 +187,27 @@ export const writing = [
     date: articleDate,
     placeholder: true,
   },
-] as const;
+];
 
-export const writingAliases = new Map<string, (typeof writing)[number]>([
+export const writing: readonly WritingEntry[] = syntheticContent
+  ? syntheticWriting.map((entry) => ({ ...entry, placeholder: true }))
+  : placeholderWriting;
+
+// One article body serves every Writing entry until real articles exist.
+export const article = syntheticContent
+  ? syntheticArticle
+  : {
+      opening: articleBody,
+      noted: articleBody,
+      sidenote: articleBody,
+      heading: "Article body",
+      middle: articleBody,
+      afterCode: [articleBody, articleBody],
+      footnoted: articleBody,
+      footnote: articleBody,
+    };
+
+export const writingAliases = new Map<string, WritingEntry>([
   ["writing-entry-one", writing[0]],
   ["writing-entry-two", writing[1]],
 ]);

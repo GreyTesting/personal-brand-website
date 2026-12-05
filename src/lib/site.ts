@@ -1,5 +1,6 @@
 import { experience, writing, projects } from "../content/catalog";
 import { tools } from "../tools/manifest";
+import { syntheticContent } from "./synthetic";
 
 const fallbackOrigin = "https://example.com";
 const configuredOrigin = process.env.SITE_URL;
@@ -35,10 +36,18 @@ if (indexable && (!configuredOrigin || origin.origin === fallbackOrigin)) {
   );
 }
 
+// The synthetic design-review fixture must never be published for indexing.
+if (indexable && syntheticContent) {
+  throw new Error(
+    "SITE_SYNTHETIC=true cannot be combined with SITE_INDEXABLE=true: synthetic content is never indexable.",
+  );
+}
+
 export const site = {
   name: "Callum Grey",
   origin,
   indexable,
+  synthetic: syntheticContent,
 };
 
 export const pages = {
