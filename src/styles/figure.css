@@ -114,17 +114,16 @@
   [data-drawing] .plot-route {
     animation:
       plot-stroke var(--dur-plot) var(--ease-plot) backwards,
-      plot-settle var(--dur-settle) var(--ease-out) var(--dur-plot) both;
+      plot-settle var(--dur-settle) ease var(--dur-plot) both;
   }
 
   [data-drawing] .plot-start {
-    animation: plot-settle var(--dur-settle) var(--ease-out) var(--dur-plot)
-      both;
+    animation: plot-settle var(--dur-settle) ease var(--dur-plot) both;
   }
   [data-drawing] .plot-end {
     animation:
       plot-pen-up var(--dur-plot) step-end both,
-      plot-settle var(--dur-settle) var(--ease-out) var(--dur-plot) both;
+      plot-settle var(--dur-settle) ease var(--dur-plot) both;
   }
 }
 
