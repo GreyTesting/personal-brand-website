@@ -1,10 +1,32 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { isAbsolute, join, relative, sep } from "node:path";
 
-const previousSlugs = new Map([
-  ["writing-entry-one", "insight-entry-one"],
-  ["writing-entry-two", "insight-entry-two"],
-]);
+import renames from "../src/content/writing-renames.json" with { type: "json" };
+
+const legacy = renames.legacySection;
+const previousSlugs = new Map(
+  renames.renamed.map(({ previous, current }) => [current, previous]),
+);
+
+/** The Cloudflare Pages rules that public/_redirects must contain, in order. */
+export function redirectRules() {
+  const renamed = ["/" + legacy + "/", "/writing/"].flatMap((prefix) =>
+    renames.renamed.flatMap(({ previous, current }) =>
+      ["", "/"].map(
+        (suffix) =>
+          prefix + previous + suffix + " /writing/" + current + "/ 301",
+      ),
+    ),
+  );
+  const section = [
+    "/" + legacy + " /writing/ 301",
+    "/" + legacy + "/ /writing/ 301",
+    "/" + legacy + "/:slug /writing/:slug/ 301",
+    "/" + legacy + "/:slug/ /writing/:slug/ 301",
+    "/" + legacy + "/* /writing/:splat 301",
+  ];
+  return [...renamed, ...section];
+}
 
 export async function writeLegacyWritingPages(output, htmlFiles) {
   const writing = join(output, "writing");
@@ -19,11 +41,11 @@ export async function writeLegacyWritingPages(output, htmlFiles) {
       ? subdir.split(sep).map(encodeURIComponent).join("/") + "/"
       : "";
     const target = "/writing/" + slugPath;
-    const dirs = [join(output, "insights", subdir)];
+    const dirs = [join(output, legacy, subdir)];
     const previousSlug = previousSlugs.get(subdir);
     if (previousSlug) {
       dirs.push(
-        join(output, "insights", previousSlug),
+        join(output, legacy, previousSlug),
         join(writing, previousSlug),
       );
     }
