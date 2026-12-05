@@ -1,0 +1,196 @@
+import { PlotFigure } from "../../components/figure";
+import { explainPlot } from "../../lib/plot";
+import { site } from "../../lib/site";
+import { constructionLabels } from "./construction-labels";
+import { ConstructionToggle } from "./construction-toggle";
+
+const plot = explainPlot("callum-grey", "hero");
+
+function percent(value: number, extent: number) {
+  return ((100 * value) / extent).toFixed(6) + "%";
+}
+
+function ConstructionMarks() {
+  const { columns, rows, joints } = plot;
+  const x = (value: number) => percent(value + 0.5, columns + 1);
+  const y = (value: number) => percent(value + 0.5, rows + 1);
+  return (
+    <svg
+      id="about-construction-marks"
+      className="construction-marks"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {joints.map(([column, row]) => (
+        <svg
+          key={column + "," + row}
+          className="construction-anchor"
+          x={x(column)}
+          y={y(row)}
+          width="1"
+          height="1"
+        >
+          <rect
+            className="construction-line"
+            x="-2.5"
+            y="-2.5"
+            width="5"
+            height="5"
+          />
+        </svg>
+      ))}
+      {(
+        [
+          ["mobile", 320, false],
+          ["compact", 384, true],
+          ["wide", 480, true],
+        ] as const
+      ).map(([name, width, includeRuns]) => (
+        <g
+          key={name}
+          className={"construction-labels construction-labels--" + name}
+        >
+          {constructionLabels(plot, width, includeRuns).map(
+            ({ text, anchor, offset, numeric }, index) => (
+              <svg
+                key={index}
+                className="construction-anchor"
+                x={x(anchor[0])}
+                y={y(anchor[1])}
+                width="1"
+                height="1"
+              >
+                <text
+                  className={numeric ? "data" : "small"}
+                  x={offset[0].toFixed(4) + "em"}
+                  y={offset[1].toFixed(4) + "em"}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                >
+                  {text}
+                </text>
+              </svg>
+            ),
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+const {
+  attempt,
+  attemptLimit,
+  bounds,
+  counts,
+  end,
+  frameInset,
+  runs,
+  start,
+  turns,
+} = plot;
+const runCount = runs.length + " runs";
+const attemptCount = attempt + " of " + attemptLimit;
+const boundsSize = bounds.width + " × " + bounds.height;
+const chamfers = runs
+  .filter(({ type }) => type === "chamfer")
+  .map(({ number }) => number);
+const cuts = runs
+  .filter(({ type }) => type === "cut")
+  .map(({ number }) => number);
+
+function runNumbers(numbers: number[]) {
+  return numbers.length === 1
+    ? "run " + numbers[0]
+    : "runs " + numbers.join(" and ");
+}
+
+export function AboutConstruction({ onRequest }: { onRequest: boolean }) {
+  return (
+    <div
+      className="plot about-construction"
+      data-construction-request={onRequest || undefined}
+    >
+      <PlotFigure
+        plot={plot}
+        kind="hero"
+        title={site.name}
+        animate
+        underlay={
+          <rect
+            id="about-construction-frame"
+            className="construction-line construction-frame"
+            aria-hidden="true"
+            x="0"
+            y="0"
+            width={plot.columns}
+            height={plot.rows}
+            vectorEffect="non-scaling-stroke"
+          />
+        }
+        overlay={<ConstructionMarks />}
+        readout={
+          <div id="about-construction-readout" className="construction-readout">
+            <div className="construction-readout-line">
+              <span>attempt {attemptCount} ·</span>
+              <span>bounding box {boundsSize}</span>
+            </div>
+            <div className="construction-readout-line">
+              <span>{runCount}:</span>
+              <span>{counts.straight} straight,</span>
+              <span>
+                {counts.chamfer} {counts.chamfer === 1 ? "chamfer" : "chamfers"}
+                ,
+              </span>
+              <span>
+                {counts.cut} {counts.cut === 1 ? "cut" : "cuts"}
+              </span>
+            </div>
+          </div>
+        }
+      />
+      {onRequest && <ConstructionToggle />}
+      <section
+        id="about-construction-notes"
+        className="construction-notes"
+        aria-labelledby="about-construction-heading"
+      >
+        <h3 id="about-construction-heading">How this figure was built</h3>
+        <ul className="highlights">
+          <li>
+            Starts at column {start[0]}, row {start[1]} and ends at column{" "}
+            {end[0]}, row {end[1]}.
+          </li>
+          <li>
+            {runCount} in drawing order, with {counts.straight} straight.{" "}
+            {chamfers.length
+              ? "One-cell " +
+                (chamfers.length === 1 ? "chamfer at " : "chamfers at ") +
+                runNumbers(chamfers) +
+                "."
+              : "No one-cell chamfers."}{" "}
+            {cuts.length
+              ? "Long cut at " + runNumbers(cuts) + "."
+              : "No long cut."}
+          </li>
+          <li>
+            Turns are{" "}
+            {[...new Set(turns)]
+              .sort((a, b) => a - b)
+              .map((angle) => angle + "°")
+              .join(" or ")}
+            .
+          </li>
+          <li>
+            Stays at least {frameInset} cell inside the lattice edge. The route
+            spans {bounds.width} columns and {bounds.height} rows.
+          </li>
+          <li>
+            Passed the rules on attempt {attemptCount} for the seed{" "}
+            {plot.effectiveSeed}.
+          </li>
+        </ul>
+      </section>
+    </div>
+  );
+}
