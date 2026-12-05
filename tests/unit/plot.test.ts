@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { findValidPlot } from "../../src/lib/plot-search";
 import {
+  explainPlot,
   plotFromSeed,
   type Plot,
   type PlotKind,
@@ -241,6 +242,37 @@ describe("Plotted route grammar", () => {
     expect(new Set(projectPaths).size).toBe(3);
   });
 
+  it("explains the same path for the fixtures and 2,000 generated seeds on both lattices", () => {
+    const mismatches = cases
+      .filter(
+        ({ seed, kind, plot }) => explainPlot(seed, kind).path !== plot.path,
+      )
+      .map(({ seed, kind }) => kind + "/" + seed);
+    expect(mismatches).toEqual([]);
+    for (const [seed, kind] of fixtureKinds) {
+      const plot = plotFromSeed(seed, kind);
+      const explanation = explainPlot(seed, kind);
+      const measured = measure(plot);
+      expect(explanation.path).toBe(plot.path);
+      expect(explanation.effectiveSeed).toBe(plot.effectiveSeed);
+      expect(explanation.joints).toEqual(plot.points.slice(1, -1));
+      expect(explanation.start).toEqual(measured.first.start);
+      expect(explanation.end).toEqual(measured.last.end);
+      expect(explanation.bounds).toMatchObject({
+        width: measured.width,
+        height: measured.height,
+      });
+      expect(
+        Object.values(explanation.counts).reduce(
+          (sum, count) => sum + count,
+          0,
+        ),
+      ).toBe(plot.segments);
+      expect(explanation.attempt).toBeGreaterThanOrEqual(1);
+      expect(explanation.attempt).toBeLessThanOrEqual(explanation.attemptLimit);
+    }
+  });
+
   it("reports effective seeds, merged run counts and length to 0.1 unit", () => {
     const inconsistencies = cases.filter(({ seed, plot, metrics }) => {
       const legalSeeds = [
@@ -287,6 +319,7 @@ describe("Plotted seed retries", () => {
     });
 
     expect(result.effectiveSeed).toBe("test~8");
+    expect(result.attempt).toBe(1);
     for (let suffix = 1; suffix <= 8; suffix++) {
       const first = findValidPlot("test~" + suffix, "detail", (random) =>
         random(),
