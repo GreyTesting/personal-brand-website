@@ -42,7 +42,7 @@ Every `[PLACEHOLDER: …]` on the site is waiting for something on this list. **
 - [ ] Say which roles or highlights are **security-relevant** (D-010), if any.
 
 ### Projects (for each; 2–6 projects suit the layout)
-- [ ] **Slug** (D1) and **title**, at most 60 characters.
+- [ ] **Slug** (D1) and **title**, **at most 60 characters (a hard limit)**. Longer titles wrap to a third line and push the project title below the first screen on a 1280 × 800 laptop (DESIGN §7.3 detail cap; cycle-03-brief F6). If a name needs more, put the rest in the summary.
 - [ ] **Summary:** 1 sentence, at most 200 characters.
 - [ ] **Year** (`YYYY`, or `YYYY–YYYY`), **role** (for example "Sole engineer"), **type** (Software, System or Research), and **stack** (at most 6 items).
 - [ ] **Context** (2–3 sentences), **constraints** (honest limits), **approach** (3 short paragraphs on key decisions and trade-offs) and **outcome** (a verified result, or leave it out).

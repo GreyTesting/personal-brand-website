@@ -3,18 +3,22 @@
 import { useRef, useState, type FormEvent } from "react";
 
 import { CopyResult } from "./copy-result";
-import { decodeToken } from "./decode-token";
+import { decodeToken, tokenNotes } from "./decode-token";
 import { sampleToken } from "./sample-token";
+import { tokenCopy } from "./token-copy";
 import { TokenOutput } from "./token-output";
 
-const emptyMessage = "Paste a token to decode it.";
+const emptyMessage = tokenCopy.empty;
 
 export default function TokenInspector() {
   const input = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState("");
-  const [result, setResult] = useState<ReturnType<typeof decodeToken>>();
+  const [result, setResult] = useState<{
+    token: ReturnType<typeof decodeToken>;
+    at: number;
+  }>();
   const [error, setError] = useState("");
-  const [message, setMessage] = useState(emptyMessage);
+  const [message, setMessage] = useState<string>(emptyMessage);
 
   function changeValue(value: string) {
     setValue(value);
@@ -33,9 +37,18 @@ export default function TokenInspector() {
       return;
     }
     try {
-      setResult(decodeToken(value));
+      const token = decodeToken(value);
+      const at = Date.now();
+      const notes = tokenNotes(token, at);
+      setResult({ token, at });
       setError("");
-      setMessage("Decoded header and claims.");
+      setMessage(
+        notes.length
+          ? tokenCopy.decoded +
+              " " +
+              tokenCopy.notesStatus(notes.map((note) => note.label))
+          : tokenCopy.decoded,
+      );
     } catch (cause) {
       if (!(cause instanceof Error)) throw cause;
       setResult(undefined);
@@ -66,7 +79,7 @@ export default function TokenInspector() {
         </button>
       </div>
       <p id="token-limit" className="small secondary">
-        Enter a token up to 16 KB.
+        {tokenCopy.tooLarge}
       </p>
       <textarea
         ref={input}
@@ -100,10 +113,10 @@ export default function TokenInspector() {
       </p>
       {result && (
         <>
-          <TokenOutput result={result} prefix="decoded" />
+          <TokenOutput result={result.token} at={result.at} prefix="decoded" />
           <CopyResult
             value={JSON.stringify(
-              { header: result.header, payload: result.claims },
+              { header: result.token.header, payload: result.token.claims },
               null,
               2,
             )}

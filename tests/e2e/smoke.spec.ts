@@ -2,6 +2,7 @@ import { gzipSync } from "node:zlib";
 
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { parse, type DefaultTreeAdapterTypes } from "parse5";
 
 import { writing, projects } from "../../src/content/catalog";
 import { entryPath, pages } from "../../src/lib/site";
@@ -12,6 +13,43 @@ const tokenHref = entryPath("tools", "token-inspector");
 const csp =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'";
 const immutable = "public, max-age=31536000, immutable";
+
+type Node = DefaultTreeAdapterTypes.Node;
+
+/** Reads metadata from the served HTML's head, as a crawler sees it. */
+function rawHead(html: string) {
+  const document = parse(html);
+  const htmlElement = document.childNodes.find(
+    (node): node is DefaultTreeAdapterTypes.Element => node.nodeName === "html",
+  )!;
+  const headElement = htmlElement.childNodes.find(
+    (node): node is DefaultTreeAdapterTypes.Element => node.nodeName === "head",
+  )!;
+  const elements = headElement.childNodes.filter(
+    (node: Node): node is DefaultTreeAdapterTypes.Element => "attrs" in node,
+  );
+  const attr = (element: DefaultTreeAdapterTypes.Element, name: string) =>
+    element.attrs.find((entry) => entry.name === name)?.value;
+  const title = elements.find((element) => element.nodeName === "title");
+  return {
+    title: title?.childNodes
+      .map((node) => ("value" in node ? node.value : ""))
+      .join(""),
+    canonical: elements
+      .filter(
+        (element) =>
+          element.nodeName === "link" && attr(element, "rel") === "canonical",
+      )
+      .map((element) => attr(element, "href"))[0],
+    meta: (key: "name" | "property", value: string) =>
+      elements
+        .filter(
+          (element) =>
+            element.nodeName === "meta" && attr(element, key) === value,
+        )
+        .map((element) => attr(element, "content"))[0],
+  };
+}
 
 const primaryPages = [
   pages.about,
@@ -55,7 +93,7 @@ for (const colorScheme of ["dark", "light"] as const) {
   for (const { href, title, status, placeholderEntry } of routes) {
     test(
       "renders and passes axe at " + href + " in " + colorScheme,
-      async ({ page, baseURL }) => {
+      async ({ page, baseURL, request }) => {
         await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
         const runtimeErrors: string[] = [];
         const crossOriginRequests: string[] = [];
@@ -202,46 +240,29 @@ for (const colorScheme of ["dark", "light"] as const) {
         }
         if (mobile) await page.keyboard.press("Escape");
 
-        await expect(page).toHaveTitle(/\S/);
-        const description = page.locator('meta[name="description"]');
-        await expect(description).toHaveAttribute("content", /\S/);
-
+        // SEO reads the HTML as served, before any script runs, because
+        // crawlers and link previews may not execute JavaScript.
+        const head = rawHead(await (await request.get(href)).text());
+        expect(head.title).toMatch(/\S/);
+        expect(head.meta("name", "description")).toMatch(/\S/);
         if (status === 200) {
           if (placeholderEntry)
             await expect(
               page.locator("main [data-placeholder]").first(),
             ).toBeVisible();
           const canonical = new URL(href, "https://example.com").href;
-          await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-            "href",
-            canonical,
+          expect(head.canonical).toBe(canonical);
+          expect(head.meta("property", "og:url")).toBe(canonical);
+          expect(head.meta("property", "og:title")).toBe(head.title);
+          expect(head.meta("property", "og:description")).toBe(
+            head.meta("name", "description"),
           );
-          await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
-            "content",
-            canonical,
-          );
-          await expect(
-            page.locator('meta[property="og:title"]'),
-          ).toHaveAttribute("content", await page.title());
-          await expect(
-            page.locator('meta[property="og:description"]'),
-          ).toHaveAttribute(
-            "content",
-            (await description.getAttribute("content"))!,
-          );
-          await expect(
-            page.locator('meta[property="og:image"]').first(),
-          ).toHaveAttribute(
-            "content",
+          expect(head.meta("property", "og:image")).toBe(
             "https://example.com/opengraph-image.png",
           );
-          await expect(
-            page.locator('meta[name="twitter:card"]'),
-          ).toHaveAttribute("content", "summary_large_image");
+          expect(head.meta("name", "twitter:card")).toBe("summary_large_image");
         }
-        await expect(
-          page.locator('meta[name="robots"]').first(),
-        ).toHaveAttribute("content", /noindex/);
+        expect(head.meta("name", "robots")).toMatch(/noindex/);
 
         if (href === toolHref) {
           await expect(

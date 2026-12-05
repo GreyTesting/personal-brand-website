@@ -47,7 +47,11 @@ export default async function ToolPage({ params }: Props) {
           <Copy>{tool.summary}</Copy>
         </p>
         <p>{toolPrivacy}</p>
-        <p className="secondary">{tool.limitations}</p>
+        {tool.limitations.map((line) => (
+          <p key={line} className="secondary">
+            {line}
+          </p>
+        ))}
         <ToolComponent slug={tool.slug} />
       </div>
     </article>

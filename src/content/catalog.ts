@@ -201,12 +201,12 @@ export const article = syntheticContent
   : {
       opening: articleBody,
       noted: articleBody,
-      sidenote: articleBody,
       heading: "Article body",
       middle: articleBody,
       afterCode: [articleBody, articleBody],
       footnoted: articleBody,
-      footnote: articleBody,
+      // One note, shown as a sidenote from 1024px and a footnote below.
+      note: articleBody,
     };
 
 export const writingAliases = new Map<string, WritingEntry>([

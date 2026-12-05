@@ -194,8 +194,6 @@ const rawArticle = {
     "Every team already does some threat modelling. It happens in the moment someone says “what if the token leaks?” during a review, and in the pause before a change to the login flow is merged. The trouble is that it happens unevenly, depends on who is in the room, and leaves no record for the next person who changes the same code.",
   noted:
     "The heavyweight methods solve that by making the exercise formal: a facilitator, a full system diagram, a catalogue of threat categories and a spreadsheet of mitigations. For a team of three that ships every day, the cost is the problem. The diagram is out of date by the time it is finished, and the spreadsheet becomes a document people are afraid to open.",
-  sidenote:
-    "This fictional article was written for the site’s design review. It describes no real team, system or incident.",
   heading: "Forty minutes, four questions",
   middle:
     "The version that has worked best is short enough to repeat. Pick one change or one component, not the whole system. Then answer four questions out loud and write the answers down in the pull request: what are we building, what can go wrong, what are we going to do about it, and did we do a good enough job? The last question is the one teams skip, and it is the one that makes the next session faster.",
@@ -205,8 +203,7 @@ const rawArticle = {
   ],
   footnoted:
     "None of this replaces a specialist review for high-risk systems. It does make sure the obvious questions get asked every time, by whoever happens to be on the change, and that the answers survive the people who gave them.",
-  footnote:
-    "The four questions are adapted from a widely shared framing of threat modelling; this fictional article does not cite a specific source.",
+  note: "This fictional article was written for the site’s design review and describes no real team, system or incident. The four questions are adapted from a widely shared framing of threat modelling.",
 };
 
 const rawAboutApproach = [

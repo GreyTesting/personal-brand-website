@@ -8,6 +8,7 @@ The Plotted design rules are binding:
 - The mobile menu opens instantly. Plotting is the only authored motion. Menus, pages, and other surfaces have no animated entrance or exit.
 - Use the approved solid surfaces. Blur, backdrop filters, glass, glow, shadows, gradients, and decorative side stripes are excluded.
 - Martian Mono is intentional for machine data, including seed readouts, code, and tool I/O. Dates use Hanken Grotesk tabular numerals.
+- Sentence case everywhere (DESIGN §3.2 and §9). This overrides the Vercel Web Interface Guidelines rule “Title Case for headings/buttons (Chicago style)” in `web-design-guidelines/references/command.md`. Never report sentence case as a finding.
 - Zero radius, middle-dot data separators, and information-bearing hairline rules are intentional. Keep the approved editorial layout and accent-as-ink restraint.
 - Follow the project’s governed-doc and supply-chain rules. P04 must re-vet any update to this set.
 
