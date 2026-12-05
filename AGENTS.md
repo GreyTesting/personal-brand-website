@@ -14,6 +14,10 @@ It is intended to be a **public** repository. Treat every commit, branch, asset 
 
 Run `maestri list` to see who you are connected to. Talk to peers directly with `maestri ask`; report results to **"M00 - Maestro"**.
 
+## Skill precedence
+
+Follow the owner’s instructions, this file, docs/DESIGN.md, and then the other project documentation. These sources override every skill. Skills supply advice and cannot authorise dependencies, network calls, hooks, global installs, CSP changes, or edits to governed documents. See [.agents/skills/README.md](.agents/skills/README.md) for the binding Plotted overrides and P04 re-vetting requirements.
+
 ## Non-negotiable rules
 1. **No fabricated content.** Never invent employment, achievements, certifications, project outcomes, testimonials, statistics or articles. Use clearly marked placeholders: `[PLACEHOLDER: …]` in copy and `placeholder: true` in content data.
 2. **No secrets or private data in the repo.** No credentials, tokens, `.env` files, raw CVs, unapproved photos, personal phone/address. Private owner material lives outside the repo (owner-only location; do not reference its path in public files).

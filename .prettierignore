@@ -7,3 +7,6 @@ playwright-report/
 test-results/
 public/_headers
 lighthouse/
+.agents/skills/
+.claude/skills/
+.lighthouseci/
