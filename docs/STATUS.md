@@ -1,6 +1,6 @@
 # Status
 
-**Cycle:** 03 complete; owner decisions pending (F4 wording, F11b A/B/neither); 04 proposed · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-005](reports/PBW-RPT-005.md)
+**Cycle:** 03 complete; owner decisions D-034–D-036 recorded and F11b B merged (#23, #24); 04 proposed, awaiting owner go · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-005](reports/PBW-RPT-005.md)
 
 | Workstream | Owner | State |
 |---|---|---|
@@ -30,7 +30,8 @@ The platform smoke tests cap initial JavaScript at 160 KiB gzip per route. The f
 | B · Visual identity, synthetic fixture | #15, #16 | Merged; P01, P04, P03X approved |
 | C · Craft, per-project OG | #19, #22 | Merged; P01, P04 approved (#22 cross-provider pending) |
 | D · Platform | #17, #20, #21 | Merged; P04 approved (#17 also P03X) |
-| F11b experiment | #18 (draft) | Awaiting owner selection; not merged |
+| F11b experiment | #18 (draft) | Closed unmerged; owner selected B (D-034) |
+| F11b B integration | #23, #24 | Merged; P01, P04 and P03X (Keel, Codex) approved at final commits. Follow-ups: P04 L1 (narrow readout overflows at 200% text), L2 (pen labels hidden at 320 px, P01 call), pre-existing 'length' overflow at 200% text |
 
 ## Cycle 02.5 (2026-12-05): complete
 | Workstream | Owner | State |
