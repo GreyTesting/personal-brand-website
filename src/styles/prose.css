@@ -152,7 +152,15 @@
   outline-offset: 2px;
 }
 .article-body > .article-next {
-  margin-block-start: var(--space-3);
+  margin-block-start: var(--space-7);
+}
+
+/* F15: inline code in running text follows the text; --size-data stays for
+   readouts, code blocks and tool output. */
+:where(p, li) code,
+:where(p, li) code.data {
+  font-size: 0.9em;
+  line-height: inherit;
 }
 .font-list > div + div {
   margin-block-start: var(--space-3);
@@ -214,6 +222,8 @@
     grid-template-rows: none;
   }
   .figure-method > .plot {
+    /* Outranks the desktop cols 10–16 placement (P01, PR #19 note). */
+    grid-column: 1 / -1;
     grid-row: auto;
   }
   .about-body {

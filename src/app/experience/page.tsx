@@ -56,7 +56,7 @@ export default function ExperiencePage() {
         </ol>
       </div>
       <Link className="action-link" href={pages.projects.href} prefetch={false}>
-        Projects
+        Next: Projects
       </Link>
     </article>
   );

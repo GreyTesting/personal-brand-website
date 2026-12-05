@@ -257,8 +257,11 @@ for (const colorScheme of ["dark", "light"] as const) {
           expect(head.meta("property", "og:description")).toBe(
             head.meta("name", "description"),
           );
+          // Item 13: project pages carry their own figure's card.
           expect(head.meta("property", "og:image")).toBe(
-            plannedOrigin + "/opengraph-image.png",
+            /^\/projects\/[^/]+\/$/.test(href)
+              ? new URL(href + "og.png", plannedOrigin).href
+              : plannedOrigin + "/opengraph-image.png",
           );
           expect(head.meta("name", "twitter:card")).toBe("summary_large_image");
         }

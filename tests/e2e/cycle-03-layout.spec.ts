@@ -287,11 +287,21 @@ test("F11a: the About figure sits beside how the figures are made", async ({
           figure.getBoundingClientRect().top -
           heading.getBoundingClientRect().top,
         path: figure.querySelector(".plot-route")!.getAttribute("d"),
+        readoutLeft: figure
+          .querySelector(".plot-readout")!
+          .getBoundingClientRect().left,
+        columnLeft: heading.getBoundingClientRect().left,
       };
     });
     expect(result.path).toBe(heroPath);
     if (width >= 1024) expect(Math.abs(result.delta)).toBeLessThanOrEqual(4);
-    else expect(result.follows).toBe(true);
+    else {
+      expect(result.follows).toBe(true);
+      // The readout starts at the text column, not in an implicit column.
+      expect(
+        Math.abs(result.readoutLeft - result.columnLeft),
+      ).toBeLessThanOrEqual(1);
+    }
     await noHorizontalOverflow(page);
   }
 });

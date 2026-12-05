@@ -70,12 +70,11 @@ export default async function ArticlePage({ params }: Props) {
         <pre className="code-block data" tabIndex={0} aria-label="Sample token">
           <code>{sampleToken()}</code>
         </pre>
-        <p>
-          <Copy>{body.afterCode[0]}</Copy>
-        </p>
-        <p>
-          <Copy>{body.afterCode[1]}</Copy>
-        </p>
+        {body.afterCode.map((paragraph, index) => (
+          <p key={index}>
+            <Copy>{paragraph}</Copy>
+          </p>
+        ))}
         {/* One note, two forms, with no script needed. From 1024 px the
             sidenote sits in the margin on its reference's line and the
             footnote is not rendered. Below that, the footnote is the note.

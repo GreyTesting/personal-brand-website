@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-import { writing, type Project } from "../content/catalog";
+import { typeLabel, writing, type Project } from "../content/catalog";
 import { plotFromSeed } from "../lib/plot";
 import { entryPath } from "../lib/site";
-import { tools, toolPrivacy } from "../tools/manifest";
+import { tools } from "../tools/manifest";
 import { PlotFigure } from "./figure";
 import { Copy } from "./presentation";
 
@@ -36,7 +36,7 @@ export function ProjectRow({
           <li>
             <Copy>{project.role}</Copy>
           </li>
-          <li>{project.type}</li>
+          <li>{typeLabel(project.type)}</li>
         </ul>
       </div>
       <div className="row-figure">
@@ -92,11 +92,12 @@ export function ToolRows({
 }) {
   return (
     <ul role="list" className="row-list">
-      {tools.map((tool) => (
-        <li className="entry-row lattice" key={tool.slug}>
-          <div className="row-copy">
-            <Heading>
-              {tool.status === "available" ? (
+      {tools
+        .filter((tool) => tool.status === "available")
+        .map((tool) => (
+          <li className="entry-row lattice" key={tool.slug}>
+            <div className="row-copy">
+              <Heading>
                 <Link
                   className="row-link"
                   href={entryPath("tools", tool.slug)}
@@ -104,24 +105,20 @@ export function ToolRows({
                 >
                   {tool.title}
                 </Link>
-              ) : (
-                <Copy>{tool.title}</Copy>
-              )}
-            </Heading>
-            <p className="secondary">
-              <Copy>{tool.summary}</Copy>
-            </p>
-            <p className="small secondary">{toolPrivacy}</p>
-          </div>
-          <div className="row-figure">
-            <PlotFigure
-              plot={plotFromSeed(tool.slug, "row")}
-              kind="row"
-              title={tool.title}
-            />
-          </div>
-        </li>
-      ))}
+              </Heading>
+              <p className="secondary">
+                <Copy>{tool.summary}</Copy>
+              </p>
+            </div>
+            <div className="row-figure">
+              <PlotFigure
+                plot={plotFromSeed(tool.slug, "row")}
+                kind="row"
+                title={tool.title}
+              />
+            </div>
+          </li>
+        ))}
     </ul>
   );
 }
