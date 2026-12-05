@@ -33,3 +33,14 @@ These project-scoped dependencies and CI tools are separate from the design refe
 All npm dependencies install at project scope. The npm lockfile records the exact resolved dependency tree. CI uses Node 22 LTS so its patch releases stay current. The Maestri workspace and messaging skills and the built-in Sites and verification guidance supported the local workflow. No third-party skills or scaffolding scripts were installed.
 
 Gate A reviewers can use [Google Chrome Lighthouse 12.8.2](https://github.com/GoogleChrome/lighthouse/releases/tag/v12.8.2), maintained by the Chrome Lighthouse team and licensed under [Apache-2.0](https://github.com/GoogleChrome/lighthouse/blob/v12.8.2/LICENSE). Use the isolated scratch install in the README. The repository does not include this CLI or its audited transitive packages.
+
+## Self-hosted Plotted fonts
+
+The site serves the Latin variable WOFF2 builds and the upstream SIL OFL 1.1 licences from its own origin.
+
+| Font | Version | Upstream download | SHA-256 |
+| --- | --- | --- | --- |
+| Hanken Grotesk | 3.013, Google Fonts v12 | [Latin WOFF2](https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYtpd59A.woff2) and [upstream OFL](https://github.com/marcologous/hanken-grotesk/blob/master/OFL.txt) | `e9201eddf1d41d0b62253295d869ce3cf65768f7102b797f02c7f8c876b4a9d5` |
+| Martian Mono | 1.000, Google Fonts v6 | [Latin WOFF2](https://fonts.gstatic.com/s/martianmono/v6/2V0aKIcADoYhV6w87xrTKjsSBanI.woff2) and [upstream OFL](https://github.com/evilmartians/mono/blob/main/OFL.txt) | `f9c1655c2c9d1ed5bb8b301a57d1169a1123ffef1a588dc50a7a487810f7d732` |
+
+The Open Graph renderer uses a build-only Hanken TrueType subset at weight 600, derived from the same Latin WOFF2 with fontTools 4.25.0 and limited to the letters in Callum Grey. SHA-256 `cd1e60968fdef892c3f9ed63cb4f492bcbd104d61c722a701085f4b6cd89c5a9`.
