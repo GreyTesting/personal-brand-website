@@ -1,7 +1,13 @@
 import { ImageResponse } from "next/og";
 
 import { projects } from "../../../../content/catalog";
-import { OgFigure, ogFonts, ogSize, readout } from "../../../../lib/og";
+import {
+  OgFigure,
+  ogFonts,
+  ogHeadline,
+  ogSize,
+  readout,
+} from "../../../../lib/og";
 import { plotFromSeed } from "../../../../lib/plot";
 import { plottedPalette } from "../../../../lib/plotted-palette";
 import { site } from "../../../../lib/site";
@@ -24,10 +30,7 @@ export async function GET(
   if (!project) return new Response(null, { status: 404 });
   const plot = plotFromSeed(project.slug);
   const { background, ink, ink2, rule } = plottedPalette.dark;
-  // An image cannot carry the placeholder flag, so a placeholder title is
-  // never drawn into it: the card names the figure's seed until the project
-  // is approved, and og:title still carries the page title.
-  const label = project.placeholder ? project.slug : project.title;
+  const label = ogHeadline(project);
 
   return new ImageResponse(
     <div
