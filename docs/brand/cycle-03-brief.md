@@ -8,7 +8,7 @@
 - `docs/reports/cycle-02-5/creative-critique.md` (findings Fn)
 - `docs/reports/cycle-02-5/p01-disposition.md`
 
-**Implementers:** Vellum (visual items), Lathe (behaviour items), Ember (Token inspector).
+**Implementers:** Vellum (visual items and the F7 fixture), Lathe (F2 and F3 behaviour fixes, and the F11b prototype on an isolated branch), Ember (Token inspector).
 
 **Verification:** every visual item follows the Cycle 03 method in `c03-common.md`:
 - capture before and after at 360, 768, 1280 and 1440px in both themes;
@@ -130,7 +130,7 @@ Each item: the change, then a testable acceptance criterion (AC).
 | F18 | Hover and colour transitions use `ease` at `--dur-state` | No `ease-out` on colour transitions in `global.css` |
 | Next article | `margin-block-start: var(--space-7)` above "Next article" | Gap between the end-figure readout and the "Next article" heading is 48 ± 2px at 1280px |
 
-### 2.9 F7 · Real-length preview fixture (Lathe; P01 gate)
+### 2.9 F7 · Real-length preview fixture (Vellum; P01 gate)
 **Change:**
 - A synthetic fixture with realistic lengths:
   - titles of 30–70 characters;
@@ -146,11 +146,56 @@ Each item: the change, then a testable acceptance criterion (AC).
 - Screenshots of the states exist for the P01 gate.
 
 ## 3. F4 · Token inspector warnings: wording (Ember implements; the owner confirms before publication)
-*Added in a following commit.*
+The tool must stay exact and calm. It describes what the token **declares**. It never says whether a token is valid, authentic or accepted, because decoding cannot know that. These strings are final unless the owner changes them.
+
+Typography: curly quotes and apostrophes; claim names and values in `code`.
+
+### 3.1 Standing lines (above the input, every visit)
+Replace the current second line with these two. The first line is unchanged.
+1. "Runs entirely in your browser. Nothing is sent or stored." *(unchanged, D-010)*
+2. "Decoding is not verification. This tool reads what a token says; it doesn’t check the signature or tell you whether any system would accept it."
+3. "Don’t paste production tokens or other credentials, even here. Use a test token or the sample."
+
+### 3.2 Notes in the result
+- **Placement:** when a token decodes, show a short list titled "Notes" above "Header". It sits in the same polite live region as the result.
+- **Format:** each note is one `li` with a leading label word at weight 600, then the text.
+- **Order:** Unsecured, Expired, No expiry, Expiry unreadable.
+- **When none apply:** show no "Notes" list at all. Never show a reassuring "looks fine".
+
+| Condition (exact) | Label (colour) | Text |
+|---|---|---|
+| Header `alg` is the string `none` (case-insensitive) | **Unsecured.** (`--error`) | "The header declares `"alg": "none"`: no signature protects this token, so anyone who handles it can change its contents without detection." |
+| `exp` is a number and `exp × 1000` < the device’s current time | **Expired.** (`--error`) | "Its `exp` claim is {exp as `YYYY-MM-DD HH:MM:SS UTC`}, {relative} ago by this device’s clock." |
+| No `exp` claim in the payload | **No expiry.** (`--ink-2`) | "The token declares no `exp` claim. That alone doesn’t make it invalid; the system that issued it decides how long it lasts." |
+| `exp` present but not a finite number | **Expiry unreadable.** (`--ink-2`) | "The `exp` claim isn’t a number of seconds, so its expiry can’t be read." |
+
+**`{relative}` rule** (largest whole unit, rounded down, singular or plural as needed):
+- under 1 minute: "less than a minute";
+- then minutes, hours and days, up to 59 days;
+- then months (30.44 days), up to 23 months;
+- then years.
+
+Examples: "3 years", "1 day", "45 minutes".
+
+- **Time format:** the same UTC format as the existing "Expires" row, without milliseconds.
+- **Clock:** time comes from the device clock at the moment of decoding. It isn't updated live.
+
+**The sample token** (`alg: none`, `exp` in 2023) must therefore show **Unsecured** and **Expired**. That's intended: the sample now teaches. Keep the sample as it is.
+
+**Never say:** "invalid", "insecure token", "safe", "verified", "valid", "trusted", "hacked", "attack". Use no exclamation marks and no icons.
+
+### 3.3 ACs (Ember)
+- **Unit tests** for each condition, including:
+  - `alg` values `"none"`, `"None"` and `"HS256"`;
+  - `exp` in the past, in the future, absent, `"abc"` and `1e400`;
+  - the relative-time boundaries at 59 s, 60 s, 59 days, 60 days, 23 months and 24 months.
+- **e2e:** the sample token shows exactly the two notes, Unsecured then Expired. A token with a future `exp` and `alg: HS256` shows no "Notes" list.
+- The copy matches this section character for character, with curly apostrophes.
+- axe reports 0 violations. Label colours meet AA on `--surface` in both themes.
 
 ## 4. Order of work and done
-1. Vellum: §2.1 F1, §2.2 F6, then §2.3–2.6, then §2.7–2.8.
-2. Lathe: F2 and F3 (backlog #1–2) and §2.9.
+1. Vellum: §2.1 F1, §2.2 F6, then §2.3–2.6, then §2.7–2.8, then §2.9.
+2. Lathe: F2 and F3 (backlog #1–2), and the F11b prototype (`f11b-construction.md`).
 3. Ember: §3.
 
 **Done when:**
