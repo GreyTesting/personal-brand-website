@@ -13,9 +13,11 @@ export function pageMetadata({
   href: string;
   placeholder?: boolean;
 }): Metadata {
-  const pageTitle = href === "/" ? site.name : title + " | " + site.name;
+  const pageTitle =
+    (site.synthetic ? "[SYNTHETIC] " : "") +
+    (href === "/" ? site.name : title + " | " + site.name);
   const url = new URL(href, site.origin);
-  const index = site.indexable && !placeholder;
+  const index = site.indexable && !placeholder && !site.synthetic;
 
   return {
     title: pageTitle,

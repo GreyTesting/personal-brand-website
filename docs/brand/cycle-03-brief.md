@@ -83,7 +83,7 @@ Each item: the change, then a testable acceptance criterion (AC).
 
 **AC:**
 - For row, end, 404 and About figures, `|rule width − max(figure width, readout width)| ≤ 1px` at 768, 1280 and 1440px.
-- At ≥ 480px every readout is one line.
+- Every readout is one line when its column fits it; otherwise it uses the two-line form (seed / n segments · length). Amended by P01's PR #15 disposition (Q1).
 - At 360px no line has a lone item.
 
 ### 2.5 F11a · About figure beside the method text (Medium)

@@ -12,6 +12,26 @@
   transform: none;
 }
 
+/* Design-review fixture only (SITE_SYNTHETIC=true). */
+.synthetic-notice {
+  padding: var(--space-2) var(--margin);
+  border-block-end: 2px solid var(--accent);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--size-small);
+  line-height: var(--lh-small);
+}
+
+.synthetic-notice strong {
+  margin-inline-end: var(--space-2);
+  color: var(--accent);
+  font-family: var(--type-data);
+  font-size: var(--size-data);
+  font-weight: var(--weight-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .site-header {
   border-block-end: 1px solid var(--rule);
 }

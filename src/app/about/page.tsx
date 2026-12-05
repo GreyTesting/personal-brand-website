@@ -26,8 +26,7 @@ export default function AboutPage() {
           <Copy>{profile.currentFocus}</Copy>
         </p>
       </div>
-      <PlotFigure plot={ownerPlot} kind="hero" title={site.name} animate />
-      <div className="about-body reading">
+      <div className="about-body lattice">
         <section className="prose-section" aria-labelledby="approach">
           <h2 id="approach">Approach</h2>
           {aboutApproach.map((paragraph) => (
@@ -52,10 +51,16 @@ export default function AboutPage() {
             <Copy>{securityThinking.outro}</Copy>
           </p>
         </section>
-        <section className="prose-section" aria-labelledby="figure-method">
+        <section
+          className="prose-section figure-method lattice"
+          aria-labelledby="figure-method"
+        >
           <h2 id="figure-method">How the figures are made</h2>
-          <p>{figureMethod}</p>
-          <p>{figureProvenance(ownerPlot.effectiveSeed)}</p>
+          <PlotFigure plot={ownerPlot} kind="hero" title={site.name} animate />
+          <div className="figure-method-text">
+            <p>{figureMethod}</p>
+            <p>{figureProvenance(ownerPlot.effectiveSeed)}</p>
+          </div>
         </section>
         <Link
           className="action-link"

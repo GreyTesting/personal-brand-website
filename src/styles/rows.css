@@ -20,6 +20,32 @@
   grid-column: 9 / -1;
 }
 
+/* F5a: from 1024px the name's first baseline lies on a lattice row of the
+   hero figure. The figure (cols 9–16, 17 viewBox units wide) is offset by
+   at most half a cell; the type is never resized. Hanken Grotesk ascent 1.0
+   and descent 0.3 put the baseline at ((lh - 1.3) / 2 + 1) × size. */
+@media (width >= 1024px) {
+  .opening {
+    --hero-cell: calc((8 * (100cqw + var(--gutter)) / 16 - var(--gutter)) / 17);
+    --name-baseline: calc(
+      ((var(--lh-display) - 1.3) / 2 + 1) * var(--size-display)
+    );
+    container-type: inline-size;
+    align-items: start;
+  }
+  .opening .plot {
+    /* Row k sits (k + 0.5) cells below the figure's top edge. */
+    margin-block-start: calc(
+      var(--name-baseline) - 0.5 * var(--hero-cell) -
+        round(
+          nearest,
+          var(--name-baseline) - 0.5 * var(--hero-cell),
+          var(--hero-cell)
+        )
+    );
+  }
+}
+
 .section-title,
 .index-heading {
   padding-block-end: var(--space-4);
@@ -28,8 +54,12 @@
 
 .entry-row,
 .writing-row {
+  /* Hanken Grotesk: ascent 1.0, descent 0.3, cap height 0.697 (measured). */
+  --row-cap-offset: calc(
+    (var(--lh-h3) - 1.3) / 2 * var(--size-h3) + 0.303 * var(--size-h3)
+  );
   position: relative;
-  align-items: center;
+  align-items: start;
   padding-block: calc(var(--row-gap) / 2);
 }
 
@@ -40,8 +70,13 @@
 .row-copy {
   grid-column: 1 / 9;
 }
-.entry-row .plot--row {
+.entry-row .row-figure {
+  /* The column is the readout's container, so a readout that cannot fit
+     on one line breaks deliberately instead of overflowing (F10). */
+  container-type: inline-size;
   grid-column: 10 / -1;
+  /* F1: the figure's top meets the row title's cap height. */
+  margin-block-start: var(--row-cap-offset);
 }
 .row-copy p,
 .writing-copy p {
@@ -50,7 +85,9 @@
 
 .row-link {
   display: inline-flex;
-  align-items: center;
+  /* Text sits at the top of the 44px box so the cap line is predictable
+     for one-line and wrapped titles; the whole row is the hit area. */
+  align-items: flex-start;
   min-inline-size: 44px;
   min-block-size: 44px;
   text-decoration: none;
@@ -107,8 +144,6 @@
   }
   .opening-copy,
   .opening .plot,
-  .row-copy,
-  .entry-row .plot--row,
   .tool-preview > .token-output,
   .writing-date,
   .writing-copy {
@@ -116,9 +151,27 @@
   }
 }
 
+/* F1 tablet: the figure sits beside the copy, 128px high. */
+@media (768px <= width < 1024px) {
+  .entry-row {
+    --row-figure-height: 128px;
+  }
+  .row-copy {
+    grid-column: 1 / 6;
+  }
+  .entry-row .row-figure {
+    grid-column: 6 / -1;
+  }
+}
+
 @media (width < 768px) {
-  .entry-row .plot--row {
+  .row-copy,
+  .entry-row .row-figure {
+    grid-column: 1 / -1;
+  }
+  .entry-row .row-figure {
     grid-row: 1;
+    margin-block-start: 0;
   }
   .opening {
     row-gap: var(--space-6);

@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 
 import { PlotFigure } from "../../../components/figure";
 import { Breadcrumb, Copy } from "../../../components/presentation";
-import { articleBody, writing, writingAliases } from "../../../content/catalog";
+import {
+  article as body,
+  writing,
+  writingAliases,
+} from "../../../content/catalog";
 import { pageMetadata } from "../../../lib/metadata";
 import { plotFromSeed } from "../../../lib/plot";
 import { entryPath, pages } from "../../../lib/site";
@@ -54,23 +58,23 @@ export default async function ArticlePage({ params }: Props) {
       </div>
       <div className="article-body flow">
         <p>
-          <Copy>{articleBody}</Copy>
+          <Copy>{body.opening}</Copy>
         </p>
         <p>
-          <Copy>{articleBody}</Copy>
+          <Copy>{body.noted}</Copy>
         </p>
-        <h2>Article body</h2>
+        <h2>{body.heading}</h2>
         <p>
-          <Copy>{articleBody}</Copy>
+          <Copy>{body.middle}</Copy>
         </p>
         <pre className="code-block data" tabIndex={0} aria-label="Sample token">
           <code>{sampleToken()}</code>
         </pre>
         <p>
-          <Copy>{articleBody}</Copy>
+          <Copy>{body.afterCode[0]}</Copy>
         </p>
         <p>
-          <Copy>{articleBody}</Copy>
+          <Copy>{body.afterCode[1]}</Copy>
         </p>
         {/* One note, two forms, with no script needed. From 1024 px the
             sidenote sits in the margin on its reference's line and the
@@ -79,7 +83,7 @@ export default async function ArticlePage({ params }: Props) {
             is, so the reference always reaches a visible note. */}
         <div className="noted-paragraph">
           <p>
-            <Copy>{articleBody}</Copy>{" "}
+            <Copy>{body.footnoted}</Copy>{" "}
             <a
               className="inline-target note-reference note-reference--wide"
               id="sidenote-reference"
@@ -103,7 +107,7 @@ export default async function ArticlePage({ params }: Props) {
             aria-label="Sidenote"
             tabIndex={-1}
           >
-            <Copy>{articleBody}</Copy>{" "}
+            <Copy>{body.note}</Copy>{" "}
             <a
               className="inline-target"
               href="#sidenote-reference"
@@ -119,7 +123,7 @@ export default async function ArticlePage({ params }: Props) {
           aria-label="Footnote 1"
           tabIndex={-1}
         >
-          <Copy>{articleBody}</Copy>{" "}
+          <Copy>{body.note}</Copy>{" "}
           <a
             className="inline-target"
             href="#footnote-reference"

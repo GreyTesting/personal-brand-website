@@ -8,12 +8,19 @@
   block-size: auto;
 }
 
+/* F10: small figures shrink-wrap, so the readout rule measures
+   max(figure width, readout width) from the figure's left edge. */
+.plot:is(.plot--row, .plot--end) {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
 .plot--row .plot-drawing {
   inline-size: auto;
-  block-size: 96px;
+  block-size: var(--row-figure-height, 176px);
 }
 .plot--end .plot-drawing {
-  inline-size: min(100%, 240px);
+  inline-size: 240px;
+  max-inline-size: 100%;
 }
 .plot-ticks {
   fill: none;
@@ -42,7 +49,6 @@
 }
 
 .plot-readout {
-  container-type: inline-size;
   border-block-start: 1px solid var(--rule);
   color: var(--ink-2);
   padding-block-start: var(--space-2);
@@ -57,34 +63,9 @@
 .readout-measure::before {
   content: " · ";
 }
-.plot--end .readout-measure {
-  display: block;
-}
-.plot--end .readout-measure::before {
-  content: none;
-}
-
-@container (inline-size < 27rem) {
-  .readout-measure {
-    display: block;
-  }
-  .readout-measure::before {
-    content: none;
-  }
-}
-
-@container (inline-size < 19rem) {
-  .readout-seed,
-  .readout-measure,
-  .readout-measure > span {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-
 @media (width >= 768px) {
   .plot--detail .plot-drawing {
-    inline-size: min(100%, calc(min(62svh, 640px) * 13 / 9));
+    inline-size: min(100%, calc(min(56svh, 600px) * 13 / 9));
   }
 }
 
@@ -95,9 +76,24 @@
     margin-inline: calc(-1 * var(--margin));
   }
 
+  .plot.plot--row {
+    inline-size: auto;
+  }
   .plot--row .plot-drawing {
     inline-size: 100%;
     block-size: auto;
+  }
+}
+
+/* Seed, then "n segments · length": the deliberate two-line form. It is
+   used below 480px and, for row figures, when the figure column is
+   narrower than a one-line readout (27rem covers the longest seeds). */
+@container (inline-size < 27rem) {
+  .plot--row .readout-measure {
+    display: block;
+  }
+  .plot--row .readout-measure::before {
+    content: none;
   }
 }
 
@@ -183,13 +179,14 @@
   --sequence-rail: calc((100cqw + var(--gutter)) / 4);
   --sequence-offset: calc(var(--gutter) + var(--sequence-step) + 4px);
   display: grid;
-  grid-auto-rows: 1fr;
   margin-inline-start: var(--sequence-rail);
   max-inline-size: 68ch;
 }
 
+/* DESIGN §7.4: entries take their content height; a constant --row-gap
+   separates one entry's content from the next separator rule. */
 .experience-entry {
-  padding-block: var(--space-6);
+  padding-block: var(--space-6) var(--row-gap);
 }
 .experience-entry + .experience-entry {
   border-block-start: 1px solid var(--rule);
