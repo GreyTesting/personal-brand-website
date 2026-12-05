@@ -1,6 +1,8 @@
 /* global document, window, localStorage, sessionStorage */
 (() => {
   const root = document.documentElement;
+  // Set before first paint, so CSS can reserve space for client-only tools.
+  root.dataset.scripted = "";
   const colors = Array.from(
     document.querySelectorAll("meta[data-theme-color]"),
   );

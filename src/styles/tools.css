@@ -8,6 +8,18 @@
   margin-block-start: var(--space-6);
 }
 
+/* The tools render only in the browser. While one loads, its fallback line
+   takes the space the tool will occupy (measured at 320–1280 px, including
+   the trailing margin; it varies by about 2 px with the fluid body size), so
+   the footer doesn't move when the tool mounts. Without scripting, the line
+   needs no reserved space. */
+[data-scripted] .tool-loading[data-tool="token-inspector"] {
+  min-block-size: 19.25rem;
+}
+[data-scripted] .tool-loading[data-tool="text-encode"] {
+  min-block-size: 25.5rem;
+}
+
 .tool-label {
   display: flex;
   align-items: center;
