@@ -18,7 +18,9 @@ export const plottedPalette = {
   dark: {
     background: color("dark-bg"),
     ink: color("dark-ink"),
+    ink2: color("dark-ink-2"),
     lattice: color("dark-lattice"),
+    rule: color("dark-rule"),
   },
   light: { background: color("light-bg") },
 };

@@ -177,11 +177,3 @@
     row-gap: var(--space-6);
   }
 }
-
-@media (width < 768px) {
-  .opening ~ .site-section,
-  .opening ~ .contact-block {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 420px;
-  }
-}

@@ -219,6 +219,14 @@ const rawSecurityThinking = {
     "The Experience page and the Writing section describe fictional security-relevant work in this synthetic build.",
 };
 
+const rawIndexIntros = {
+  projects:
+    "Systems that make failure visible early, built for small teams who run what they ship.",
+  writing:
+    "Notes on reliability, security and the unglamorous engineering that keeps both.",
+};
+
+export const syntheticIndexIntros = label(rawIndexIntros);
 export const syntheticProfile = label(rawProfile);
 export const syntheticContact = label(rawContact);
 export const syntheticExperience = label(rawExperience);

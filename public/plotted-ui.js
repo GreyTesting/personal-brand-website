@@ -5,9 +5,11 @@
   const menu = document.getElementById("mobile-menu");
   const menuButton = document.querySelector("[data-menu-open]");
   const menuClose = menu.querySelector("[data-menu-close]");
-  const menuLinks = menu.querySelectorAll("nav a");
-  const firstLink = menuLinks[0];
-  const lastLink = menuLinks[menuLinks.length - 1];
+  const firstLink = menu.querySelector("nav a");
+  // The last tab stop is the checked radio of the menu's theme control.
+  const lastStop = () =>
+    menu.querySelector("[data-theme-control] input:checked") ??
+    Array.from(menu.querySelectorAll("a")).pop();
   const desktop = window.matchMedia("(min-width: 768px)");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   let plotObserver;
@@ -16,14 +18,18 @@
   let observedSequence;
 
   root.dataset.plottedUi = "";
-  const checked = document.querySelector(
-    'input[name="theme"][value="' + (root.dataset.theme || "system") + '"]',
-  );
-  if (checked) checked.checked = true;
+  const syncThemeControls = (theme) => {
+    for (const input of document.querySelectorAll(
+      '[data-theme-control] input[value="' + theme + '"]',
+    ))
+      input.checked = true;
+  };
+  syncThemeControls(root.dataset.theme || "system");
 
   document.addEventListener("change", ({ target }) => {
-    if (target.matches('input[name="theme"]'))
-      window.setPlottedTheme(target.value);
+    if (!target.matches("[data-theme-control] input")) return;
+    window.setPlottedTheme(target.value);
+    syncThemeControls(target.value);
   });
 
   menuButton.addEventListener("click", () => {
@@ -38,14 +44,14 @@
     if (desktop.matches && menu.open) menu.close();
   });
   menu.addEventListener("click", (event) => {
-    if (event.target.closest("nav a")) menu.close();
+    if (event.target.closest("a")) menu.close();
   });
   menu.addEventListener("keydown", (event) => {
     if (event.key !== "Tab") return;
     if (event.shiftKey && document.activeElement === menuClose) {
       event.preventDefault();
-      lastLink.focus();
-    } else if (!event.shiftKey && document.activeElement === lastLink) {
+      lastStop().focus();
+    } else if (!event.shiftKey && document.activeElement === lastStop()) {
       event.preventDefault();
       menuClose.focus();
     }

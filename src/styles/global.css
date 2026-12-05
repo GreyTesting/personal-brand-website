@@ -95,7 +95,7 @@ main:focus {
 @media (prefers-reduced-motion: no-preference) {
   a,
   button {
-    transition: color var(--dur-state) ease-out;
+    transition: color var(--dur-state) ease;
   }
 }
 

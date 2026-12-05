@@ -7,10 +7,10 @@ import {
   ContactBlock,
   Copy,
 } from "../../../components/presentation";
-import { projects } from "../../../content/catalog";
+import { projects, typeLabel } from "../../../content/catalog";
 import { pageMetadata } from "../../../lib/metadata";
 import { plotFromSeed } from "../../../lib/plot";
-import { entryPath, pages } from "../../../lib/site";
+import { entryPath, pages, site } from "../../../lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -32,6 +32,14 @@ export async function generateMetadata({ params }: Props) {
     ...project,
     description: project.summary,
     href: entryPath("projects", project.slug),
+    image: {
+      href: entryPath("projects", project.slug) + "og.png",
+      alt:
+        "The plotted figure generated from “" +
+        project.slug +
+        "”, with " +
+        site.name,
+    },
   });
 }
 
@@ -79,7 +87,7 @@ export default async function ProjectPage({ params }: Props) {
             </div>
             <div>
               <dt>Type</dt>
-              <dd>{project.type}</dd>
+              <dd>{typeLabel(project.type)}</dd>
             </div>
             {project.stack && (
               <div>
