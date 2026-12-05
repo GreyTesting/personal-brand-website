@@ -1,6 +1,6 @@
 # Approved skills & tools — provenance
 
-Nothing below is installed. "Reference" means the guidance is summarised in our own words in `docs/DESIGN.md` and `docs/brand/skills-evaluation.md`; no third-party file is vendored. Any install needs a new row with a pinned SHA and P03/P04 sign-off.
+The first table records the Gate A review. Cycle 02.5 project installations and their exact pins are below.
 
 | Name | Source | Version / commit | Purpose | Status |
 |------|--------|------------------|---------|--------|
@@ -51,3 +51,17 @@ The browser WOFF2 files are derived from the Latin downloads above using the loc
 | `martian-mono-latin.woff2` | `55258b3aee4815ca385d5e93114030cfe0dfd6ef7697732a1cd9818c2c228c14` |
 
 The Open Graph renderer uses a build-only Hanken TrueType subset at weight 600, derived from the same Latin WOFF2 with fontTools 4.25.0 and limited to the letters in Callum Grey. SHA-256 `cd1e60968fdef892c3f9ed63cb4f492bcbd104d61c722a701085f4b6cd89c5a9`.
+
+## Cycle 02.5 project tooling
+
+The [skills lock](../.agents/skills.lock.json) records the exact approved file lists, upstream paths and per-file SHA-256 digests. Codex CLI 0.174.0 listed all nine project skills through `skills/list`. Claude Code 2.1.337 listed the same nine in its project initialization inventory. All vendored files are canonical under `.agents/skills/`. Relative links expose the same nine skills to Claude Code. [Project skill precedence](../.agents/skills/README.md)
+
+| Tool or skill | Source and exact pin | Licence and scope |
+| --- | --- | --- |
+| Impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable/tree/fd00b34ef636a3b69b82e500b18370664dc9274e) | Apache-2.0. 21 instruction files plus LICENSE and NOTICE. |
+| Emil Kowalski skills | [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf) | MIT. Six animation and layout-shift skills, ten Markdown files plus the shared licence. |
+| Frontend Design | [anthropics/skills](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design) | Apache-2.0. SKILL.md and LICENSE.txt. |
+| Web Design Guidelines | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/web-design-guidelines) | Two Markdown files. The wrapper declares MIT in its README. The bundled rule snapshot carries the [upstream MIT licence](https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/LICENSE). |
+| Agent Browser | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser/tree/0d418bb0eb2a9b581670bd6ac69f1d0d5e237554) | Rejected in P04 vetting. |
+| Lighthouse CI | [GoogleChrome/lighthouse-ci](https://github.com/GoogleChrome/lighthouse-ci/tree/947c5790b8e2c29259c65a6cfebfb89432555bc8), npm 0.16.1 | Apache-2.0. [Isolated CI setup and audit](../tools/lhci/README.md). |
+| GitHub artifact upload | [actions/upload-artifact v7.0.2](https://github.com/actions/upload-artifact/commit/cf430e030ddbb5b0abf93d22962f4752f3646cd9) | Publishes the isolated job’s filesystem reports as a GitHub Actions artifact. |
