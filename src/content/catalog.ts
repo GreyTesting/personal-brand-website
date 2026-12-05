@@ -94,6 +94,8 @@ export const experience: readonly ExperienceEntry[] = syntheticContent
   ? syntheticExperience.map((entry) => ({ ...entry, placeholder: true }))
   : placeholderExperience;
 
+export type ProjectLink = { label: string; href: string };
+
 export type Project = Entry & {
   year: string;
   role: string;
@@ -103,7 +105,7 @@ export type Project = Entry & {
   constraints?: string;
   approach?: readonly string[];
   outcome?: string;
-  links?: readonly string[];
+  links?: readonly (string | ProjectLink)[];
 };
 
 const approach =

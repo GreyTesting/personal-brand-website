@@ -94,11 +94,19 @@ export default async function ProjectPage({ params }: Props) {
                 <dt>Links</dt>
                 <dd>
                   <ul role="list">
-                    {project.links.map((label) => (
-                      <li key={label}>
-                        <Copy>{label}</Copy>
-                      </li>
-                    ))}
+                    {project.links.map((link) =>
+                      typeof link === "string" ? (
+                        <li key={link}>
+                          <Copy>{link}</Copy>
+                        </li>
+                      ) : (
+                        <li key={link.href}>
+                          <a className="fact-link" href={link.href}>
+                            <Copy>{link.label}</Copy>
+                          </a>
+                        </li>
+                      ),
+                    )}
                   </ul>
                 </dd>
               </div>

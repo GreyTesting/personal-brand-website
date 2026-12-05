@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-site-indexable={site.indexable ? "true" : undefined}
-      data-site-synthetic={site.synthetic ? "true" : undefined}
+      {...(site.synthetic && { "data-site-synthetic": "true" })}
       suppressHydrationWarning
     >
       <head>

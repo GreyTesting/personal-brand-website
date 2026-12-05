@@ -57,6 +57,11 @@
 .fact-sheet dt {
   color: var(--ink-2);
 }
+.fact-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
 .fact-sheet > div + div {
   padding-block-start: var(--space-2);
   border-block-start: 1px solid var(--rule);

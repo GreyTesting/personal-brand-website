@@ -8,8 +8,26 @@
 // date sits in the 2030s so no real timeline can be inferred. Contact details
 // stay as placeholders in this mode so no invented address can be mistaken for
 // a real one. Do not copy any of this text into real content.
+//
+// Every human-readable string is exported with a visible “Synthetic: ” label
+// (brief §2.9). Slugs, link targets, types and the 2030s dates stay bare so
+// identifiers keep working and tabular dates keep their real width.
 
-export const syntheticProfile = {
+export const syntheticLabel = "Synthetic: ";
+const bare = new Set(["slug", "href", "type", "year", "dates", "date"]);
+
+function label<T>(value: T, key?: string): T {
+  if (typeof value === "string")
+    return (key && bare.has(key) ? value : syntheticLabel + value) as T;
+  if (Array.isArray(value)) return value.map((item) => label(item, key)) as T;
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [name, label(item, name)]),
+    ) as T;
+  return value;
+}
+
+const rawProfile = {
   roleLine:
     "Engineer working across distributed systems, platform reliability and the security of the tools other engineers depend on",
   intro:
@@ -18,11 +36,11 @@ export const syntheticProfile = {
     "Currently focused on making secure defaults the easiest path for teams who ship several times a day.",
 };
 
-export const syntheticContact = {
+const rawContact = {
   line: "Email is the best way to reach me about systems work, writing or a tool on this site. I read everything and reply within a week.",
 };
 
-export const syntheticExperience = [
+const rawExperience = [
   {
     slug: "role-4",
     title: "Principal engineer, platform reliability and developer security",
@@ -73,12 +91,12 @@ export const syntheticExperience = [
   },
 ];
 
-export const syntheticProjects = [
+const rawProjects = [
   {
     slug: "ledger-of-changes",
     title: "Ledger of Changes: a tamper-evident record of configuration",
     summary:
-      "An append-only audit trail for configuration changes across a fleet of services, built so that any edit to history is detectable by anyone holding an earlier checkpoint, without trusting the server that stores it.",
+      "An append-only audit trail for configuration changes, built so any edit to history is detectable by anyone holding an earlier checkpoint.",
     year: "2034–2035",
     role: "Sole engineer, from first sketch to production rollout",
     type: "software",
@@ -95,12 +113,21 @@ export const syntheticProjects = [
     ],
     outcome:
       "In this fictional account, the ledger ran for a year across forty services and caught two unrecorded manual edits during routine verification, both explained and corrected the same day.",
-    links: ["Source code", "Design notes and threat model"],
+    links: [
+      {
+        label: "Source code",
+        href: "https://example.com/synthetic/ledger-of-changes",
+      },
+      {
+        label: "Write-up",
+        href: "/writing/threat-models-for-small-teams/",
+      },
+    ],
     placeholder: false,
   },
   {
     slug: "quiet-hours",
-    title: "Quiet Hours",
+    title: "Quiet Hours: batching alerts so on-call can sleep",
     summary:
       "A small scheduling service that holds non-urgent alerts overnight and delivers them as one morning digest, so on-call engineers are woken only for pages that need a human now.",
     year: "2033",
@@ -117,13 +144,18 @@ export const syntheticProjects = [
     ],
     outcome:
       "Night pages fell by roughly two thirds in this fictional account, with no urgent alert delayed.",
-    links: ["Source code"],
+    links: [
+      {
+        label: "Source code",
+        href: "https://example.com/synthetic/quiet-hours",
+      },
+      { label: "Design notes", href: "/writing/boring-infrastructure/" },
+    ],
     placeholder: false,
   },
   {
     slug: "paper-trail",
-    title:
-      "Paper Trail: a study of how small teams document incidents, and why most reviews go unread",
+    title: "Paper Trail: how small teams document incidents",
     summary:
       "Research notes and a template for writing incident reviews that people actually read, drawn from forty fictional reviews of varying quality.",
     year: "2035",
@@ -133,31 +165,31 @@ export const syntheticProjects = [
   },
 ];
 
-export const syntheticWriting = [
+const rawWriting = [
   {
     slug: "threat-models-for-small-teams",
-    title:
-      "Threat modelling for teams of three: a lightweight way to ask what could go wrong before it does",
+    title: "Threat modelling for teams of three, in forty minutes",
     summary:
-      "Most threat modelling advice assumes a security team, a week of workshops and a diagram nobody updates. Small teams need something they can do in forty minutes on a Tuesday afternoon and repeat when the system changes.",
+      "Most threat modelling advice assumes a security team and a week of workshops. Small teams need something they can do in forty minutes and repeat.",
     date: "2035-03-14",
   },
   {
     slug: "boring-infrastructure",
     title: "In praise of boring infrastructure",
     summary:
-      "Why the most reliable systems I have seen were the least interesting ones to describe.",
+      "Why the most reliable systems I have seen were the least interesting ones to describe, and what that says about where engineering attention should go.",
     date: "2034-11-02",
   },
   {
     slug: "reading-logs",
     title: "Notes on reading logs like a detective",
-    summary: "Start with the last line.",
+    summary:
+      "Start with the last line, work backwards, and write down what you expected to see before you look. A short field guide to reading logs under pressure.",
     date: "2034-06-21",
   },
 ];
 
-export const syntheticArticle = {
+const rawArticle = {
   opening:
     "Every team already does some threat modelling. It happens in the moment someone says “what if the token leaks?” during a review, and in the pause before a change to the login flow is merged. The trouble is that it happens unevenly, depends on who is in the room, and leaves no record for the next person who changes the same code.",
   noted:
@@ -177,15 +209,24 @@ export const syntheticArticle = {
     "The four questions are adapted from a widely shared framing of threat modelling; this fictional article does not cite a specific source.",
 };
 
-export const syntheticAboutApproach = [
+const rawAboutApproach = [
   "I like problems where the failure modes are more interesting than the happy path. Most of my work has been on the systems around a product rather than the product itself: the pipelines that ship it, the guard rails that keep it safe and the tools people reach for at three in the morning.",
   "I try to make the safe choice the easy one. A rule that depends on everyone remembering it will eventually be forgotten, so I would rather encode it in a check, a template or a default, and spend the saved attention on the problems that genuinely need judgement.",
   "Outside the day job I write about what I learn and build small tools that run entirely in the browser. Both are ways of thinking in public, and both keep me honest about what I actually understand.",
 ];
 
-export const syntheticSecurityThinking = {
+const rawSecurityThinking = {
   intro:
     "Security is part of how I build things because the cheapest vulnerability to fix is the one that was never shipped, and most of them are prevented by ordinary engineering discipline rather than heroics.",
   outro:
     "The Experience page and the Writing section describe fictional security-relevant work in this synthetic build.",
 };
+
+export const syntheticProfile = label(rawProfile);
+export const syntheticContact = label(rawContact);
+export const syntheticExperience = label(rawExperience);
+export const syntheticProjects = label(rawProjects);
+export const syntheticWriting = label(rawWriting);
+export const syntheticArticle = label(rawArticle);
+export const syntheticAboutApproach = label(rawAboutApproach);
+export const syntheticSecurityThinking = label(rawSecurityThinking);
