@@ -50,7 +50,12 @@ The browser WOFF2 files are derived from the Latin downloads above using the loc
 | `hanken-grotesk-latin.woff2` | `8d8daa371b07d1d6a14648b73bccef3780fc9ea674799458143e50931725b5e9` |
 | `martian-mono-latin.woff2` | `55258b3aee4815ca385d5e93114030cfe0dfd6ef7697732a1cd9818c2c228c14` |
 
-The Open Graph renderer uses a build-only Hanken TrueType subset at weight 600, derived from the same Latin WOFF2 with fontTools 4.25.0 and limited to the letters in Callum Grey. SHA-256 `cd1e60968fdef892c3f9ed63cb4f492bcbd104d61c722a701085f4b6cd89c5a9`.
+The Open Graph renderer uses build-only TrueType instances, derived from the shipped Latin WOFF2 files above with fontTools 4.25.0 (`varLib.instancer`, saved unflavoured), because the renderer cannot read WOFF2. They keep the full Latin glyph set, so per-project cards (Cycle 03 item 13) can set any title and readout. They are never served to browsers.
+
+| File | Derivation | SHA-256 |
+| --- | --- | --- |
+| `src/app/assets/hanken-og.ttf` | Hanken Grotesk instanced at weight 600 | `141c66ea120c645e2b62b2080114472b4d742220779bffeb65e3b548046e3275` |
+| `src/app/assets/martian-og.ttf` | Martian Mono, already static (400, width 87.5%) | `110f29dc5a083b93ea5fb602a01c8166e0df8dc6a6170183426c56318260c7bd` |
 
 ## Cycle 02.5 project tooling
 

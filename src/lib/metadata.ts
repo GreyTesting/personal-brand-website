@@ -7,11 +7,16 @@ export function pageMetadata({
   description,
   href,
   placeholder = false,
+  image = {
+    href: "/opengraph-image.png",
+    alt: site.name + ", with a plotted line drawing",
+  },
 }: {
   title: string;
   description: string;
   href: string;
   placeholder?: boolean;
+  image?: { href: string; alt: string };
 }): Metadata {
   const pageTitle =
     (site.synthetic ? "[SYNTHETIC] " : "") +
@@ -32,10 +37,10 @@ export function pageMetadata({
       description,
       images: [
         {
-          url: new URL("/opengraph-image.png", site.origin),
+          url: new URL(image.href, site.origin),
           width: 1200,
           height: 630,
-          alt: site.name + ", with a plotted line drawing",
+          alt: image.alt,
         },
       ],
     },

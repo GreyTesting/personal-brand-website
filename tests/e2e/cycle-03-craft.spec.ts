@@ -69,6 +69,19 @@ test("F12: the mobile menu carries secondary links and the theme control", async
     expect(box.width).toBeGreaterThanOrEqual(44);
   }
   await expect(dialog.getByRole("radio")).toHaveCount(3);
+  // P01 (PR #19): the theme labels' text aligns with Security and Colophon.
+  const lefts = await dialog.evaluate((menu) => {
+    const textLeft = (element: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getClientRects()[0].left;
+    };
+    return [
+      textLeft(menu.querySelector('a[href="/security/"]')!),
+      textLeft(menu.querySelector(".theme-control label span")!),
+    ];
+  });
+  expect(Math.abs(lefts[0] - lefts[1])).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 
   // Choosing a theme in the menu keeps the footer control in step.
@@ -162,4 +175,35 @@ test("Next article sits 48px below the end-figure readout", async ({
         .getBoundingClientRect().bottom,
   );
   expect(Math.abs(gap - 48)).toBeLessThanOrEqual(2);
+});
+
+test("item 13: each project page shares a card drawn from its own figure", async ({
+  page,
+  request,
+}) => {
+  const bodies = new Set<string>();
+  for (const slug of ["ledger-of-changes", "quiet-hours", "paper-trail"]) {
+    const path = "/projects/" + slug + "/";
+    await page.goto(path);
+    const canonical = await page
+      .locator('link[rel="canonical"]')
+      .getAttribute("href");
+    const expected = new URL(path + "og.png", canonical!).href;
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      expected,
+    );
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+      "content",
+      new RegExp("“" + slug + "”"),
+    );
+    const response = await request.get(path + "og.png");
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toBe("image/png");
+    const png = await response.body();
+    expect(png.subarray(1, 4).toString()).toBe("PNG");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    bodies.add(png.toString("base64"));
+  }
+  expect(bodies.size).toBe(3);
 });
