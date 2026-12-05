@@ -22,22 +22,55 @@
 .about-intro {
   grid-column: 1 / 9;
 }
-.about-page > .plot {
-  grid-column: 10 / -1;
-  grid-row: span 2;
-}
+/* F11a: About text in cols 1–8; the owner's figure sits beside
+   "How the figures are made" in cols 10–16, top-aligned to its h2. The
+   right column above it stays empty. Nested lattices span the full width,
+   so their tracks match the page grid. */
 .about-body {
+  grid-column: 1 / -1;
+  row-gap: 0;
+}
+.about-body > *,
+.figure-method > :is(h2, .figure-method-text) {
   grid-column: 1 / 9;
+  max-inline-size: 68ch;
+}
+.about-body > .prose-section + .prose-section {
+  margin-block-start: var(--space-7);
+}
+.about-body > .figure-method {
+  grid-column: 1 / -1;
+  max-inline-size: none;
+}
+.figure-method > * {
+  margin-block-start: 0;
+}
+.figure-method {
+  grid-template-rows: auto 1fr;
+  row-gap: var(--space-4);
+  align-items: start;
+}
+.figure-method > .plot {
+  grid-column: 10 / -1;
+  grid-row: 1 / span 2;
+  margin-block-start: 0;
+}
+.figure-method-text > * + * {
+  margin-block-start: var(--space-4);
 }
 .about-body > .action-link {
+  justify-self: start;
   margin-block-start: var(--space-5);
 }
 
 .project-detail {
-  margin-block-start: var(--space-5);
+  margin-block-start: var(--space-3);
 }
 .project-detail > .breadcrumb {
-  margin-block: var(--space-6) var(--space-2);
+  margin-block-end: var(--space-2);
+}
+.project-detail > .plot {
+  margin-block-end: var(--space-4);
 }
 .project-opening {
   align-items: first baseline;
@@ -77,8 +110,14 @@
   border-block-start: 1px solid var(--rule);
   padding-block: var(--space-7) var(--section-gap);
 }
+/* F5c: a quiet close, not a call to action. */
 .contact-block h2 {
-  max-inline-size: 38ch;
+  max-inline-size: 34ch;
+  color: var(--ink);
+  font-size: var(--size-lede);
+  font-weight: var(--weight-label);
+  line-height: var(--lh-lede);
+  letter-spacing: normal;
 }
 .contact-block p {
   margin-block: var(--space-4) var(--space-2);
@@ -132,25 +171,22 @@
   }
 }
 
-@media (width >= 768px) {
-  .project-detail > .breadcrumb {
-    margin-block-start: var(--space-3);
-  }
-}
-
 @media (width < 1024px) {
   .text-column,
   .project-title,
   .fact-sheet,
   .project-prose .reading,
   .about-intro,
-  .about-body,
-  .about-page > .plot,
+  .about-body > *,
+  .figure-method > *,
   .article-heading,
   .article-body {
     grid-column: 1 / -1;
   }
-  .about-page > .plot {
+  .figure-method {
+    grid-template-rows: none;
+  }
+  .figure-method > .plot {
     grid-row: auto;
   }
   .about-body {

@@ -48,13 +48,13 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <article className="project-detail">
+        <Breadcrumb href={pages.projects.href}>Projects</Breadcrumb>
         <PlotFigure
           plot={plotFromSeed(project.slug)}
           kind="detail"
           title={project.title}
           animate
         />
-        <Breadcrumb href={pages.projects.href}>Projects</Breadcrumb>
         <div className="project-opening lattice">
           <div className="project-title flow">
             <h1>

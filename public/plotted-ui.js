@@ -143,6 +143,12 @@
       const ys = markers.map(
         (marker) => marker.getBoundingClientRect().top - frame.top,
       );
+      // Separator rules: the top edge of every entry after the first.
+      const rules = markers.map(
+        (marker) =>
+          marker.closest(".experience-entry").getBoundingClientRect().top -
+          frame.top,
+      );
       if (ys.length < 2) return;
       const dot = markers[0]
         .querySelector(".sequence-dot")
@@ -154,7 +160,8 @@
       const chamfers = " l" + step + " " + step + " v4 l" + -step + " " + step;
       let route = "M" + x + " " + ys[0];
       for (let index = 1; index < ys.length; index++) {
-        const y = (ys[index - 1] + ys[index]) / 2 - step - 2;
+        // Centre the step (height 2 * step + 4) on the rule between entries.
+        const y = rules[index] - step - 2;
         route += " V" + y + chamfers + " V" + ys[index];
       }
       path.setAttribute("d", route);

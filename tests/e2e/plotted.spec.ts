@@ -84,7 +84,8 @@ test("keeps the canonical figure and positions it according to the viewport", as
     const plotted = await box(page, ".plot--detail .plot-drawing");
     const readout = await box(page, ".plot--detail .plot-readout");
     const title = await box(page, "h1");
-    expect(plotted.height).toBeCloseTo(Math.min(height * 0.62, 640), 0);
+    // Cycle 03 brief §2.2: the cap is min(56svh, 600px).
+    expect(plotted.height).toBeCloseTo(Math.min(height * 0.56, 600), 0);
     expect(plotted.x).toBeCloseTo(readout.x, 0);
     expect(plotted.width).toBeLessThan(readout.width);
     expect(title.y + title.height).toBeLessThan(height);
@@ -278,8 +279,8 @@ test("aligns project facts and the experience sequence to title baselines", asyn
   await page.setViewportSize({ width: 360, height: 900 });
   const mobileOrder = await Promise.all(
     [
-      ".plot--detail",
       ".breadcrumb",
+      ".plot--detail",
       "h1",
       ".project-title .lede",
       ".fact-sheet",
