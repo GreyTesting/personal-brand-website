@@ -203,6 +203,18 @@ A reference implementation of these rules (P01, scratch Python) passed **2,006 o
 - **Lattice ticks:** `--lattice`. At every scale, draw each fourth point on both axes as a 7 × 7px cross with 1px strokes. Draw the other points as dots 2px in diameter. Lattice ticks appear only within figures.
 - **Detail size:** from 768px up, cap the drawing height at `min(56svh, 600px)`, so the project title is in the first viewport at 1280×800. Preserve its canonical path and aspect ratio.
 - **No other marks.** No arrows, labels on the drawing, colour fills or component symbols.
+- **One exception: the About construction view** (D-034; `docs/brand/f11b-construction.md`). Only the `callum-grey` figure on About is drawn as a working drawing, always on. Every other figure, including the same figure on Home, follows the rules above unchanged. Like every figure, it stays within the text column at every width. It adds only these marks:
+  - **Run joints:** a 5 × 5px open square at each vertex where one run ends and the next begins, in `--figure`, 1px, non-scaling.
+  - **Run numbers** `1`…`n` beside every run, in Martian `--size-data`, `--ink-2`. They number chamfers too. Every run is numbered from 768px up, with at least 4px clearance from the route, other labels and lattice ticks. Below 768px they are hidden.
+  - **"pen down" and "pen up"** beside the existing dots, in Hanken `--size-small`, `--ink-2`.
+  - **The frame:** a 1px rectangle in `--figure` at the lattice edge, so the one-cell gap to the route shows the R1 margin.
+  - **A construction readout** on the same rule, under the normal readout, in two deliberate lines (§7.5): `attempt a of 400 · bounding box w × h` / `n runs: s straight, c chamfers, k cuts`. Where the column can't fit the second line, it uses the narrow form: four lines, `attempt a of 400` / `bounding box w × h` / `n runs:` / `s straight, c chamfers, k cuts`. In that form no line ends in a separator and no phrase is split.
+
+  **Rules for the exception:**
+  - It adds no new colours, fills or arrows, and the route in `--ink` stays the dominant mark.
+  - The marks are `aria-hidden`. The visible list "How this figure was built" carries the same facts in words.
+  - All values come from `explainPlot()` at build time.
+  - Nothing animates. The marks appear once plotting settles, or at first paint with reduced motion.
 - **Accessibility:** inline SVG with `role="img"` and `aria-label="Plotted figure generated from the name {title}"`.
 
 ### 7.4 Sequence figure (Experience)
