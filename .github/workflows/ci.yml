@@ -71,10 +71,10 @@ jobs:
       - run: npm run build
       - run: npm ci --ignore-scripts --prefix tools/lhci
       - run: npm audit --prefix tools/lhci --audit-level=high
-      - run: npx playwright install --with-deps chromium
       - name: Measure the static preview
         run: |
-          export CHROME_PATH="$(node -p 'require("@playwright/test").chromium.executablePath()')"
+          export CHROME_PATH="$(command -v google-chrome)"
+          "$CHROME_PATH" --version
           tools/lhci/node_modules/.bin/lhci autorun --config=tools/lhci/lighthouserc.json
       - name: Retain filesystem reports
         if: always()
