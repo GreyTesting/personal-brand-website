@@ -98,8 +98,15 @@
   content: "";
   inset: 0;
 }
-.row-link:hover:not(:has([data-placeholder])) {
+/* F7 (P01 PR #28): hover is an underline only, so the title keeps --ink;
+   --accent is for the press. A placeholder title is a link's text, so it
+   takes the link's states too (DESIGN §5 Placeholder). */
+.row-link:hover {
+  color: inherit;
   text-decoration: underline;
+}
+.row-link:active {
+  color: var(--accent);
 }
 .row-link:focus-visible {
   outline: none;
@@ -132,6 +139,18 @@
 }
 .tool-preview > .token-output {
   grid-column: 9 / -1;
+}
+/* N2 (P01 C04): on Home the notes annotate the decoded token quietly:
+   same words as the tool page, small, --ink-2, and no --error. */
+.tool-preview .token-notes li {
+  font-size: var(--size-small);
+  color: var(--ink-2);
+}
+.tool-preview .token-notes .token-note-label {
+  color: var(--ink-2);
+}
+.tool-preview .token-notes code {
+  font-size: 0.9em;
 }
 .tool-preview .action-link {
   margin-block-start: var(--space-2);

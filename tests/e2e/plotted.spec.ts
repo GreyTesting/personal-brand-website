@@ -84,10 +84,11 @@ test("keeps the canonical figure and positions it according to the viewport", as
     const plotted = await box(page, ".plot--detail .plot-drawing");
     const readout = await box(page, ".plot--detail .plot-readout");
     const title = await box(page, "h1");
-    // Cycle 03 brief §2.2: the cap is min(56svh, 600px).
-    expect(plotted.height).toBeCloseTo(Math.min(height * 0.56, 600), 0);
+    // Cycle 04 N4: the cap is min(52svh, 600px). N3: the readout rule
+    // measures the figure (§7.5), not the column.
+    expect(plotted.height).toBeCloseTo(Math.min(height * 0.52, 600), 0);
     expect(plotted.x).toBeCloseTo(readout.x, 0);
-    expect(plotted.width).toBeLessThan(readout.width);
+    expect(plotted.width).toBeCloseTo(readout.width, 0);
     expect(title.y + title.height).toBeLessThan(height);
     await expect(detailRoute).toHaveAttribute("d", detailPath!);
   }

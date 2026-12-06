@@ -66,6 +66,7 @@ export default function Home() {
             deviceClock
             prefix="preview"
             heading="h3"
+            notesLast
           />
         </div>
       </section>

@@ -131,7 +131,10 @@ export function PlotFigure({
       <figcaption className="plot-readout data" aria-hidden="true">
         <span className="readout-seed">seed {effectiveSeed}</span>
         <span className="readout-measure">
-          <span>{points.length - 1} segments</span> ·{" "}
+          {/* Number–unit groups never split; the separator never ends a
+              line (§7.5): it is glued to the measure after it. */}
+          <span>{points.length - 1}&nbsp;segments</span>{" "}
+          <span className="readout-separator">·&nbsp;</span>
           <span>length {length.toFixed(1)}&nbsp;u</span>
         </span>
         {readout}

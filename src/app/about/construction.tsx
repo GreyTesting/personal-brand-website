@@ -9,6 +9,25 @@ function percent(value: number, extent: number) {
   return ((100 * value) / extent).toFixed(6) + "%";
 }
 
+// DESIGN §7.3: a stacked pen label ("pen" / "down") is right- or
+// left-aligned to its dot. Its lines align on the edge of the placed box
+// nearest the dot (0.58em per character, as in construction-labels.ts).
+function stackAlign(text: string, offsetX: number) {
+  if (!text.includes("\n") || offsetX === 0) return "middle";
+  return offsetX < 0 ? "end" : "start";
+}
+
+function stackX(text: string, offsetX: number) {
+  const halfWidth =
+    (Math.max(...text.split("\n").map((line) => line.length)) * 0.58) / 2;
+  const align = stackAlign(text, offsetX);
+  return align === "end"
+    ? offsetX + halfWidth
+    : align === "start"
+      ? offsetX - halfWidth
+      : offsetX;
+}
+
 function ConstructionMarks() {
   const { columns, rows, joints } = plot;
   const x = (value: number) => percent(value + 0.5, columns + 1);
@@ -63,14 +82,14 @@ function ConstructionMarks() {
                   className={numeric ? "data" : "small"}
                   x={offset[0].toFixed(4) + "em"}
                   y={offset[1].toFixed(4) + "em"}
-                  textAnchor="middle"
+                  textAnchor={stackAlign(text, offset[0])}
                   dominantBaseline="central"
                 >
                   {text.includes("\n")
                     ? text.split("\n").map((line, row, lines) => (
                         <tspan
                           key={row}
-                          x={offset[0].toFixed(4) + "em"}
+                          x={stackX(text, offset[0]).toFixed(4) + "em"}
                           y={
                             (
                               offset[1] +
@@ -105,7 +124,9 @@ const {
 } = plot;
 const runCount = runs.length + " runs";
 const attemptCount = attempt + " of " + attemptLimit;
-const boundsSize = bounds.width + " × " + bounds.height;
+// §7.5: the readout's number–unit groups never split.
+const readoutAttempt = attempt + "\u00a0of\u00a0" + attemptLimit;
+const readoutBounds = bounds.width + "\u00a0×\u00a0" + bounds.height;
 const chamfers = runs
   .filter(({ type }) => type === "chamfer")
   .map(({ number }) => number);
@@ -147,16 +168,16 @@ export function AboutConstruction() {
             {/* Two lines when they fit; otherwise four, with no separators
                 (DESIGN §7.3, P01 PR #24 C1). */}
             <div className="construction-readout-line">
-              <span>attempt {attemptCount}</span>
+              <span>attempt {readoutAttempt}</span>
               <span className="construction-separator">·</span>
-              <span>bounding box {boundsSize}</span>
+              <span>bounding box {readoutBounds}</span>
             </div>
             <div className="construction-readout-line">
-              <span>{runCount}:</span>
+              <span>{runs.length}&nbsp;runs:</span>
               <span>
-                {counts.straight} straight, {counts.chamfer}{" "}
-                {counts.chamfer === 1 ? "chamfer" : "chamfers"}, {counts.cut}{" "}
-                {counts.cut === 1 ? "cut" : "cuts"}
+                {counts.straight}&nbsp;straight, {counts.chamfer}&nbsp;
+                {counts.chamfer === 1 ? "chamfer" : "chamfers"}, {counts.cut}
+                &nbsp;{counts.cut === 1 ? "cut" : "cuts"}
               </span>
             </div>
           </div>

@@ -60,12 +60,66 @@
 .readout-measure > span {
   white-space: nowrap;
 }
-.readout-measure::before {
-  content: " · ";
+/* §7.5 enlarged text (P01 C04): an item wraps inside itself, between
+   words, only when it alone is wider than its column. As an inline block
+   it stays one unbreakable item on the line at 100% text. */
+.readout-seed,
+.readout-measure {
+  display: inline-block;
+  max-inline-size: 100%;
+  white-space: normal;
 }
+/* The " · " between seed and measure sits outside the flow: the seed
+   leaves a 3ch gap (three Martian advances, as " · ") and the dot is drawn
+   in its middle. If the measure wraps to a new line, its dot falls left of
+   the readout and is clipped, so no line starts or ends with a separator
+   (§7.5). On one line the pixels are as before. */
+.plot-readout {
+  overflow-x: clip;
+}
+.readout-seed {
+  margin-inline-end: 3ch;
+}
+.readout-measure {
+  position: relative;
+}
+.readout-measure::before {
+  content: "·";
+  position: absolute;
+  inset-inline-start: -2ch;
+}
+/* Containers for the readout's narrow form (§7.5). A query can't sit on the
+   readout itself (its width is max(figure, text)), so it sits on figures
+   with a definite width, row figure columns (rows.css) and main. */
+main,
+.plot:is(.plot--hero, .plot--detail) {
+  container-type: inline-size;
+}
+/* Narrow form: when the column can't fit "n segments · length l u", the
+   two measures stack and the separator hides. In rem, so it follows text
+   size: 15rem is the longest measure (28 characters of Martian at
+   --size-data). At 100% text every readout column is wider. */
+@container (inline-size < 15rem) {
+  .readout-measure {
+    display: block;
+  }
+  .readout-measure > span {
+    display: block;
+  }
+  .readout-seed {
+    margin-inline-end: 0;
+  }
+  .readout-measure::before,
+  .readout-measure > .readout-separator {
+    display: none;
+  }
+}
+
+/* N3/N4 (P01 C04): from 768px the detail figure is as wide as its capped
+   drawing, so its readout rule measures the figure (§7.5), not the column. */
 @media (width >= 768px) {
-  .plot--detail .plot-drawing {
-    inline-size: min(100%, calc(min(56svh, 600px) * 13 / 9));
+  .plot--detail {
+    inline-size: min(100%, calc(min(52svh, 600px) * 13 / 9));
   }
 }
 
@@ -85,16 +139,17 @@
   }
 }
 
-/* Seed, then "n segments · length": the deliberate two-line form. It is
-   used below 480px and, for row figures, when the figure column is
-   narrower than a one-line readout (27rem covers the longest seeds). */
-@container (inline-size < 27rem) {
-  .plot--row .readout-measure {
-    display: block;
-  }
-  .plot--row .readout-measure::before {
-    content: none;
-  }
+/* Seed, then "n segments · length": the deliberate two-line form. Row
+   figures always use it, so the rule measures the drawing (N5, §7.5);
+   other figures use it below 480px. */
+.plot--row .readout-measure {
+  display: block;
+}
+.plot--row .readout-measure::before {
+  content: none;
+}
+.plot--row .readout-seed {
+  margin-inline-end: 0;
 }
 
 @media (width < 480px) {
@@ -103,6 +158,9 @@
   }
   .readout-measure::before {
     content: none;
+  }
+  .readout-seed {
+    margin-inline-end: 0;
   }
 }
 
