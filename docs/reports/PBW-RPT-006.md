@@ -71,3 +71,17 @@ The P01 decisions are in `docs/reports/cycle-04/p01-decisions.md`.
 
 ## 7. Proposed Cycle 05
 Start real-content integration page by page as content arrives, with P01 gates. Then deploy a hosted preview (after the hosting decision), run the pre-launch review (P04 plus cross-provider), complete the trademark check, and align the 41ch nit.
+
+## Addendum (2026-12-06): owner decisions after this report
+- **D-037: hosting is Cloudflare Pages (free plan).** Preparation is merged in PR #29 (Ember):
+  - On Cloudflare, the site names its own `*.pages.dev` address, never `callumgrey.dev`.
+  - Non-launch builds send `X-Robots-Tag: noindex`.
+  - `docs/DEPLOY.md` holds the owner's setup guide.
+  - Reviews: P04 Lantern approved at b846e24 (L1, L2 and the nits closed); P03X Keel approved the code at 547941e.
+- **D-038:** Kestrel's Material ideas are declined.
+- **D-039: deployment is on hold at the owner's request.** No Cloudflare project exists and nothing is deployed. No domain will be bought (D-036). The setup in `docs/DEPLOY.md` waits for the owner's go. Until then the pre-launch review cannot run on a hosted preview.
+
+**Remaining before Gate B:**
+- the owner's content (`docs/brand/content-requirements.md`);
+- the owner's go to deploy the free `*.pages.dev` preview;
+- then the pre-launch review and the trademark check (D-027).

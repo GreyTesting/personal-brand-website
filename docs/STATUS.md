@@ -1,6 +1,6 @@
 # Status
 
-**Cycle:** 04 complete; Cloudflare Pages prep merged (#29, D-037); awaiting owner Cloudflare setup (docs/DEPLOY.md) and content · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-006](reports/PBW-RPT-006.md)
+**Cycle:** 04 complete (PBW-RPT-006 + addendum); deployment on hold (D-039); Gate B awaits owner content · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-006](reports/PBW-RPT-006.md)
 
 | Workstream | Owner | State |
 |---|---|---|
