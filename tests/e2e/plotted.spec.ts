@@ -688,6 +688,32 @@ for (const [name, path, width, height] of [
   });
 }
 
+test("prints a figure that is still waiting below the fold", async ({
+  page,
+}) => {
+  // P04 PR #27 L1: the screen hold must not hide the route on paper.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about/");
+  await page.waitForTimeout(3000);
+  expect(await pending(page)).toBe(true);
+  await page.emulateMedia({ media: "print" });
+  for (const selector of [
+    "[data-plot-motion] .plot-route",
+    "[data-plot-motion] .plot-pen",
+    "[data-plot-motion] .construction-frame",
+    "[data-plot-motion] .construction-marks",
+  ])
+    await expect(page.locator(selector).first()).toHaveCSS(
+      "visibility",
+      "visible",
+    );
+  await page.emulateMedia({ media: "screen" });
+  await expect(page.locator("[data-plot-motion] .plot-route")).toHaveCSS(
+    "visibility",
+    "hidden",
+  );
+});
+
 test("never un-draws a figure that the failsafe has already shown", async ({
   page,
 }) => {
