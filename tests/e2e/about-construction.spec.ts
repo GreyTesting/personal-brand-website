@@ -6,7 +6,7 @@ test.beforeEach(() => {
   test.skip(test.info().project.name !== "chromium-1280", "Sets viewports.");
 });
 
-for (const width of [360, 390, 768, 1024, 1280, 1440]) {
+for (const width of [320, 360, 390, 768, 1024, 1280, 1440]) {
   test(`the About figure is a numbered working drawing at ${width}px`, async ({
     page,
   }) => {
@@ -103,7 +103,7 @@ for (const width of [360, 390, 768, 1024, 1280, 1440]) {
     // P01 PR #24: no stray separators, pens inside the drawing, and the
     // drawing within the text column.
     // Two lines where the column fits them, else the four-line narrow form.
-    expect(result.readoutLines.length).toBe(width === 360 ? 4 : 2);
+    expect(result.readoutLines.length).toBe(width <= 360 ? 4 : 2);
     for (const line of result.readoutLines)
       expect(line, line).not.toMatch(/[·,]$/);
     expect(result.pens).toBe(2);

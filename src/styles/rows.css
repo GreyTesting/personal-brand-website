@@ -133,6 +133,15 @@
 .tool-preview > .token-output {
   grid-column: 9 / -1;
 }
+/* N2 (P01 C04): on Home the notes annotate the decoded token quietly:
+   same words as the tool page, small, --ink-2, and no --error. */
+.tool-preview .token-notes li {
+  font-size: var(--size-small);
+  color: var(--ink-2);
+}
+.tool-preview .token-notes .token-note-label {
+  color: var(--ink-2);
+}
 .tool-preview .action-link {
   margin-block-start: var(--space-2);
 }

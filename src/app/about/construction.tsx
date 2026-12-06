@@ -9,6 +9,25 @@ function percent(value: number, extent: number) {
   return ((100 * value) / extent).toFixed(6) + "%";
 }
 
+// DESIGN §7.3: a stacked pen label ("pen" / "down") is right- or
+// left-aligned to its dot. Its lines align on the edge of the placed box
+// nearest the dot (0.58em per character, as in construction-labels.ts).
+function stackAlign(text: string, offsetX: number) {
+  if (!text.includes("\n") || offsetX === 0) return "middle";
+  return offsetX < 0 ? "end" : "start";
+}
+
+function stackX(text: string, offsetX: number) {
+  const halfWidth =
+    (Math.max(...text.split("\n").map((line) => line.length)) * 0.58) / 2;
+  const align = stackAlign(text, offsetX);
+  return align === "end"
+    ? offsetX + halfWidth
+    : align === "start"
+      ? offsetX - halfWidth
+      : offsetX;
+}
+
 function ConstructionMarks() {
   const { columns, rows, joints } = plot;
   const x = (value: number) => percent(value + 0.5, columns + 1);
@@ -63,14 +82,14 @@ function ConstructionMarks() {
                   className={numeric ? "data" : "small"}
                   x={offset[0].toFixed(4) + "em"}
                   y={offset[1].toFixed(4) + "em"}
-                  textAnchor="middle"
+                  textAnchor={stackAlign(text, offset[0])}
                   dominantBaseline="central"
                 >
                   {text.includes("\n")
                     ? text.split("\n").map((line, row, lines) => (
                         <tspan
                           key={row}
-                          x={offset[0].toFixed(4) + "em"}
+                          x={stackX(text, offset[0]).toFixed(4) + "em"}
                           y={
                             (
                               offset[1] +

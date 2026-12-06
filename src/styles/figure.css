@@ -70,11 +70,15 @@
   white-space: normal;
 }
 .readout-measure::before {
-  content: " · ";
+  /* A no-break space: a leading space would collapse at the start of the
+     inline block. Martian gives both the same advance. */
+  content: "\a0· ";
 }
+/* N3/N4 (P01 C04): from 768px the detail figure is as wide as its capped
+   drawing, so its readout rule measures the figure (§7.5), not the column. */
 @media (width >= 768px) {
-  .plot--detail .plot-drawing {
-    inline-size: min(100%, calc(min(56svh, 600px) * 13 / 9));
+  .plot--detail {
+    inline-size: min(100%, calc(min(52svh, 600px) * 13 / 9));
   }
 }
 
@@ -94,16 +98,14 @@
   }
 }
 
-/* Seed, then "n segments · length": the deliberate two-line form. It is
-   used below 480px and, for row figures, when the figure column is
-   narrower than a one-line readout (27rem covers the longest seeds). */
-@container (inline-size < 27rem) {
-  .plot--row .readout-measure {
-    display: block;
-  }
-  .plot--row .readout-measure::before {
-    content: none;
-  }
+/* Seed, then "n segments · length": the deliberate two-line form. Row
+   figures always use it, so the rule measures the drawing (N5, §7.5);
+   other figures use it below 480px. */
+.plot--row .readout-measure {
+  display: block;
+}
+.plot--row .readout-measure::before {
+  content: none;
 }
 
 @media (width < 480px) {

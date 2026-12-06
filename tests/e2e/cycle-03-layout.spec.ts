@@ -245,13 +245,8 @@ test("F10: readout rules measure max(figure, readout) and stay on one line from 
             ruleLeft: rule.left,
             figureLeft: svg.left,
             lines: tops.length,
-            // Row figure columns narrower than 27rem use the deliberate
-            // two-line readout rather than overflowing (reported to P01).
-            maxLines:
-              figure.parentElement!.classList.contains("row-figure") &&
-              figure.parentElement!.getBoundingClientRect().width < 432
-                ? 2
-                : 1,
+            // Cycle 04 N5: row readouts always use the two-line form.
+            maxLines: figure.classList.contains("plot--row") ? 2 : 1,
           };
         }),
       );

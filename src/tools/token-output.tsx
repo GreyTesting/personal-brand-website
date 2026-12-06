@@ -15,6 +15,7 @@ export function TokenOutput({
   deviceClock,
   prefix,
   heading: Heading = "h2",
+  notesLast = false,
 }: {
   result: DecodedToken;
   /** When the token was decoded, in milliseconds. */
@@ -22,18 +23,23 @@ export function TokenOutput({
   deviceClock?: boolean;
   prefix: string;
   heading?: "h2" | "h3";
+  /** Home preview (N2): the decoded token leads and the notes follow it. */
+  notesLast?: boolean;
 }) {
+  const notes = (
+    <TokenNotes
+      result={result}
+      at={at}
+      deviceClock={deviceClock}
+      prefix={prefix}
+      heading={Heading}
+    />
+  );
   const issued = tokenDate(result.claims.iat);
   const expires = tokenDate(result.claims.exp);
   return (
     <div className="token-output">
-      <TokenNotes
-        result={result}
-        at={at}
-        deviceClock={deviceClock}
-        prefix={prefix}
-        heading={Heading}
-      />
+      {!notesLast && notes}
       <section aria-labelledby={prefix + "-header"}>
         <Heading id={prefix + "-header"}>Header</Heading>
         <pre
@@ -74,6 +80,7 @@ export function TokenOutput({
           </dl>
         )}
       </section>
+      {notesLast && notes}
     </div>
   );
 }
