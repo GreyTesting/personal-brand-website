@@ -36,3 +36,11 @@ Each was evaluated over up to three rounds against curated references and the re
 
 ## Status
 Gate A2 is awaiting owner decisions. Still in force: no merge of a new direction to `main`, no deployment (D-039), no domain purchase (D-036), and Gate B closed.
+
+## Addendum: Direction D (D-042)
+The owner remained undecided between A, B and C and authorised one focused extra direction, **D "Contemporary Professional"**: premium, contemporary, human-centred, with the owner as the subject.
+- Built by a new designer from a Creative Director board and seven references.
+- Three hero explorations, an evaluator's pick, two refinement rounds, then a Home and Experience page at desktop and mobile.
+- The evaluator's neutral side-by-side of A–D recommends D as the base, with two borrowed devices restyled in D's system (one from B, one from C).
+
+All four directions await the owner's choice at Gate A2. Concept work stays private (D-041).
