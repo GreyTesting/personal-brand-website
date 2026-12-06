@@ -1,5 +1,7 @@
 # Design system: "Plotted"
 
+> **SUPERSEDED AS CREATIVE DIRECTION (D-040, 2026-12-06).** The owner rejected "Plotted". §1–§7 and the aesthetic parts of §9–§11 (figures, lattice, readouts, marks, palette, typography, tokens, page compositions, rationale) are no longer requirements, and Gate A2 concept work must not reuse or rename them. §8 (accessibility) and the engineering, security, performance and reduced-motion requirements stay binding. This file describes the current `main` build, kept at tag `plotted-baseline-2026-12-06`, until a Gate A2 direction replaces it.
+
 > **Normative.** Gate A chose Concept B "Plotted" (D-018). This file is the design system for the site. "Must" and "never" are requirements; "should" is a strong default that needs a written reason to break. Where this file and `docs/brand/briefs/concept-b.md` disagree, **this file wins** (D-022). P01 owns this file; changes go through a PR reviewed by M00.
 >
 > Changes from the prototype, in priority order: [`brand/cycle-02-brief.md`](brand/cycle-02-brief.md). Background: [`brand/positioning.md`](brand/positioning.md), [`brand/information-architecture.md`](brand/information-architecture.md), [`brand/skills-evaluation.md`](brand/skills-evaluation.md), [`reports/gate-a/summary.md`](reports/gate-a/summary.md).
