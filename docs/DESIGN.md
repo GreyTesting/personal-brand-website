@@ -135,7 +135,7 @@ Every interactive component must have the states listed in its row. "Focus" alwa
 | **Token notes** (Token inspector) | "Notes" list of the conditions that apply, with the owner-confirmed wording (D-035; cycle-03-brief §3) | **Tool page:** above "Header"; "Unsecured." and "Expired." labels at weight 600 in `--error`. **Home preview:** the same words, but quiet. The list comes after the Header and Payload panels, in `--size-small` and `--ink-2`; every label is weight 600 in `--ink-2`, with no `--error` on Home |
 | **Sidenote** (articles) | Desktop (≥ 1024px): margin column aligned to its reference's line; the matching footnote is removed from layout and the accessibility tree. Below 1024px: no sidenote; the footnote is the note, linked both ways | Works without JavaScript: the reference links natively to whichever note is shown; focus ring on the note |
 | **Contact block** | `h2` sentence (not a link) set at `--size-lede`, weight 500, `--ink`, max 34ch: a quiet close, not a call to action; then the email as a separate text link labelled with the address, then "Contact details" | See cycle-02-brief §E and cycle-03-brief §2.6 |
-| **Placeholder text** | Rendered as plain text exactly as written, with `data-placeholder` | **No underline, dotted or otherwise.** Placeholders must never look like links |
+| **Placeholder text** | Rendered as plain text exactly as written, with `data-placeholder` | **No underline, dotted or otherwise.** Placeholders must never look like links. The one exception is a placeholder that *is* a link's text (for example a row title): it takes that link's states |
 | **Footer** | Nav repeated; Security, Colophon, profiles; theme control; B1 + "© Callum Grey, {year}" | All links ≥ 44px hit area; current page marked as in the header |
 
 ## 6. Layout grammar by page type
@@ -229,7 +229,8 @@ A reference implementation of these rules (P01, scratch Python) passed **2,006 o
 - Placed below the figure on a 1px `--rule` line, starting at the figure's left edge. **The rule measures what it annotates:** its width is `max(figure width, readout text width)`, never the column width.
 - Each of the three items is `white-space: nowrap`. The readout is one line when its column fits it. Otherwise, at any width, it uses the deliberate two-line form: the seed, then "n segments · length". It never leaves a lone item on a line.
 - **Row figures always use the two-line form**, at every width, so the rule measures the drawing and reads as its dimension line. One line remains for the hero, detail, end and About figures when their column fits.
-- **Enlarged text (WCAG 1.4.4 and 1.4.10):** when a single item is wider than its column, it may wrap inside itself, between words. That is the only case where `nowrap` yields.
+- **Enlarged text (WCAG 1.4.4 and 1.4.10):** when a single item is wider than its column, it may wrap inside itself, but only after a comma or between number–unit groups. `13 segments`, `51.8 u`, `11 × 7` and `1 of 400` are joined with no-break spaces. That is the only case where `nowrap` yields.
+- **Narrow form:** a separator `·` never ends a line. When the column can't fit `n segments · length l u`, the two measures stack with the separator hidden, as in the construction readout. Use container queries in `ch`, so the narrow form also follows text size.
 
 ### 7.6 Plotting motion
 - Applies to Home, Project detail and About only. Row, end and sequence figures are always static.
