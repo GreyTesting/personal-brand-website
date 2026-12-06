@@ -230,7 +230,7 @@ A reference implementation of these rules (P01, scratch Python) passed **2,006 o
 - Each of the three items is `white-space: nowrap`. The readout is one line when its column fits it. Otherwise, at any width, it uses the deliberate two-line form: the seed, then "n segments · length". It never leaves a lone item on a line.
 - **Row figures always use the two-line form**, at every width, so the rule measures the drawing and reads as its dimension line. One line remains for the hero, detail, end and About figures when their column fits.
 - **Enlarged text (WCAG 1.4.4 and 1.4.10):** when a single item is wider than its column, it may wrap inside itself, but only after a comma or between number–unit groups. `13 segments`, `51.8 u`, `11 × 7` and `1 of 400` are joined with no-break spaces. That is the only case where `nowrap` yields.
-- **Narrow form:** a separator `·` never ends a line. When the column can't fit `n segments · length l u`, the two measures stack with the separator hidden, as in the construction readout. Use container queries in `ch`, so the narrow form also follows text size.
+- **Narrow form:** a separator `·` never ends a line. When the column can't fit `n segments · length l u`, the two measures stack with the separator hidden, as in the construction readout. Use a container query in `rem` (about 15rem, which fits the longest measure in Martian at `--size-data`), so the narrow form also follows text size. Not `ch`, which would resolve against the container's Hanken font.
 
 ### 7.6 Plotting motion
 - Applies to Home, Project detail and About only. Row, end and sequence figures are always static.
