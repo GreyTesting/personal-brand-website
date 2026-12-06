@@ -1,6 +1,6 @@
 # Status
 
-**Cycle:** 04.5 at Gate A2: four directions (A–D) ready for owner selection (PBW-RPT-007 + addendum, D-042) · **Overall:** On track · **Gate A:** reopened as Gate A2 (D-040; Plotted D-018 superseded) · **Latest report:** [PBW-RPT-007](reports/PBW-RPT-007.md)
+**Cycle:** 04.5 Creative Discovery (D-043): engineering paused; visual concept batches in progress; Gate A2 open · **Overall:** On track · **Gate A:** reopened as Gate A2 (D-040; Plotted D-018 superseded) · **Latest report:** [PBW-RPT-007](reports/PBW-RPT-007.md)
 
 | Workstream | Owner | State |
 |---|---|---|
