@@ -872,30 +872,44 @@ test("contains scrolling inside the open mobile menu", async ({ page }) => {
   );
 });
 
-test("loads the readout typeface on page load, not when a readout scrolls into view", async ({
-  page,
-}) => {
-  // Cycle 04 N6: the About readout sits below the fold at 1280×800.
-  await page.setViewportSize({ width: 1280, height: 800 });
-  const fonts: number[] = [];
-  page.on("request", (request) => {
-    if (request.url().endsWith("/fonts/martian-mono-latin.woff2"))
-      fonts.push(Date.now());
-  });
-  await page.goto("/about/", { waitUntil: "load" });
-  expect((await box(page, "main .data")).y).toBeGreaterThan(800);
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        Array.from(document.fonts).some(
-          (face) => face.family === "Martian Mono" && face.status === "loaded",
-        ),
-      ),
-    )
-    .toBe(true);
-  expect(fonts).toHaveLength(1);
-  // Nothing about the readout's typeface changes when the reader arrives.
-  await page.locator("main .data").first().scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  expect(fonts).toHaveLength(1);
-});
+// Cycle 04 N6: a readout below the fold (the Home hero on a landscape phone,
+// About at 1280×800) has its typeface before the reader arrives. About's
+// construction labels already triggered the old intersection fetch early, so
+// the Home case is the one that proves the change.
+for (const [path, width, height] of [
+  ["/", 844, 390],
+  ["/about/", 1280, 800],
+] as const) {
+  test(
+    "loads the readout typeface on page load at " +
+      path +
+      " " +
+      width +
+      "×" +
+      height,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const fonts: string[] = [];
+      page.on("request", (request) => {
+        if (request.url().endsWith("/fonts/martian-mono-latin.woff2"))
+          fonts.push(request.url());
+      });
+      await page.goto(path, { waitUntil: "load" });
+      expect((await box(page, "main .plot-readout")).y).toBeGreaterThan(height);
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            Array.from(document.fonts).some(
+              (face) =>
+                face.family === "Martian Mono" && face.status === "loaded",
+            ),
+          ),
+        )
+        .toBe(true);
+      expect(fonts).toHaveLength(1);
+      await page.locator("main .plot-readout").first().scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      expect(fonts).toHaveLength(1);
+    },
+  );
+}
