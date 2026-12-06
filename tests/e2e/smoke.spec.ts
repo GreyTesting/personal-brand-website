@@ -173,6 +173,9 @@ for (const colorScheme of ["dark", "light"] as const) {
           "strict-transport-security": "max-age=31536000",
           "x-content-type-options": "nosniff",
           "x-frame-options": "DENY",
+          // The preview export is not indexable: belt and braces for the
+          // robots meta tag (scripts/harden-export.mjs).
+          "x-robots-tag": "noindex",
         });
         expect(response?.headers()["cache-control"]).toBeUndefined();
         const scriptsInHtml = await page

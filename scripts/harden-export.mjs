@@ -110,8 +110,28 @@ await Promise.all(
 
 await writeLegacyWritingPages(output, htmlFiles);
 
+// Belt and braces: a build that is not indexable also sends noindex as a
+// header on every path. Only the export's copy of _headers changes; the
+// source file in public/ carries no robots rule, so a launch build has none.
+const headersPath = join(output, "_headers");
+const noindexBlock =
+  "\n# Not indexable: added by scripts/harden-export.mjs\n/*\n  X-Robots-Tag: noindex\n";
+const headers = await readFile(headersPath, "utf8").catch((error) => {
+  if (error.code === "ENOENT") return "";
+  throw error;
+});
+const sourceHeaders = headers.replace(noindexBlock, "");
+if (/^\s*X-Robots-Tag\s*:/im.test(sourceHeaders)) {
+  throw new Error(
+    "_headers must not set X-Robots-Tag: the export step adds it to builds that are not indexable.",
+  );
+}
+const exportHeaders = launch ? sourceHeaders : sourceHeaders + noindexBlock;
+if (exportHeaders !== headers) await writeFile(headersPath, exportHeaders);
+
 console.log(
-  "CSP: wrote " +
+  (launch ? "" : "Headers: noindex for every path. ") +
+    "CSP: wrote " +
     scripts.size +
     " non-blocking same-origin scripts for " +
     htmlFiles.length +

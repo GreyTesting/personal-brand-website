@@ -10,11 +10,31 @@ import { syntheticContent } from "./synthetic";
  * only: nothing is purchased or deployed, and every page stays `noindex`
  * until a launch build sets SITE_INDEXABLE=true with an explicit SITE_URL.
  * Set SITE_URL to describe a specific preview host.
+ *
+ * On Cloudflare Pages (CF_PAGES=1) without SITE_URL, the origin is that of
+ * CF_PAGES_URL, the URL of the deployment being built, so no hosted preview
+ * names the planned origin (D-033, D-036). Cloudflare injects both variables
+ * at build time: https://developers.cloudflare.com/pages/configuration/build-configuration/#environment-variables
  */
 export const plannedOrigin = "https://callumgrey.dev";
 const reservedOrigin = "https://example.com";
 const configuredOrigin = process.env.SITE_URL;
-const origin = parseOrigin(configuredOrigin ?? plannedOrigin);
+const origin = parseOrigin(
+  configuredOrigin ??
+    (process.env.CF_PAGES === "1"
+      ? cloudflareOrigin(process.env.CF_PAGES_URL)
+      : plannedOrigin),
+);
+
+function cloudflareOrigin(value: string | undefined) {
+  try {
+    return new URL(value ?? "").origin;
+  } catch {
+    throw new Error(
+      "CF_PAGES_URL must be the deployment's HTTPS URL when SITE_URL is unset on Cloudflare Pages.",
+    );
+  }
+}
 
 function parseOrigin(value: string) {
   try {

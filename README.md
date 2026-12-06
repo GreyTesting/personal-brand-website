@@ -27,7 +27,7 @@ npm run build && npm run lint && npm run typecheck && npm test && npm run test:e
 npm audit --audit-level=high
 ```
 
-Use `npm run format` to apply Prettier. Placeholder content is in `src/content/catalog.ts` and `src/tools/manifest.ts`. Canonical, Open Graph and sitemap URLs resolve against one origin, `site.origin` in `src/lib/site.ts`. It defaults to the planned production origin `https://callumgrey.dev` (D-021, configuration only: nothing is purchased or deployed), and every pre-launch page is `noindex`. Supply `SITE_URL` to represent a specific preview. Production indexing requires `SITE_INDEXABLE=true` and an explicit, approved HTTPS `SITE_URL`. The build rejects placeholder copy before an indexable export can ship. See the [architecture and hosting notes](docs/ARCHITECTURE.md).
+Use `npm run format` to apply Prettier. Placeholder content is in `src/content/catalog.ts` and `src/tools/manifest.ts`. Canonical, Open Graph and sitemap URLs resolve against one origin, `site.origin` in `src/lib/site.ts`. It defaults to the planned production origin `https://callumgrey.dev` (D-021, configuration only: nothing is purchased or deployed), except on Cloudflare Pages, where it defaults to the deployment URL (`CF_PAGES_URL`; see [deployment](docs/DEPLOY.md)). Every pre-launch page is `noindex`. Supply `SITE_URL` to represent a specific preview. Production indexing requires `SITE_INDEXABLE=true` and an explicit, approved HTTPS `SITE_URL`. The build rejects placeholder copy before an indexable export can ship. See the [architecture and hosting notes](docs/ARCHITECTURE.md).
 
 ## Synthetic long-content fixture (design review only)
 

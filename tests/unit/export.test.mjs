@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -156,4 +156,64 @@ test("the per-page launch check rejects a synthetic document", async () => {
   expect(() => checkLaunchHtml("page.html", html, parse(html))).toThrow(
     "Launch guard: synthetic fixture content cannot be indexed",
   );
+});
+
+const sourceHeaders =
+  "/*\n  X-Content-Type-Options: nosniff\n\n/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n";
+
+test.each([
+  ["a build that is not indexable", "false", true],
+  ["an indexable launch build", "true", false],
+])("writes the export's _headers for %s", async (_, indexable, noindex) => {
+  const cwd = await mkdtemp(join(tmpdir(), "pbw-headers-"));
+  try {
+    await mkdir(join(cwd, "out"));
+    await writeFile(
+      join(cwd, "out", "index.html"),
+      "<html><head></head><body><p>Ready for indexing</p></body></html>",
+    );
+    await writeFile(join(cwd, "out", "_headers"), sourceHeaders);
+    const env = { ...process.env, NODE_ENV: "production" };
+    env.SITE_INDEXABLE = indexable;
+    delete env.SITE_SYNTHETIC;
+    // Run twice: the step must not add the rule a second time.
+    for (let run = 0; run < 2; run++) {
+      const result = spawnSync(process.execPath, [postbuild], {
+        cwd,
+        env,
+        encoding: "utf8",
+      });
+      expect(result.status, result.stderr).toBe(0);
+    }
+    const headers = await readFile(join(cwd, "out", "_headers"), "utf8");
+    expect(headers.startsWith(sourceHeaders)).toBe(true);
+    expect(headers.match(/X-Robots-Tag: noindex/g) ?? []).toHaveLength(
+      noindex ? 1 : 0,
+    );
+    if (noindex)
+      expect(headers).toMatch(/\n\/\*\n {2}X-Robots-Tag: noindex\n$/);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
+test("refuses a source _headers that sets X-Robots-Tag itself", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "pbw-headers-"));
+  try {
+    await mkdir(join(cwd, "out"));
+    await writeFile(
+      join(cwd, "out", "index.html"),
+      "<html><head></head><body><p>Ready</p></body></html>",
+    );
+    await writeFile(join(cwd, "out", "_headers"), "/*\n  X-Robots-Tag: all\n");
+    const result = spawnSync(process.execPath, [postbuild], {
+      cwd,
+      env: { ...process.env, SITE_INDEXABLE: "false" },
+      encoding: "utf8",
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("must not set X-Robots-Tag");
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
 });
