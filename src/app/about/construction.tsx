@@ -124,7 +124,6 @@ const {
 } = plot;
 const runCount = runs.length + " runs";
 const attemptCount = attempt + " of " + attemptLimit;
-const boundsSize = bounds.width + " × " + bounds.height;
 // §7.5: the readout's number–unit groups never split.
 const readoutAttempt = attempt + "\u00a0of\u00a0" + attemptLimit;
 const readoutBounds = bounds.width + "\u00a0×\u00a0" + bounds.height;
