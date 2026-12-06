@@ -580,59 +580,206 @@ test("ships the three favicon files and a 1200×630 Open Graph image", async ({
   }
 });
 
+/** Samples the route every frame for half a second. */
+async function sampleRoute(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<
+        {
+          offset: string;
+          visibility: string;
+          drawing: boolean;
+          animations: number;
+        }[]
+      >((resolve) => {
+        const route = document.querySelector(
+          "[data-plot-motion] .plot-route",
+        ) as SVGPathElement;
+        const samples: {
+          offset: string;
+          visibility: string;
+          drawing: boolean;
+          animations: number;
+        }[] = [];
+        const start = performance.now();
+        const sample = () => {
+          const style = getComputedStyle(route);
+          samples.push({
+            offset: style.strokeDashoffset,
+            visibility: style.visibility,
+            drawing: route.closest("[data-drawing]") !== null,
+            animations: document.getAnimations().length,
+          });
+          if (performance.now() - start < 500) requestAnimationFrame(sample);
+          else resolve(samples);
+        };
+        requestAnimationFrame(sample);
+      }),
+  );
+}
+
+const pending = (page: Page) =>
+  page.evaluate(() => "plotPending" in document.documentElement.dataset);
+
+// Cycle 04 N1: the failsafe applies only to a figure in view at load. A figure
+// below the fold (About at 1280×800; the Home hero on a landscape phone) stays
+// hidden, however long the reader waits, and plots where the reader meets it.
+for (const [name, path, width, height] of [
+  ["About at 1280×800", "/about/", 1280, 800],
+  ["the Home hero at 844×390", "/", 844, 390],
+] as const) {
+  test(
+    "plots " + name + " when the reader scrolls to it after 2.5 s",
+    async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      expect((await box(page, "[data-plot-motion] svg")).y).toBeGreaterThan(
+        height,
+      );
+      await page.waitForTimeout(3000);
+      expect(await pending(page)).toBe(true);
+      await expect(page.locator("[data-plot-motion] .plot-route")).toHaveCSS(
+        "visibility",
+        "hidden",
+      );
+      expect(
+        await page.evaluate(
+          (key) => sessionStorage.getItem(key),
+          "plotted-drawn:" + path,
+        ),
+      ).toBeNull();
+
+      await page.locator("[data-plot-motion]").scrollIntoViewIfNeeded();
+      await expect(page.locator("[data-plot-motion]")).toHaveAttribute(
+        "data-drawing",
+        "",
+      );
+      const frames = await sampleRoute(page);
+      // It plots from nothing: never a finished figure that is then erased.
+      expect(frames[0].offset).not.toBe("0px");
+      expect(frames.every((frame) => frame.visibility === "visible")).toBe(
+        true,
+      );
+      expect(frames.some((frame) => frame.animations > 0)).toBe(true);
+    },
+  );
+
+  test("renders " + name + " complete for reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height });
+    await page.goto(path);
+    expect(await pending(page)).toBe(false);
+    await page.waitForTimeout(3000);
+    await page.locator("[data-plot-motion]").scrollIntoViewIfNeeded();
+    const frames = await sampleRoute(page);
+    expect(
+      frames.filter(
+        (frame) =>
+          frame.offset !== "0px" ||
+          frame.visibility !== "visible" ||
+          frame.drawing ||
+          frame.animations,
+      ),
+    ).toEqual([]);
+    await expect(page.locator("[data-plot-motion] .plot-route")).toHaveCSS(
+      "stroke-dasharray",
+      "none",
+    );
+  });
+}
+
+test("prints a figure that is still waiting below the fold", async ({
+  page,
+}) => {
+  // P04 PR #27 L1: the screen hold must not hide the route on paper.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about/");
+  await page.waitForTimeout(3000);
+  expect(await pending(page)).toBe(true);
+  await page.emulateMedia({ media: "print" });
+  for (const selector of [
+    "[data-plot-motion] .plot-route",
+    "[data-plot-motion] .plot-pen",
+    "[data-plot-motion] .construction-frame",
+    "[data-plot-motion] .construction-marks",
+  ])
+    await expect(page.locator(selector).first()).toHaveCSS(
+      "visibility",
+      "visible",
+    );
+  await page.emulateMedia({ media: "screen" });
+  await expect(page.locator("[data-plot-motion] .plot-route")).toHaveCSS(
+    "visibility",
+    "hidden",
+  );
+});
+
 test("never un-draws a figure that the failsafe has already shown", async ({
   page,
 }) => {
-  // Kestrel's repro: a landscape phone puts the Home hero below the fold, so
-  // the 2.5 s failsafe shows the figure before it is ever intersected.
+  // F2: a reader who stops with the figure in view but under half visible
+  // gets the finished figure after 2.5 s. Scrolling it fully into view later
+  // must not erase it to plot again.
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/");
-  const plot = page.locator("[data-plot-motion]");
-  expect((await box(page, "[data-plot-motion] svg")).y).toBeGreaterThan(390);
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() => "plotPending" in document.documentElement.dataset),
-      { timeout: 5000 },
-    )
-    .toBe(false);
-  await expect(page.locator("[data-plot-motion] .plot-route")).toBeVisible();
+  const figure = await box(page, "[data-plot-motion] svg");
+  await page.evaluate(
+    (top) => window.scrollTo(0, top),
+    figure.y - 390 + figure.height * 0.25,
+  );
+  await expect.poll(() => pending(page), { timeout: 5000 }).toBe(false);
   expect(
     await page.evaluate(() => sessionStorage.getItem("plotted-drawn:/")),
   ).toBe("1");
 
-  await plot.scrollIntoViewIfNeeded();
-  // Sample every frame for half a second after the late intersection.
-  const frames = await page.evaluate(
-    () =>
-      new Promise<{ offset: string; drawing: boolean; animations: number }[]>(
-        (resolve) => {
-          const route = document.querySelector(
-            "[data-plot-motion] .plot-route",
-          ) as SVGPathElement;
-          const samples: {
-            offset: string;
-            drawing: boolean;
-            animations: number;
-          }[] = [];
-          const start = performance.now();
-          const sample = () => {
-            samples.push({
-              offset: getComputedStyle(route).strokeDashoffset,
-              drawing: route.closest("[data-drawing]") !== null,
-              animations: document.getAnimations().length,
-            });
-            if (performance.now() - start < 500) requestAnimationFrame(sample);
-            else resolve(samples);
-          };
-          requestAnimationFrame(sample);
-        },
-      ),
-  );
+  await page.locator("[data-plot-motion]").scrollIntoViewIfNeeded();
+  const frames = await sampleRoute(page);
   expect(frames.length).toBeGreaterThan(5);
   expect(
     frames.filter(
-      (frame) => frame.offset !== "0px" || frame.drawing || frame.animations,
+      (frame) =>
+        frame.offset !== "0px" ||
+        frame.visibility !== "visible" ||
+        frame.drawing ||
+        frame.animations,
+    ),
+  ).toEqual([]);
+});
+
+test("shows the finished figure when the figure script never runs", async ({
+  page,
+}) => {
+  // The failsafe still covers a figure in view at load.
+  await page.route("**/plotted-ui.js", (route) => route.abort());
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  expect(await pending(page)).toBe(true);
+  await expect.poll(() => pending(page), { timeout: 5000 }).toBe(false);
+  await expect(page.locator("[data-plot-motion] .plot-route")).toHaveCSS(
+    "visibility",
+    "visible",
+  );
+});
+
+test("renders the figure complete without IntersectionObserver", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // @ts-expect-error: simulate a browser without IntersectionObserver.
+    delete window.IntersectionObserver;
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about/");
+  expect(await pending(page)).toBe(false);
+  await page.locator("[data-plot-motion]").scrollIntoViewIfNeeded();
+  const frames = await sampleRoute(page);
+  expect(
+    frames.filter(
+      (frame) =>
+        frame.offset !== "0px" ||
+        frame.visibility !== "visible" ||
+        frame.drawing ||
+        frame.animations,
     ),
   ).toEqual([]);
 });
@@ -750,3 +897,45 @@ test("contains scrolling inside the open mobile menu", async ({ page }) => {
     "contain",
   );
 });
+
+// Cycle 04 N6: a readout below the fold (the Home hero on a landscape phone,
+// About at 1280×800) has its typeface before the reader arrives. About's
+// construction labels already triggered the old intersection fetch early, so
+// the Home case is the one that proves the change.
+for (const [path, width, height] of [
+  ["/", 844, 390],
+  ["/about/", 1280, 800],
+] as const) {
+  test(
+    "loads the readout typeface on page load at " +
+      path +
+      " " +
+      width +
+      "×" +
+      height,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const fonts: string[] = [];
+      page.on("request", (request) => {
+        if (request.url().endsWith("/fonts/martian-mono-latin.woff2"))
+          fonts.push(request.url());
+      });
+      await page.goto(path, { waitUntil: "load" });
+      expect((await box(page, "main .plot-readout")).y).toBeGreaterThan(height);
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            Array.from(document.fonts).some(
+              (face) =>
+                face.family === "Martian Mono" && face.status === "loaded",
+            ),
+          ),
+        )
+        .toBe(true);
+      expect(fonts).toHaveLength(1);
+      await page.locator("main .plot-readout").first().scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      expect(fonts).toHaveLength(1);
+    },
+  );
+}

@@ -127,6 +127,16 @@
   }
 }
 
+/* A figure still waiting below the fold prints complete: the screen hold must
+   not reach paper (the About construction frame and marks included). */
+@media print {
+  html[data-plot-pending]
+    [data-plot-motion]
+    :is(.plot-route, .plot-pen, .construction-frame, .construction-marks) {
+    visibility: visible;
+  }
+}
+
 @keyframes plot-stroke {
   from {
     stroke-dasharray: var(--plot-distance);
