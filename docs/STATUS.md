@@ -1,6 +1,6 @@
 # Status
 
-**Cycle:** 04.5 creative reset in progress (D-040): Plotted rejected, Gate A2 open, Cycle 05 and deployment suspended · **Overall:** On track · **Gate A:** reopened as Gate A2 (D-040; Plotted D-018 superseded) · **Latest report:** [PBW-RPT-006](reports/PBW-RPT-006.md)
+**Cycle:** 04.5 at Gate A2: three directions ready for owner selection (PBW-RPT-007) · **Overall:** On track · **Gate A:** reopened as Gate A2 (D-040; Plotted D-018 superseded) · **Latest report:** [PBW-RPT-007](reports/PBW-RPT-007.md)
 
 | Workstream | Owner | State |
 |---|---|---|
