@@ -1,6 +1,6 @@
 # Status
 
-**Cycle:** 03 complete; owner decisions D-034–D-036 recorded and F11b B merged (#23, #24); 04 proposed, awaiting owner go · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-005](reports/PBW-RPT-005.md)
+**Cycle:** 04 complete (PRs #23–#28); Gate B awaits owner content and hosting decision · **Overall:** On track · **Gate A:** approved, Concept B "Plotted" (D-018) · **Latest report:** [PBW-RPT-006](reports/PBW-RPT-006.md)
 
 | Workstream | Owner | State |
 |---|---|---|
@@ -22,6 +22,13 @@ The platform smoke tests cap initial JavaScript at 160 KiB gzip per route. The f
 | Plotted core: R1–R10 generator, tokens, fonts, marks (PR #8) | P02 Lathe | **Merged**, P01 visual pass, P04 approved |
 | About and Colophon draft copy (PR #10) | P01 Saffron | **Merged**, M00 reviewed |
 | All Plotted pages (PR #11) | P02 Lathe | **Merged**, P01 visual pass, P04 approved; LCP per D-031 |
+
+## Cycle 04 (2026-12-05 to 2026-12-06): complete
+| Work | PRs | State |
+|---|---|---|
+| F11b B, About construction view | #23, #24, #25 | Merged; P01, P04, P03X approved |
+| N1, N6, print fix | #27 | Merged; P01, P04, P03X (JS) approved |
+| N2–N5, 200% readouts, pen labels, F7 | #26, #28 | Merged; P01, P04, P03X (tests) approved |
 
 ## Cycle 03 (2026-12-05): complete
 | Group | PRs | State |
