@@ -186,3 +186,84 @@ test("§7.5: one-line readouts keep the spaced separator before the measure", as
     }
   }
 });
+
+test("§7.5 (P01 PR #28 C3): no readout line ends in a separator or splits a number–unit group", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const paths = [
+    "/",
+    "/projects/",
+    "/projects/quiet-hours/",
+    "/writing/reading-logs/",
+    "/about/",
+    "/missing-page/",
+  ];
+  const cases: [number, string][] = [
+    ...[320, 360, 1280].map((width): [number, string] => [width, "200%"]),
+    ...[320, 360, 390, 768, 1024, 1280, 1440].map((width): [number, string] => [
+      width,
+      "100%",
+    ]),
+  ];
+  for (const [width, size] of cases) {
+    for (const path of paths) {
+      await visit(page, path, width);
+      await page.evaluate((size) => {
+        document.documentElement.style.fontSize = size;
+      }, size);
+      await page.evaluate(() => document.fonts.ready);
+      const problems = await page.evaluate(() => {
+        const found: string[] = [];
+        for (const readout of document.querySelectorAll(".plot-readout")) {
+          // Every visible character with its line top, in reading order.
+          const chars: { char: string; top: number }[] = [];
+          const walker = document.createTreeWalker(
+            readout,
+            NodeFilter.SHOW_TEXT,
+          );
+          while (walker.nextNode()) {
+            const node = walker.currentNode as Text;
+            for (let index = 0; index < node.length; index++) {
+              const range = document.createRange();
+              range.setStart(node, index);
+              range.setEnd(node, index + 1);
+              const rect = range.getClientRects()[0];
+              if (rect && rect.width > 0)
+                chars.push({ char: node.data[index], top: rect.top });
+            }
+          }
+          const lines: string[] = [];
+          let top = NaN;
+          for (const { char, top: charTop } of chars) {
+            if (!(Math.abs(charTop - top) < 4)) lines.push("");
+            top = charTop;
+            lines[lines.length - 1] += char;
+          }
+          for (const line of lines) {
+            const text = line.replaceAll(" ", " ").trim();
+            if (/·$/.test(text)) found.push("ends in ·: " + text);
+            if (/^·/.test(text)) found.push("starts with ·: " + text);
+            if (
+              /^×|×$|^(segments|u|of|straight|chamfers?|cuts?|runs:)\b/.test(
+                text,
+              )
+            )
+              found.push("split group: " + text);
+          }
+          // A line never breaks at a no-break space.
+          for (const [index, { char }] of chars.entries())
+            if (
+              char === " " &&
+              index > 0 &&
+              index < chars.length - 1 &&
+              Math.abs(chars[index - 1].top - chars[index + 1].top) > 4
+            )
+              found.push("broke at a no-break space: " + readout.textContent);
+        }
+        return found;
+      });
+      expect(problems, path + " " + width + " " + size).toEqual([]);
+    }
+  }
+});

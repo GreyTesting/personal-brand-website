@@ -52,7 +52,7 @@ for (const width of [320, 360, 390, 768, 1024, 1280, 1440]) {
         segments: Number(
           block
             .querySelector(".readout-measure")!
-            .textContent!.match(/(\d+) segments/)![1],
+            .textContent!.match(/(\d+)\s+segments/)![1],
         ),
         labels,
         marksHidden: block
