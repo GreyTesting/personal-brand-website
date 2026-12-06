@@ -58,38 +58,33 @@
   });
 
   let dataFont;
-  let dataFontObserver;
 
-  function observeData() {
-    if (dataFont || !window.IntersectionObserver || !window.FontFace) return;
-    dataFontObserver?.disconnect();
-    dataFontObserver = new IntersectionObserver((entries, observer) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      dataFont = fetch("/fonts/martian-mono-latin.woff2", { priority: "low" })
-        .then((response) => {
-          if (!response.ok) throw new Error("Font unavailable");
-          return response.arrayBuffer();
-        })
-        .then((bytes) =>
-          new FontFace("Martian Mono", bytes, {
-            weight: "400",
-            stretch: "87.5%",
-          }).load(),
-        )
-        .then((face) => document.fonts.add(face))
-        .catch(() => {
-          // The metric-adjusted monospace fallback stays available.
-        });
-    });
-    for (const node of main.querySelectorAll(".data"))
-      dataFontObserver.observe(node);
+  // Readouts use Martian Mono, fetched at low priority once the page has
+  // loaded rather than when a readout scrolls into view, so the typeface is
+  // in place before the reader reaches a readout below the fold.
+  function loadDataFont() {
+    if (dataFont || !window.FontFace || !main.querySelector(".data")) return;
+    dataFont = fetch("/fonts/martian-mono-latin.woff2", { priority: "low" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Font unavailable");
+        return response.arrayBuffer();
+      })
+      .then((bytes) =>
+        new FontFace("Martian Mono", bytes, {
+          weight: "400",
+          stretch: "87.5%",
+        }).load(),
+      )
+      .then((face) => document.fonts.add(face))
+      .catch(() => {
+        // The metric-adjusted monospace fallback stays available.
+      });
   }
 
   let initialSync = true;
 
   function syncEnhancements() {
-    if (document.readyState === "complete") observeData();
+    if (document.readyState === "complete") loadDataFont();
     const plot = main.querySelector("[data-plot-motion]");
     if (plot !== observedPlot) {
       plotObserver?.disconnect();
@@ -130,7 +125,20 @@
     }
     plotObserver = new IntersectionObserver(
       ([entry], observer) => {
-        if (entry.intersectionRatio < 0.5) return;
+        if (entry.intersectionRatio < 0.5) {
+          if (!("plotPending" in root.dataset)) {
+            // The failsafe showed the finished figure: it stays drawn.
+            observer.disconnect();
+          } else if (entry.isIntersecting) {
+            // In view but not yet half visible: if the reader stops here, the
+            // failsafe shows the finished figure after 2.5 s.
+            window.holdPlottedFigure?.();
+          } else {
+            // Out of view: wait, hidden, and plot when the reader arrives.
+            window.releasePlottedFailsafe?.();
+          }
+          return;
+        }
         observer.disconnect();
         // The failsafe showed the finished figure before it came into view.
         if (!("plotPending" in root.dataset)) return;
@@ -151,7 +159,7 @@
           // Keep the settled view available without session storage.
         }
       },
-      { threshold: 0.5 },
+      { threshold: [0, 0.5] },
     );
     plotObserver.observe(svg);
   }
@@ -201,5 +209,5 @@
   });
   syncEnhancements();
   if (document.readyState !== "complete")
-    window.addEventListener("load", observeData, { once: true });
+    window.addEventListener("load", loadDataFont, { once: true });
 })();

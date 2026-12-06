@@ -15,7 +15,7 @@
    needs no reserved space.
    These two rem values must track each tool's initial height. Re-measure
    them whenever a tool's initial form changes (fields, copy, spacing); the
-   cold-load CLS guard in tests/e2e/tools-cls.spec.ts fails if they drift. */
+   cold-load CLS guard in tests/e2e/tools-cls.spec.ts fails if they fall short. */
 [data-scripted] .tool-loading[data-tool="token-inspector"] {
   min-block-size: 19.25rem;
 }
