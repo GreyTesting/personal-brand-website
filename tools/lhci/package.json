@@ -3,6 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "devDependencies": {
-    "@lhci/cli": "0.16.1"
+    "@lhci/cli": "0.18.0"
   }
 }
